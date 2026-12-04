@@ -20,21 +20,21 @@
       "id": "loki", "name": "洛基", "title": "诡术之神", "faction": "北欧",
       "rarity": 1, "role": "诡术控场", "emoji": "🎭",
       "base_atk": 12, "attack_interval": 0.80, "base_hp": 100,
-      "skill": { "name": "幻术欺诈", "tag": "控制", "desc": "制造幻象，概率扰乱敌人攻击目标。" },
+      "skill": { "name": "幻术欺诈", "tag": "控制", "desc": "制造幻象迷惑敌人，使其短暂停顿。" },
       "unlock": "抽卡", "desc": "狡黠多变，以诡计打乱妖魔阵脚。"
     },
     {
       "id": "bastet", "name": "巴斯泰特", "title": "猫女神", "faction": "埃及",
       "rarity": 1, "role": "灵巧突袭", "emoji": "🐈",
       "base_atk": 11, "attack_interval": 0.75, "base_hp": 105,
-      "skill": { "name": "猫影突袭", "tag": "暴击", "desc": "灵活闪避，对弱点造成暴击。" },
+      "skill": { "name": "猫影突袭", "tag": "暴击", "desc": "扑向敌人弱点，造成暴击伤害。" },
       "unlock": "抽卡", "desc": "身手轻盈的猫灵，专攻侧翼薄弱处。"
     },
     {
       "id": "jingwei", "name": "精卫", "title": "填海神鸟", "faction": "山海经",
-      "rarity": 1, "role": "不屈反击", "emoji": "🐦",
+      "rarity": 1, "role": "持续啄击", "emoji": "🐦",
       "base_atk": 10, "attack_interval": 0.90, "base_hp": 110,
-      "skill": { "name": "衔石不绝", "tag": "持续", "desc": "生命值越低反击越坚决，持续消耗敌人。" },
+      "skill": { "name": "衔石不绝", "tag": "持续", "desc": "衔石连续啄击，持续消耗敌人。" },
       "unlock": "抽卡", "desc": "衔石不止的神鸟，韧性极强。"
     },
     {
@@ -55,7 +55,7 @@
       "id": "freya", "name": "芙蕾雅", "title": "爱战女神", "faction": "北欧",
       "rarity": 2, "role": "战歌增益", "emoji": "🌸",
       "base_atk": 15, "attack_interval": 0.80, "base_hp": 120,
-      "skill": { "name": "战歌魅惑", "tag": "守护", "desc": "战歌鼓舞己方，小幅提升攻防。" },
+      "skill": { "name": "战歌魅惑", "tag": "增益", "desc": "战歌鼓舞己方，小幅提升全队攻击。" },
       "unlock": "抽卡", "desc": "魅力与勇气并存，带动全队士气。"
     },
     {
@@ -67,10 +67,10 @@
     },
     {
       "id": "kaguya", "name": "辉夜姬", "title": "月之公主", "faction": "日本",
-      "rarity": 2, "role": "月结界护队", "emoji": "🌕",
+      "rarity": 2, "role": "月辉增幅", "emoji": "🌕",
       "base_atk": 14, "attack_interval": 0.90, "base_hp": 120,
-      "skill": { "name": "月结界", "tag": "守护", "desc": "展开月之结界，为全队分担伤害。" },
-      "unlock": "抽卡", "desc": "来自月宫的公主，以结界守护同伴。"
+      "skill": { "name": "月辉加持", "tag": "增益", "desc": "月光笼罩己方，小幅提升全队攻击。" },
+      "unlock": "抽卡", "desc": "来自月宫的公主，以月辉加持同伴。"
     },
     {
       "id": "yangjian", "name": "杨戬", "title": "二郎真君", "faction": "天庭",
@@ -130,10 +130,10 @@
     },
     {
       "id": "athena", "name": "雅典娜", "title": "智慧战神", "faction": "希腊",
-      "rarity": 4, "role": "方阵守护", "emoji": "🛡️",
+      "rarity": 4, "role": "战阵增幅", "emoji": "🛡️",
       "base_atk": 21, "attack_interval": 0.80, "base_hp": 170,
-      "skill": { "name": "神盾战阵", "tag": "守护", "desc": "布下战阵，守护同伴并增幅战技。" },
-      "unlock": "抽卡", "desc": "谋略与勇武兼备的女神，稳住阵线。"
+      "skill": { "name": "神盾战阵", "tag": "增益", "desc": "布下战阵，增幅己方战技与攻击。" },
+      "unlock": "抽卡", "desc": "谋略与勇武兼备的女神，统率己方战阵。"
     },
     {
       "id": "shiva", "name": "湿婆", "title": "毁灭之神", "faction": "印度",
@@ -153,7 +153,7 @@
       "id": "odin", "name": "奥丁", "title": "众神之父", "faction": "北欧",
       "rarity": 5, "role": "全队光环", "emoji": "🐺",
       "base_atk": 27, "attack_interval": 0.75, "base_hp": 200,
-      "skill": { "name": "先知光辉", "tag": "守护", "desc": "全知光辉笼罩全队，提升攻防。" },
+      "skill": { "name": "先知光辉", "tag": "增益", "desc": "全知光辉笼罩全队，提升全队攻击。" },
       "unlock": "抽卡", "desc": "独目先知，以智慧护佑麾下英灵。"
     },
     {
