@@ -33,7 +33,7 @@ func _build_ui() -> void:
 
 	# 标题
 	var title := Label.new()
-	title.text = "梦境护卫队 · 神话防线"
+	title.text = "萌仙镇妖塔"
 	title.position = Vector2(0, 150)
 	title.size = Vector2(720, 48)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

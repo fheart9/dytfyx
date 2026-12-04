@@ -1,11 +1,11 @@
 ; Engine configuration file.
-; 梦境护卫队 — Godot 4.x 工程骨架（阶段1 占位，后续在编辑器内继续配置）
+; 萌仙镇妖塔 — Godot 4.x 工程骨架（阶段1 占位，后续在编辑器内继续配置）
 
 config_version=5
 
 [application]
 
-config/name="梦境护卫队"
+config/name="萌仙镇妖塔"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.5")
 
