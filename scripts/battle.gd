@@ -112,7 +112,7 @@ func _spawn_enemy(enemy_id: String) -> void:
 	})
 
 func _process_enemies(delta: float) -> void:
-	var now := get_tree().get_time()
+	var now: float = Time.get_ticks_msec() / 1000.0
 	for e in enemies:
 		if e["dead"]:
 			continue
@@ -138,7 +138,7 @@ func _wall_hit(damage: int) -> void:
 
 func _process_fire(delta: float) -> void:
 	_fire_timer -= delta
-	var target := _nearest_enemy()
+	var target = _nearest_enemy()
 	if target == null:
 		return
 	if _fire_timer <= 0.0:
@@ -194,7 +194,7 @@ func _process_projectiles(delta: float) -> void:
 			dest = target["node"].position + target["node"].size * 0.5
 		else:
 			dest = p["node"].position + Vector2(0, -1)
-		var dir := dest - p["node"].position
+		var dir: Vector2 = dest - p["node"].position
 		if dir.length() < 14.0:
 			_hit_projectile(p, target)
 			p["node"].queue_free()
@@ -209,7 +209,7 @@ func _hit_projectile(p: Dictionary, target) -> void:
 			_explode(target, float(p["explode_radius"]), float(p["damage"]) * float(p["explode_mult"]))
 
 func _apply_debuff(e: Dictionary, p: Dictionary) -> void:
-	var now := get_tree().get_time()
+	var now: float = Time.get_ticks_msec() / 1000.0
 	if float(p["slow_pct"]) > 0.0:
 		e["slow_pct"] = float(p["slow_pct"])
 		e["slow_until"] = now + float(p["slow_duration"])
@@ -294,7 +294,7 @@ func _open_skill_choice() -> void:
 	if scene == null:
 		_on_skill_picked("")
 		return
-	var panel := scene.instantiate()
+	var panel: Node = scene.instantiate()
 	add_child(panel)
 	panel.setup(options, _on_skill_picked)
 
