@@ -1,32 +1,40 @@
 {
-  "note": "道具 / 资源 / 商品配置 · 虚构占位 · payment_reserved 为内购预留，资质就绪后再接支付",
+  "note": "道具 / 资源 / 商品配置 · 虚构占位 · stamina=仙魄(闯关消耗)，essence=仙元(护卫升星材料)；payment_reserved/ad_offers 为预留，资质就绪后再接",
   "resources": [
     { "id": "coin", "name": "金币", "emoji": "🪙", "desc": "局外养成通用货币" },
     { "id": "jade", "name": "仙玉", "emoji": "💎", "desc": "稀有货币，用于抽卡与礼包" },
-    { "id": "stamina", "name": "体力", "emoji": "⚡", "desc": "挑战关卡消耗" },
+    { "id": "stamina", "name": "仙魄", "emoji": "✨", "desc": "闯关挑战消耗" },
     { "id": "ticket", "name": "召将券", "emoji": "🎫", "desc": "抽取神话护卫" },
-    { "id": "essence", "name": "仙魄", "emoji": "✨", "desc": "护卫升星材料" },
+    { "id": "essence", "name": "仙元", "emoji": "🌀", "desc": "护卫升星材料" },
     { "id": "ore", "name": "陨铁", "emoji": "🪨", "desc": "法宝强化材料" }
   ],
-  "shop_goods": [
-    { "id": "goods_stamina", "name": "体力补给", "emoji": "⚡", "desc": "恢复 2 点体力", "currency": "jade", "price": 15, "amount": { "stamina": 2 } },
-    { "id": "goods_essence", "name": "仙魄包", "emoji": "✨", "desc": "获得 3 仙魄", "currency": "coin", "price": 200, "amount": { "essence": 3 } },
+  "daily_goods": [
+    { "id": "goods_stamina", "name": "仙魄补给", "emoji": "✨", "desc": "恢复 2 点仙魄", "currency": "jade", "price": 15, "amount": { "stamina": 2 } },
+    { "id": "goods_essence", "name": "仙元包", "emoji": "🌀", "desc": "获得 3 仙元", "currency": "coin", "price": 200, "amount": { "essence": 3 } },
     { "id": "goods_ore", "name": "陨铁包", "emoji": "🪨", "desc": "获得 3 陨铁", "currency": "coin", "price": 200, "amount": { "ore": 3 } },
     { "id": "goods_coin", "name": "金锭", "emoji": "🪙", "desc": "获得 300 金币", "currency": "jade", "price": 10, "amount": { "coin": 300 } },
     { "id": "goods_ticket", "name": "召将券", "emoji": "🎫", "desc": "获得 1 张召将券", "currency": "jade", "price": 30, "amount": { "ticket": 1 } }
+  ],
+  "blessing": { "id": "blessing", "title": "仙灵祈福", "desc": "祈福召唤萌仙护卫，单抽 / 十连" },
+  "placeholder_sections": [
+    { "id": "forge", "title": "灵宝神铸", "desc": "装备附加词条的神铸玩法 · 二期开放" },
+    { "id": "treasure", "title": "上古神藏", "desc": "收集宝物累计加成属性 · 二期开放" },
+    { "id": "gift", "title": "章节礼包", "desc": "限购礼包 · 待支付资质开放" },
+    { "id": "recharge", "title": "仙玉充值", "desc": "仙玉档位充值 · 待支付接口接入" },
+    { "id": "coin_shop", "title": "金币商店", "desc": "仙玉兑换金币 · 二期开放" }
   ],
   "ad_offers": [
     { "id": "ad_revive", "name": "战败复活", "emoji": "❤️‍🔥", "desc": "本局失败后看广告复活并保留防线 30% 血量", "ad": true },
     { "id": "ad_double", "name": "奖励翻倍", "emoji": "🎁", "desc": "结算奖励看广告翻倍", "ad": true },
     { "id": "ad_refresh", "name": "刷新技能", "emoji": "🔄", "desc": "三选一界面看广告刷新候选技能", "ad": true },
-    { "id": "ad_stamina", "name": "补充体力", "emoji": "⚡", "desc": "看广告恢复 1 点体力", "ad": true },
+    { "id": "ad_stamina", "name": "补充仙魄", "emoji": "✨", "desc": "看广告恢复 1 点仙魄", "ad": true },
     { "id": "ad_extra_pull", "name": "额外召将", "emoji": "🎰", "desc": "看广告获得一次额外抽卡机会", "ad": true }
   ],
   "payment_reserved": [
-    { "id": "pkg_monthly", "name": "月卡", "emoji": "📅", "price_jade": 0, "desc": "每日领仙玉与体力，持续 30 天", "payment_reserved": true },
-    { "id": "pkg_battlepass", "name": "封神战令", "emoji": "🎖️", "price_jade": 0, "desc": "升级领护卫、仙魄与法宝材料", "payment_reserved": true },
-    { "id": "pkg_first", "name": "首充礼包", "emoji": "🎁", "price_jade": 0, "desc": "稀有护卫 + 仙魄 + 陨铁", "payment_reserved": true },
-    { "id": "pkg_stamina", "name": "体力大包", "emoji": "🍱", "price_jade": 0, "desc": "一次性大量体力", "payment_reserved": true },
+    { "id": "pkg_monthly", "name": "月卡", "emoji": "📅", "price_jade": 0, "desc": "每日领仙玉与仙魄，持续 30 天", "payment_reserved": true },
+    { "id": "pkg_battlepass", "name": "封神战令", "emoji": "🎖️", "price_jade": 0, "desc": "升级领护卫、仙元与法宝材料", "payment_reserved": true },
+    { "id": "pkg_first", "name": "首充礼包", "emoji": "🎁", "price_jade": 0, "desc": "稀有护卫 + 仙元 + 陨铁", "payment_reserved": true },
+    { "id": "pkg_stamina", "name": "仙魄大包", "emoji": "🍱", "price_jade": 0, "desc": "一次性大量仙魄", "payment_reserved": true },
     { "id": "skin_wukong", "name": "大圣皮肤", "emoji": "👑", "price_jade": 0, "desc": "孙悟空限定外观（不改数值）", "payment_reserved": true }
   ]
 }

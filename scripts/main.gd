@@ -10,7 +10,7 @@ const SHOP_SCENE := "res://scenes/shop/shop.tscn"
 const UPGRADE_SCENE := "res://scenes/upgrade/upgrade.tscn"
 const CODEX_SCENE := "res://scenes/monster/monster_codex.tscn"
 
-## 每次挑战消耗体力（定版 10 点）
+## 每次挑战消耗仙魄（定版 10 点）
 const STAMINA_COST := 10
 
 ## 底部五导航：[key, 图标, 名称]
@@ -74,7 +74,7 @@ func _build_ui() -> void:
 	_build_bottom_nav()
 	_build_overlay()
 
-# 顶部资源栏：左头像/昵称/等级占位，右货币体力
+# 顶部资源栏：左头像/昵称/等级占位，右货币仙魄
 func _build_top_bar() -> void:
 	var top := HBoxContainer.new()
 	top.position = Vector2(16, 14)
@@ -487,8 +487,8 @@ func _build_guild_panel() -> Control:
 func _refresh() -> void:
 	_coin_label.text = "🪙 %d" % GameState.coin
 	_jade_label.text = "💎 %d" % GameState.jade
-	_stamina_label.text = "⚡ %d/%d" % [GameState.stamina, GameState.max_stamina]
-	_start_button.text = "开始挑战 ⚡%d" % STAMINA_COST
+	_stamina_label.text = "✨ %d/%d" % [GameState.stamina, GameState.max_stamina]
+	_start_button.text = "开始挑战 ✨%d" % STAMINA_COST
 
 	for c in _team_box.get_children():
 		c.queue_free()
@@ -549,7 +549,7 @@ func _on_stage_delta(d: int) -> void:
 
 func _on_start() -> void:
 	if GameState.stamina < STAMINA_COST:
-		_show_toast("体力不足，需要 %d 点体力" % STAMINA_COST)
+		_show_toast("仙魄不足，需要 %d 点仙魄" % STAMINA_COST)
 		return
 	GameState.spend_resource("stamina", STAMINA_COST)
 	get_tree().change_scene_to_file(BATTLE_SCENE)

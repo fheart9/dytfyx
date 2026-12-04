@@ -280,7 +280,7 @@ func _on_pull() -> void:
 		_result_label.text = "✨ 新仙灵收录：%s %s" % [String(hero.get("emoji", "")), String(hero.get("name", ""))]
 	else:
 		GameState.add_resource("essence", DUPLICATE_ESSENCE)
-		_result_label.text = "重复获取 %s，折算 ✨%d 仙魄" % [String(hero.get("name", "")), DUPLICATE_ESSENCE]
+		_result_label.text = "重复获取 %s，折算 🌀%d 仙元" % [String(hero.get("name", "")), DUPLICATE_ESSENCE]
 
 	_selected_id = hero_id
 	SaveManager.save_game()

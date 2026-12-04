@@ -174,7 +174,7 @@ const HERO_LEVEL_CAP: int = 10
 const WALL_LEVEL_CAP: int = 10
 const WEAPON_LEVEL_CAP: int = 10
 
-## 英雄升级费用：金币随等级增长，3 级起消耗仙魄。
+## 英雄升级费用：金币随等级增长，3 级起消耗仙元。
 func hero_upgrade_cost(id: String) -> Dictionary:
 	var lvl := hero_level(id)
 	var coin := 12 * lvl
@@ -189,7 +189,7 @@ func try_upgrade_hero(id: String) -> Dictionary:
 		return { "ok": false, "reason": "金币不足" }
 	if int(cost["essence"]) > 0 and not spend_resource("essence", int(cost["essence"])):
 		add_resource("coin", int(cost["coin"])) # 回滚金币
-		return { "ok": false, "reason": "仙魄不足" }
+		return { "ok": false, "reason": "仙元不足" }
 	upgrade_hero_level(id)
 	return { "ok": true, "reason": "升级成功" }
 

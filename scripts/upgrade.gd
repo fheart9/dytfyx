@@ -177,7 +177,7 @@ func _make_global_card(name: String, root: VBoxContainer, slot: Callable) -> Dic
 
 func _refresh() -> void:
 	_coin_label.text = "🪙 %d" % GameState.coin
-	_essence_label.text = "✨ %d" % GameState.essence
+	_essence_label.text = "🌀 %d" % GameState.essence
 	_ore_label.text = "🪨 %d" % GameState.ore
 
 	var unlocked := _unlocked_heroes()
@@ -227,7 +227,7 @@ func _refresh_hero_detail() -> void:
 		var next_atk := int(round(GameState.hero_atk_at(_selected, lvl + 1)))
 		var cost := GameState.hero_upgrade_cost(_selected)
 		_hero_next.text = "下级：攻击 %d" % next_atk
-		_hero_btn.text = "升级\n🪙%d ✨%d" % [int(cost["coin"]), int(cost["essence"])]
+		_hero_btn.text = "升级\n🪙%d 🌀%d" % [int(cost["coin"]), int(cost["essence"])]
 		_hero_btn.disabled = false
 
 func _refresh_global() -> void:
