@@ -25,12 +25,15 @@ var _daily_grid: GridContainer
 var _scroll: ScrollContainer
 
 func _ready() -> void:
-	# 场景根节点显式铺满视口，保证子级容器锚定链拿到正确宽高
+	# 场景根节点显式铺满视口；FULL_RECT 锚点自动撑满，无需手动设 size。
 	self.set_anchors_preset(Control.PRESET_FULL_RECT)
-	self.size = get_viewport().get_visible_rect().size
 	_build_layout()
 	GameState.resources_changed.connect(_refresh)
 	_refresh()
+
+func _exit_tree() -> void:
+	if GameState.resources_changed.is_connected(_refresh):
+		GameState.resources_changed.disconnect(_refresh)
 
 # ---------- 布局 ----------
 
@@ -70,7 +73,7 @@ func _build_layout() -> void:
 	var back := Button.new()
 	back.text = "返回主城"
 	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): get_tree().change_scene_to_file(MAIN_SCENE))
+	back.pressed.connect(func(): get_tree().call_deferred("change_scene_to_file", MAIN_SCENE))
 	top_bar.add_child(back)
 
 	_tip_label = Label.new()
@@ -291,7 +294,7 @@ func _make_goods_card(item: Dictionary) -> PanelContainer:
 # ---------- 交互 ----------
 
 func _goto_dream() -> void:
-	get_tree().change_scene_to_file(DREAM_SCENE)
+	get_tree().call_deferred("change_scene_to_file", DREAM_SCENE)
 
 func _on_buy(item: Dictionary) -> void:
 	var currency := String(item.get("currency", "coin"))

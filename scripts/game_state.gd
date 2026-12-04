@@ -337,3 +337,75 @@ func try_upgrade_weapon() -> Dictionary:
 	weapon_level += 1
 	resources_changed.emit()
 	return { "ok": true, "reason": "强化成功" }
+
+# ---- 调试辅助（仅调试面板调用；正式 release 不暴露入口，不改变默认初始值）----
+
+## 解锁注册表内全部英雄（不直接改 team，仅加入持有池）。
+func debug_unlock_all() -> void:
+	for h in DataRegistry.all_heroes():
+		var hid := str(h.get("id", ""))
+		if hid == "":
+			continue
+		if not owned_heroes.has(hid):
+			owned_heroes.append(hid)
+		hero_levels[hid] = hero_levels.get(hid, 1)
+	team_changed.emit()
+
+## 材料拉满（仙魄回满上限，其余给大额测试值）。
+func debug_fill_resources() -> void:
+	coin = 99999
+	jade = 99999
+	stamina = max_stamina
+	ticket = 99999
+	essence = 99999
+	ore = 99999
+	resources_changed.emit()
+
+## 按普攻流派去重取前 MAX_TEAM_SIZE 名英雄满编，便于一次核对多种炮台机制；不足时补已持有英雄。
+func debug_fill_team() -> void:
+	var picked: Array[String] = []
+	var seen_tags := {}
+	for h in DataRegistry.all_heroes():
+		var hid := str(h.get("id", ""))
+		if hid == "":
+			continue
+		var tag := str(h.get("style_tag", ""))
+		if seen_tags.has(tag):
+			continue
+		seen_tags[tag] = true
+		picked.append(hid)
+		if picked.size() >= MAX_TEAM_SIZE:
+			break
+	for h in owned_heroes:
+		if picked.size() >= MAX_TEAM_SIZE:
+			break
+		if not picked.has(h):
+			picked.append(h)
+	set_team(picked)
+
+## 养成拉满：城墙/武器满级，全部持有英雄满级。
+func debug_max_levels() -> void:
+	wall_level = WALL_LEVEL_CAP
+	weapon_level = WEAPON_LEVEL_CAP
+	for h in owned_heroes:
+		hero_levels[h] = HERO_LEVEL_CAP
+	resources_changed.emit()
+
+## 内存态恢复到出厂默认（配合清空调试存档使用）。
+func debug_reset_to_default() -> void:
+	coin = 200
+	jade = 60
+	stamina = max_stamina
+	ticket = 3
+	essence = 0
+	ore = 0
+	stage_progress = 1
+	team = ["sunwukong"]
+	owned_heroes = ["sunwukong"]
+	hero_levels = { "sunwukong": 1 }
+	wall_level = 1
+	weapon_level = 1
+	lineup_slots = [[], [], [], []]
+	active_lineup = 0
+	resources_changed.emit()
+	team_changed.emit()

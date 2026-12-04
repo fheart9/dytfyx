@@ -162,6 +162,15 @@ func _build_spawn_queue() -> void:
 
 # ---------- 生命周期 ----------
 
+func _exit_tree() -> void:
+	# 出树即停进程并清空动态集合，避免场景切换后残留回调/引用触达已释放节点。
+	_running = false
+	set_process(false)
+	enemies.clear()
+	projectiles.clear()
+	turrets.clear()
+	spawn_queue.clear()
+
 func _process(delta: float) -> void:
 	if not _running:
 		return
@@ -554,6 +563,9 @@ func _apply_shield(eff: Dictionary) -> void:
 # ---------- 三选一英雄牌 ----------
 
 func _check_level_up() -> void:
+	# 面板已弹出（战斗暂停）时，同帧后续击杀不再叠加第二个升级弹窗；残余经验留待恢复后结算。
+	if not _running:
+		return
 	if exp >= exp_next:
 		exp -= exp_next
 		exp_next = int(exp_next * 1.35)
@@ -603,6 +615,8 @@ func _make_card(kind: String, t: Dictionary) -> Dictionary:
 			}
 
 func _open_skill_choice() -> void:
+	if not _running:
+		return
 	_running = false
 	get_tree().paused = true
 	var options := _roll_card_options()
@@ -719,7 +733,7 @@ func _on_exit(victory: bool, rewards: Dictionary) -> void:
 		if GameState.stage_progress < max_stage:
 			GameState.stage_progress += 1
 	SaveManager.save_game()
-	get_tree().change_scene_to_file(MAIN_SCENE)
+	get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
 
 # ---------- HUD ----------
 

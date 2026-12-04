@@ -30,6 +30,12 @@ func _ready() -> void:
 	GameState.team_changed.connect(_refresh)
 	_refresh()
 
+func _exit_tree() -> void:
+	if GameState.resources_changed.is_connected(_refresh):
+		GameState.resources_changed.disconnect(_refresh)
+	if GameState.team_changed.is_connected(_refresh):
+		GameState.team_changed.disconnect(_refresh)
+
 func _build_layout() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -65,7 +71,7 @@ func _build_layout() -> void:
 	var back := Button.new()
 	back.text = "返回主城"
 	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): get_tree().change_scene_to_file(MAIN_SCENE))
+	back.pressed.connect(func(): get_tree().call_deferred("change_scene_to_file", MAIN_SCENE))
 	top_bar.add_child(back)
 
 	# 抽卡面板

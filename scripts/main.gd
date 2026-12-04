@@ -9,6 +9,10 @@ const DREAM_SCENE := "res://scenes/heroes/heroes.tscn"
 const SHOP_SCENE := "res://scenes/shop/shop.tscn"
 const UPGRADE_SCENE := "res://scenes/upgrade/upgrade.tscn"
 const CODEX_SCENE := "res://scenes/monster/monster_codex.tscn"
+const DEBUG_PANEL_SCENE := "res://scenes/debug/debug_panel.tscn"
+
+## 调试面板总开关；仅调试构建（--export-debug）显示入口，正式 release 不加载。
+const DEBUG_ENTRY_ENABLED := true
 
 ## 每次挑战消耗仙魄（定版 10 点）
 const STAMINA_COST := 10
@@ -54,6 +58,17 @@ func _ready() -> void:
 	_refresh()
 	_refresh_stage()
 
+func _exit_tree() -> void:
+	# 出树断开常驻 autoload 信号，避免旧页面在场景切换后残留回调触达已释放控件。
+	if GameState.resources_changed.is_connected(_refresh):
+		GameState.resources_changed.disconnect(_refresh)
+	if GameState.team_changed.is_connected(_refresh):
+		GameState.team_changed.disconnect(_refresh)
+
+## 延迟到帧末再切换场景，避免在按钮 pressed 回调同一帧内拆除场景树，降低宿主时序竞态。
+func _goto_scene(path: String) -> void:
+	get_tree().call_deferred("change_scene_to_file", path)
+
 # ---------- 布局 ----------
 
 func _build_ui() -> void:
@@ -71,6 +86,7 @@ func _build_ui() -> void:
 	_build_notice_bar()
 	_build_bottom_nav()
 	_build_overlay()
+	_build_debug_entry()
 
 # 顶部资源栏：左头像/昵称/等级占位，右货币仙魄
 func _build_top_bar() -> void:
@@ -297,15 +313,27 @@ func _build_overlay() -> void:
 	_overlay_host.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.add_child(_overlay_host)
 
+## 调试入口：仅调试构建显示，跳转独立调试面板；正式 release 不渲染该按钮。
+func _build_debug_entry() -> void:
+	if not (DEBUG_ENTRY_ENABLED and OS.is_debug_build()):
+		return
+	var dbg := Button.new()
+	dbg.text = "调试数据"
+	dbg.position = Vector2(560, 1060)
+	dbg.size = Vector2(140, 56)
+	dbg.add_theme_font_size_override("font_size", 18)
+	dbg.pressed.connect(func(): _goto_scene(DEBUG_PANEL_SCENE))
+	add_child(dbg)
+
 # ---------- 面板 toggle ----------
 
 func _on_nav(key: String) -> void:
 	# 商店、萌仙：独立整页场景跳转，不经过嵌入覆盖层
 	if key == "shop":
-		get_tree().change_scene_to_file(SHOP_SCENE)
+		_goto_scene(SHOP_SCENE)
 		return
 	if key == "dream":
-		get_tree().change_scene_to_file(DREAM_SCENE)
+		_goto_scene(DREAM_SCENE)
 		return
 	if _active == key:
 		_hide_panel()
@@ -314,7 +342,7 @@ func _on_nav(key: String) -> void:
 
 func _on_open_team() -> void:
 	# 编队入口直达萌仙总览页（独立整页）
-	get_tree().change_scene_to_file(DREAM_SCENE)
+	_goto_scene(DREAM_SCENE)
 
 func _on_open_codex() -> void:
 	_show_panel("codex")
@@ -558,7 +586,7 @@ func _on_start() -> void:
 		_show_toast("仙魄不足，需要 %d 点仙魄" % STAMINA_COST)
 		return
 	GameState.spend_resource("stamina", STAMINA_COST)
-	get_tree().change_scene_to_file(BATTLE_SCENE)
+	_goto_scene(BATTLE_SCENE)
 
 func _show_toast(msg: String) -> void:
 	# 二期接统一弹窗提示

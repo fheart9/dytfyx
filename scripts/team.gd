@@ -22,6 +22,10 @@ func _ready() -> void:
 	GameState.team_changed.connect(_rebuild)
 	_rebuild()
 
+func _exit_tree() -> void:
+	if GameState.team_changed.is_connected(_rebuild):
+		GameState.team_changed.disconnect(_rebuild)
+
 func _build_layout() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -55,7 +59,7 @@ func _build_layout() -> void:
 	var back := Button.new()
 	back.text = "返回主城"
 	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): get_tree().change_scene_to_file(MAIN_SCENE))
+	back.pressed.connect(func(): get_tree().call_deferred("change_scene_to_file", MAIN_SCENE))
 	top_bar.add_child(back)
 
 	# 上阵位区

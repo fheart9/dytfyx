@@ -32,6 +32,12 @@ func _ready() -> void:
 		_selected = String(unlocked[0].get("id", ""))
 	_refresh()
 
+func _exit_tree() -> void:
+	if GameState.resources_changed.is_connected(_refresh):
+		GameState.resources_changed.disconnect(_refresh)
+	if GameState.team_changed.is_connected(_refresh):
+		GameState.team_changed.disconnect(_refresh)
+
 func _unlocked_heroes() -> Array:
 	var out: Array = []
 	for h in DataRegistry.all_heroes():
@@ -72,7 +78,7 @@ func _build_layout() -> void:
 	var back := Button.new()
 	back.text = "返回主城"
 	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): get_tree().change_scene_to_file(MAIN_SCENE))
+	back.pressed.connect(func(): get_tree().call_deferred("change_scene_to_file", MAIN_SCENE))
 	top.add_child(back)
 
 	# 资源条
