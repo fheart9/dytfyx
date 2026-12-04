@@ -1,6 +1,6 @@
 extends Control
-## 仙灵抽卡界面：消耗召将券（不足扣仙玉）随机获得神话护卫；重复获得折算仙魄。
-## 概率与数值为 MVP 虚构占位，后续在编辑器/数据表内调平衡。图鉴持有记录在 GameState.owned_heroes。
+## 仙灵抽卡 + 萌仙图鉴：抽卡获取护卫，图鉴可查看每位萌仙的基础面板与技能。
+## 概率与数值为 MVP 虚构占位；图鉴持有记录在 GameState.owned_heroes。
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 
@@ -8,19 +8,21 @@ const PULL_TICKET_COST := 1
 const PULL_JADE_COST := 10
 const DUPLICATE_ESSENCE := 2
 
+const RARITY_NAMES := ["蓝", "紫", "橙", "红", "金"]
 const RARITY_COLORS: Array[Color] = [
-	Color(0.62, 0.62, 0.62), # 白
-	Color(0.30, 0.78, 0.30), # 绿
-	Color(0.25, 0.55, 0.95), # 蓝
-	Color(0.62, 0.35, 0.95), # 紫
-	Color(0.95, 0.60, 0.15), # 橙
-	Color(0.90, 0.25, 0.25), # 红
+	Color(0.25, 0.55, 0.95),
+	Color(0.62, 0.35, 0.95),
+	Color(0.95, 0.60, 0.15),
+	Color(0.90, 0.25, 0.25),
+	Color(1.00, 0.84, 0.20),
 ]
 
 var _resource_label: Label
 var _result_label: Label
 var _pull_button: Button
 var _grid: GridContainer
+var _detail_box: VBoxContainer
+var _selected_id: String = ""
 
 func _ready() -> void:
 	_build_layout()
@@ -36,7 +38,7 @@ func _build_layout() -> void:
 
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 12)
+	root.add_theme_constant_override("separation", 10)
 	root.offset_left = 24
 	root.offset_top = 24
 	root.offset_right = -24
@@ -70,7 +72,7 @@ func _build_layout() -> void:
 	var panel := PanelContainer.new()
 	root.add_child(panel)
 	var panel_vbox := VBoxContainer.new()
-	panel_vbox.add_theme_constant_override("separation", 12)
+	panel_vbox.add_theme_constant_override("separation", 10)
 	panel_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(panel_vbox)
 
@@ -81,27 +83,43 @@ func _build_layout() -> void:
 	panel_vbox.add_child(_result_label)
 
 	_pull_button = Button.new()
-	_pull_button.custom_minimum_size = Vector2(260, 70)
+	_pull_button.custom_minimum_size = Vector2(260, 64)
 	_pull_button.add_theme_font_size_override("font_size", 24)
 	_pull_button.pressed.connect(_on_pull)
 	panel_vbox.add_child(_pull_button)
 
 	var tip := Label.new()
-	tip.text = "图鉴"
-	tip.add_theme_font_size_override("font_size", 20)
+	tip.text = "萌仙图鉴 · 点击条目查看面板与技能"
+	tip.add_theme_font_size_override("font_size", 18)
 	root.add_child(tip)
 
+	# 图鉴：左列表 + 右详情
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 12)
+	root.add_child(body)
+
 	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(280, 0)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
+	body.add_child(scroll)
 
 	_grid = GridContainer.new()
-	_grid.columns = 4
-	_grid.add_theme_constant_override("h_separation", 12)
-	_grid.add_theme_constant_override("v_separation", 12)
+	_grid.columns = 2
+	_grid.add_theme_constant_override("h_separation", 8)
+	_grid.add_theme_constant_override("v_separation", 8)
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_grid)
+
+	var detail_panel := PanelContainer.new()
+	detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(detail_panel)
+
+	_detail_box = VBoxContainer.new()
+	_detail_box.add_theme_constant_override("separation", 8)
+	detail_panel.add_child(_detail_box)
 
 func _refresh() -> void:
 	if is_instance_valid(_resource_label):
@@ -109,6 +127,9 @@ func _refresh() -> void:
 	if is_instance_valid(_pull_button):
 		_pull_button.text = "召将 · 🎫%d / 💎%d" % [PULL_TICKET_COST, PULL_JADE_COST]
 	_rebuild_grid()
+	if _selected_id == "" and DataRegistry.all_heroes().size() > 0:
+		_selected_id = String(DataRegistry.all_heroes()[0].get("id", ""))
+	_show_detail(_selected_id)
 
 func _rebuild_grid() -> void:
 	for child in _grid.get_children():
@@ -121,49 +142,86 @@ func _rebuild_grid() -> void:
 	for hero_data in heroes:
 		_grid.add_child(_make_entry(hero_data))
 
-func _make_entry(hero_data: Dictionary) -> PanelContainer:
+func _make_entry(hero_data: Dictionary) -> Button:
 	var hero_id := String(hero_data.get("id", ""))
 	var owned := GameState.has_hero(hero_id)
-	var rarity := clampi(int(hero_data.get("rarity", 0)), 0, RARITY_COLORS.size() - 1)
+	var rarity_idx := clampi(int(hero_data.get("rarity", 1)) - 1, 0, RARITY_COLORS.size() - 1)
 
-	var card := PanelContainer.new()
-	var inner := VBoxContainer.new()
-	inner.add_theme_constant_override("separation", 4)
-	inner.alignment = BoxContainer.ALIGNMENT_CENTER
-	card.add_child(inner)
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(128, 56)
+	btn.text = "%s %s" % [String(hero_data.get("emoji", "?")), String(hero_data.get("name", "?"))]
+	btn.add_theme_font_size_override("font_size", 16)
+	btn.modulate = RARITY_COLORS[rarity_idx] if owned else Color(0.5, 0.5, 0.5)
+	btn.pressed.connect(_on_entry_picked.bind(hero_id))
+	return btn
 
-	var emoji := Label.new()
-	emoji.text = String(hero_data.get("emoji", "?")) if owned else "❓"
-	emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	emoji.add_theme_font_size_override("font_size", 34)
-	inner.add_child(emoji)
+func _on_entry_picked(hero_id: String) -> void:
+	_selected_id = hero_id
+	_show_detail(hero_id)
 
-	var name_lbl := Label.new()
-	name_lbl.text = String(hero_data.get("name", "?")) if owned else "未收录"
-	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_font_size_override("font_size", 16)
-	inner.add_child(name_lbl)
+func _show_detail(hero_id: String) -> void:
+	for child in _detail_box.get_children():
+		child.queue_free()
+	var hero_data := DataRegistry.hero(hero_id)
+	if hero_data.is_empty():
+		var empty := Label.new()
+		empty.text = "暂无萌仙"
+		_detail_box.add_child(empty)
+		return
 
-	var rarity_lbl := Label.new()
-	rarity_lbl.modulate = RARITY_COLORS[rarity]
-	rarity_lbl.text = "★".repeat(int(hero_data.get("rarity", 0)))
-	rarity_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rarity_lbl.add_theme_font_size_override("font_size", 14)
-	inner.add_child(rarity_lbl)
+	var owned := GameState.has_hero(hero_id)
+	var rarity_idx := clampi(int(hero_data.get("rarity", 1)) - 1, 0, RARITY_NAMES.size() - 1)
+	var skill: Dictionary = hero_data.get("skill", {})
 
-	if not owned:
-		card.modulate = Color(0.45, 0.45, 0.45)
-	return card
+	var head := Label.new()
+	head.text = "%s  %s · %s" % [String(hero_data.get("emoji", "?")), String(hero_data.get("name", "?")), String(hero_data.get("title", ""))]
+	head.add_theme_font_size_override("font_size", 24)
+	head.modulate = RARITY_COLORS[rarity_idx]
+	_detail_box.add_child(head)
+
+	var meta := Label.new()
+	meta.text = "档位：%s　阵营：%s　定位：%s　%s" % [
+		RARITY_NAMES[rarity_idx], String(hero_data.get("faction", "—")),
+		String(hero_data.get("role", "—")), "未收录" if not owned else "已收录"
+	]
+	meta.add_theme_font_size_override("font_size", 16)
+	_detail_box.add_child(meta)
+
+	var stats := Label.new()
+	stats.text = "攻击 %d　生命 %d　攻速 %.2fs" % [
+		int(hero_data.get("base_atk", 0)), int(hero_data.get("base_hp", 0)),
+		float(hero_data.get("attack_interval", 1.0))
+	]
+	stats.add_theme_font_size_override("font_size", 18)
+	_detail_box.add_child(stats)
+
+	var skill_name := Label.new()
+	skill_name.text = "技能：%s　[%s]" % [String(skill.get("name", "—")), String(skill.get("tag", "—"))]
+	skill_name.add_theme_font_size_override("font_size", 18)
+	_detail_box.add_child(skill_name)
+
+	var skill_desc := Label.new()
+	skill_desc.text = String(skill.get("desc", ""))
+	skill_desc.add_theme_font_size_override("font_size", 16)
+	skill_desc.modulate = Color(0.82, 0.82, 0.82)
+	skill_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_box.add_child(skill_desc)
+
+	var desc := Label.new()
+	desc.text = String(hero_data.get("desc", ""))
+	desc.add_theme_font_size_override("font_size", 15)
+	desc.modulate = Color(0.7, 0.7, 0.7)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_box.add_child(desc)
 
 # ---------- 抽卡 ----------
 
-## 稀有度抽卡权重（占位概率）：越高越易出。
 func _weight(hero_data: Dictionary) -> int:
-	match int(hero_data.get("rarity", 4)):
-		6: return 1
-		5: return 3
-		4: return 8
-	return 5
+	match int(hero_data.get("rarity", 1)):
+		5: return 1
+		4: return 3
+		3: return 6
+		_: return 10
 
 func _roll_hero() -> Dictionary:
 	var pool := DataRegistry.all_heroes()
@@ -181,7 +239,6 @@ func _roll_hero() -> Dictionary:
 	return picked
 
 func _on_pull() -> void:
-	# 优先消耗召将券，不足再扣仙玉。
 	if GameState.ticket >= PULL_TICKET_COST:
 		GameState.spend_resource("ticket", PULL_TICKET_COST)
 	elif GameState.jade >= PULL_JADE_COST:
@@ -203,5 +260,6 @@ func _on_pull() -> void:
 		GameState.add_resource("essence", DUPLICATE_ESSENCE)
 		_result_label.text = "重复获取 %s，折算 ✨%d 仙魄" % [String(hero.get("name", "")), DUPLICATE_ESSENCE]
 
+	_selected_id = hero_id
 	SaveManager.save_game()
 	_refresh()

@@ -5,12 +5,11 @@ extends Control
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 
 const RARITY_COLORS: Array[Color] = [
-	Color(0.62, 0.62, 0.62), # 白
-	Color(0.30, 0.78, 0.30), # 绿
 	Color(0.25, 0.55, 0.95), # 蓝
 	Color(0.62, 0.35, 0.95), # 紫
 	Color(0.95, 0.60, 0.15), # 橙
 	Color(0.90, 0.25, 0.25), # 红
+	Color(1.00, 0.84, 0.20), # 金
 ]
 
 var _list_box: VBoxContainer
@@ -170,10 +169,10 @@ func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	var hero_id := str(hero_data.get("id", ""))
 	var unlocked := GameState.is_hero_unlocked(hero_data)
 	var on_team := GameState.team.has(hero_id)
-	var rarity := clampi(int(hero_data.get("rarity", 0)), 0, RARITY_COLORS.size() - 1)
+	var rarity_idx := clampi(int(hero_data.get("rarity", 1)) - 1, 0, RARITY_COLORS.size() - 1)
 
 	var card := PanelContainer.new()
-	card.modulate = RARITY_COLORS[rarity]
+	card.modulate = RARITY_COLORS[rarity_idx]
 
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 14)

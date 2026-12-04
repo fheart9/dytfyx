@@ -1,126 +1,181 @@
 {
-  "note": "萌仙镇妖塔 英雄（护卫）配置表 · 虚构创作 · 数值为占位初值，后续在编辑器内调平衡",
-  "rarity_names": ["白", "绿", "蓝", "紫", "橙", "红"],
+  "note": "萌仙镇妖塔 萌仙（护卫）配置表 · 虚构创作 · 数值为占位初值，后续在编辑器内调平衡。rarity: 1=蓝 2=紫 3=橙 4=红 5=金",
+  "rarity_names": ["蓝", "紫", "橙", "红", "金"],
   "heroes": [
     {
-      "id": "sunwukong",
-      "name": "孙悟空",
-      "title": "齐天大圣",
-      "faction": "妖圣",
-      "rarity": 6,
-      "role": "主C·连击爆发",
-      "emoji": "🐒",
-      "base_atk": 18,
-      "attack_interval": 0.55,
-      "base_hp": 120,
-      "skill_id": "wukong_clone",
-      "unlock": "初始",
-      "desc": "高攻速连击，暴击与分身补伤，前期清场核心。"
+      "id": "jiangziya", "name": "姜子牙", "title": "渭水军师", "faction": "周营",
+      "rarity": 1, "role": "谋略辅助", "emoji": "🎣",
+      "base_atk": 11, "attack_interval": 0.95, "base_hp": 100,
+      "skill": { "name": "打神鞭", "tag": "控制", "desc": "概率重击眩晕单体敌人。" },
+      "unlock": "抽卡", "desc": "稳扎稳打的军师，以谋略削弱敌阵。"
     },
     {
-      "id": "yangjian",
-      "name": "杨戬",
-      "title": "二郎真君",
-      "faction": "天庭",
-      "rarity": 5,
-      "role": "穿甲单体",
-      "emoji": "🐕",
-      "base_atk": 22,
-      "attack_interval": 0.8,
-      "base_hp": 140,
-      "skill_id": "dog_hunt",
-      "unlock": "关卡 5",
-      "desc": "穿甲穿透，哮天犬自动索敌，标记目标增伤。"
+      "id": "hermes", "name": "赫尔墨斯", "title": "众神使者", "faction": "希腊",
+      "rarity": 1, "role": "先手游走", "emoji": "🪽",
+      "base_atk": 12, "attack_interval": 0.70, "base_hp": 95,
+      "skill": { "name": "神行传令", "tag": "攻速", "desc": "提升全队出手速度，优先袭扰敌人。" },
+      "unlock": "抽卡", "desc": "脚步轻快的神使，闪电般穿梭战场。"
     },
     {
-      "id": "nezha",
-      "name": "哪吒",
-      "title": "三太子",
-      "faction": "天庭",
-      "rarity": 5,
-      "role": "范围灼烧",
-      "emoji": "🔥",
-      "base_atk": 16,
-      "attack_interval": 0.75,
-      "base_hp": 110,
-      "skill_id": "fire_wheel",
-      "unlock": "关卡 8",
-      "desc": "风火轮范围火伤，附加持续燃烧。"
+      "id": "loki", "name": "洛基", "title": "诡术之神", "faction": "北欧",
+      "rarity": 1, "role": "诡术控场", "emoji": "🎭",
+      "base_atk": 12, "attack_interval": 0.80, "base_hp": 100,
+      "skill": { "name": "幻术欺诈", "tag": "控制", "desc": "制造幻象，概率扰乱敌人攻击目标。" },
+      "unlock": "抽卡", "desc": "狡黠多变，以诡计打乱妖魔阵脚。"
     },
     {
-      "id": "taishang",
-      "name": "太上老君",
-      "title": "炼丹祖师",
-      "faction": "天庭",
-      "rarity": 5,
-      "role": "持续毒火",
-      "emoji": "⚗️",
-      "base_atk": 14,
-      "attack_interval": 0.9,
-      "base_hp": 100,
-      "skill_id": "pill_burn",
-      "unlock": "抽卡",
-      "desc": "炼丹毒火持续伤害，降低敌方防御。"
+      "id": "bastet", "name": "巴斯泰特", "title": "猫女神", "faction": "埃及",
+      "rarity": 1, "role": "灵巧突袭", "emoji": "🐈",
+      "base_atk": 11, "attack_interval": 0.75, "base_hp": 105,
+      "skill": { "name": "猫影突袭", "tag": "暴击", "desc": "灵活闪避，对弱点造成暴击。" },
+      "unlock": "抽卡", "desc": "身手轻盈的猫灵，专攻侧翼薄弱处。"
     },
     {
-      "id": "change",
-      "name": "嫦娥",
-      "title": "广寒仙子",
-      "faction": "天庭",
-      "rarity": 4,
-      "role": "冰冻减速",
-      "emoji": "🌙",
-      "base_atk": 12,
-      "attack_interval": 0.85,
-      "base_hp": 105,
-      "skill_id": "frost_nova",
-      "unlock": "关卡 12",
-      "desc": "寒霜减速并概率冻结，为输出创造环境。"
+      "id": "jingwei", "name": "精卫", "title": "填海神鸟", "faction": "山海经",
+      "rarity": 1, "role": "不屈反击", "emoji": "🐦",
+      "base_atk": 10, "attack_interval": 0.90, "base_hp": 110,
+      "skill": { "name": "衔石不绝", "tag": "持续", "desc": "生命值越低反击越坚决，持续消耗敌人。" },
+      "unlock": "抽卡", "desc": "衔石不止的神鸟，韧性极强。"
     },
     {
-      "id": "juling",
-      "name": "巨灵神",
-      "title": "镇门神将",
-      "faction": "天庭",
-      "rarity": 4,
-      "role": "前排聚怪",
-      "emoji": "🗿",
-      "base_atk": 10,
-      "attack_interval": 1.0,
-      "base_hp": 260,
-      "skill_id": "taunt",
-      "unlock": "抽卡",
-      "desc": "吸引仇恨并聚拢怪物，自身护盾承伤。"
+      "id": "change", "name": "嫦娥", "title": "月宫仙子", "faction": "中国",
+      "rarity": 2, "role": "月华减速", "emoji": "🌙",
+      "base_atk": 14, "attack_interval": 0.85, "base_hp": 115,
+      "skill": { "name": "月华清辉", "tag": "减速", "desc": "洒落月光，减速范围内敌人。" },
+      "unlock": "抽卡", "desc": "清冷月辉笼罩战场，拖慢妖魔脚步。"
     },
     {
-      "id": "jiangziya",
-      "name": "姜子牙",
-      "title": "封神丞相",
-      "faction": "天庭",
-      "rarity": 4,
-      "role": "辅助增益",
-      "emoji": "🎣",
-      "base_atk": 9,
-      "attack_interval": 1.0,
-      "base_hp": 110,
-      "skill_id": "buff_aura",
-      "unlock": "抽卡",
-      "desc": "全队攻击与攻速增益，缓慢回能。"
+      "id": "prometheus", "name": "普罗米修斯", "title": "盗火者", "faction": "希腊",
+      "rarity": 2, "role": "火种灼烧", "emoji": "🔥",
+      "base_atk": 14, "attack_interval": 0.85, "base_hp": 110,
+      "skill": { "name": "盗火燎原", "tag": "灼烧", "desc": "将火种种入敌身，造成持续灼烧。" },
+      "unlock": "抽卡", "desc": "为人间盗来天火，以烈焰焚妖。"
     },
     {
-      "id": "lijing",
-      "name": "托塔天王",
-      "title": "四大天王",
-      "faction": "天庭",
-      "rarity": 5,
-      "role": "炮塔强化",
-      "emoji": "🗼",
-      "base_atk": 13,
-      "attack_interval": 0.9,
-      "base_hp": 150,
-      "skill_id": "tower_up",
-      "unlock": "抽卡",
-      "desc": "强化防线与炮塔射程，提升阵地耐久。"
+      "id": "freya", "name": "芙蕾雅", "title": "爱战女神", "faction": "北欧",
+      "rarity": 2, "role": "战歌增益", "emoji": "🌸",
+      "base_atk": 15, "attack_interval": 0.80, "base_hp": 120,
+      "skill": { "name": "战歌魅惑", "tag": "守护", "desc": "战歌鼓舞己方，小幅提升攻防。" },
+      "unlock": "抽卡", "desc": "魅力与勇气并存，带动全队士气。"
+    },
+    {
+      "id": "horus", "name": "荷鲁斯", "title": "鹰头太阳神", "faction": "埃及",
+      "rarity": 2, "role": "隼瞳狙击", "emoji": "🦅",
+      "base_atk": 15, "attack_interval": 0.80, "base_hp": 115,
+      "skill": { "name": "隼瞳狙击", "tag": "穿透", "desc": "鹰眼锁定目标，箭矢可穿透前排。" },
+      "unlock": "抽卡", "desc": "自高空俯击，一箭贯串敌阵。"
+    },
+    {
+      "id": "kaguya", "name": "辉夜姬", "title": "月之公主", "faction": "日本",
+      "rarity": 2, "role": "月结界护队", "emoji": "🌕",
+      "base_atk": 14, "attack_interval": 0.90, "base_hp": 120,
+      "skill": { "name": "月结界", "tag": "守护", "desc": "展开月之结界，为全队分担伤害。" },
+      "unlock": "抽卡", "desc": "来自月宫的公主，以结界守护同伴。"
+    },
+    {
+      "id": "yangjian", "name": "杨戬", "title": "二郎真君", "faction": "天庭",
+      "rarity": 3, "role": "穿甲单体", "emoji": "🐕",
+      "base_atk": 18, "attack_interval": 0.80, "base_hp": 140,
+      "skill": { "name": "三尖两刃", "tag": "穿透", "desc": "刃光穿甲，标记目标并提升后续伤害。" },
+      "unlock": "抽卡", "desc": "三眼识妖，哮天犬随行的中坚战将。"
+    },
+    {
+      "id": "apollo", "name": "阿波罗", "title": "太阳神", "faction": "希腊",
+      "rarity": 3, "role": "日轮灼烧", "emoji": "☀️",
+      "base_atk": 18, "attack_interval": 0.80, "base_hp": 130,
+      "skill": { "name": "日轮炙烤", "tag": "灼烧", "desc": "普照日光，对范围内敌人造成灼烧。" },
+      "unlock": "抽卡", "desc": "驾驭日轮，以炽光净化妖群。"
+    },
+    {
+      "id": "hercules", "name": "海格力斯", "title": "大力神", "faction": "希腊",
+      "rarity": 3, "role": "重击前排", "emoji": "🦁",
+      "base_atk": 17, "attack_interval": 0.85, "base_hp": 155,
+      "skill": { "name": "裂地重击", "tag": "爆炸", "desc": "重锤砸地，震荡冲击周围敌人。" },
+      "unlock": "抽卡", "desc": "力挽狂澜的猛士，正面击溃重甲。"
+    },
+    {
+      "id": "anubis", "name": "阿努比斯", "title": "冥界胡狼神", "faction": "埃及",
+      "rarity": 3, "role": "幽冥收割", "emoji": "🐺",
+      "base_atk": 18, "attack_interval": 0.80, "base_hp": 135,
+      "skill": { "name": "幽冥审判", "tag": "暴击", "desc": "对残血敌人追加致命审判。" },
+      "unlock": "抽卡", "desc": "接引亡灵的死神，专斩苟延残喘之敌。"
+    },
+    {
+      "id": "susanoo", "name": "须佐之男", "title": "剑圣", "faction": "日本",
+      "rarity": 3, "role": "连续斩击", "emoji": "🗡️",
+      "base_atk": 19, "attack_interval": 0.70, "base_hp": 140,
+      "skill": { "name": "十拳剑斩", "tag": "攻速", "desc": "高速剑连斩，突进撕裂妖魔。" },
+      "unlock": "抽卡", "desc": "斩蛇剑圣，剑招凌厉不休。"
+    },
+    {
+      "id": "sunwukong", "name": "孙悟空", "title": "齐天大圣", "faction": "妖圣",
+      "rarity": 4, "role": "连击主C", "emoji": "🐒",
+      "base_atk": 23, "attack_interval": 0.55, "base_hp": 160,
+      "skill": { "name": "分身连击", "tag": "攻速", "desc": "高攻速连击，分身幻化补伤。" },
+      "unlock": "初始", "desc": "大闹天宫的猴王，前期清场核心。"
+    },
+    {
+      "id": "nezha", "name": "哪吒", "title": "三太子", "faction": "天庭",
+      "rarity": 4, "role": "突进火攻", "emoji": "🔥",
+      "base_atk": 22, "attack_interval": 0.65, "base_hp": 155,
+      "skill": { "name": "风火轮火尖枪", "tag": "灼烧", "desc": "踏轮突进，火尖枪留下灼烧印记。" },
+      "unlock": "抽卡", "desc": "莲花化身的太子，风火无前。"
+    },
+    {
+      "id": "thor", "name": "托尔", "title": "雷神", "faction": "北欧",
+      "rarity": 4, "role": "雷霆控场", "emoji": "🔨",
+      "base_atk": 23, "attack_interval": 0.70, "base_hp": 165,
+      "skill": { "name": "雷神之锤", "tag": "连锁", "desc": "掷出神锤，雷霆连锁并震晕敌人。" },
+      "unlock": "抽卡", "desc": "挥舞雷神之锤，万雷随行。"
+    },
+    {
+      "id": "athena", "name": "雅典娜", "title": "智慧战神", "faction": "希腊",
+      "rarity": 4, "role": "方阵守护", "emoji": "🛡️",
+      "base_atk": 21, "attack_interval": 0.80, "base_hp": 170,
+      "skill": { "name": "神盾战阵", "tag": "守护", "desc": "布下战阵，守护同伴并增幅战技。" },
+      "unlock": "抽卡", "desc": "谋略与勇武兼备的女神，稳住阵线。"
+    },
+    {
+      "id": "shiva", "name": "湿婆", "title": "毁灭之神", "faction": "印度",
+      "rarity": 4, "role": "范围清场", "emoji": "☁️",
+      "base_atk": 24, "attack_interval": 0.75, "base_hp": 160,
+      "skill": { "name": "毁灭律动", "tag": "爆炸", "desc": "以毁灭律动震荡全场，大范围清妖。" },
+      "unlock": "抽卡", "desc": "创毁轮回之神，舞步所及尽化尘土。"
+    },
+    {
+      "id": "zeus", "name": "宙斯", "title": "众神之王", "faction": "希腊",
+      "rarity": 5, "role": "全屏天罚", "emoji": "⚡",
+      "base_atk": 29, "attack_interval": 0.65, "base_hp": 190,
+      "skill": { "name": "雷霆天罚", "tag": "连锁", "desc": "召唤雷霆天罚，轰击全屏妖魔。" },
+      "unlock": "抽卡", "desc": "执掌雷霆的神王，威严不可逆犯。"
+    },
+    {
+      "id": "odin", "name": "奥丁", "title": "众神之父", "faction": "北欧",
+      "rarity": 5, "role": "全队光环", "emoji": "🐺",
+      "base_atk": 27, "attack_interval": 0.75, "base_hp": 200,
+      "skill": { "name": "先知光辉", "tag": "守护", "desc": "全知光辉笼罩全队，提升攻防。" },
+      "unlock": "抽卡", "desc": "独目先知，以智慧护佑麾下英灵。"
+    },
+    {
+      "id": "ra", "name": "拉", "title": "太阳神", "faction": "埃及",
+      "rarity": 5, "role": "圣光灼烧", "emoji": "🦁",
+      "base_atk": 28, "attack_interval": 0.70, "base_hp": 190,
+      "skill": { "name": "烈日普照", "tag": "灼烧", "desc": "烈阳常驻战场，持续灼烧所有敌人。" },
+      "unlock": "抽卡", "desc": "驾日舟巡天的主神，光辉不可直视。"
+    },
+    {
+      "id": "dijun", "name": "帝俊", "title": "上古天帝", "faction": "中国",
+      "rarity": 5, "role": "全场压制", "emoji": "🌌",
+      "base_atk": 28, "attack_interval": 0.70, "base_hp": 195,
+      "skill": { "name": "天帝威仪", "tag": "控制", "desc": "天帝威压震慑全场，压制妖魔行动。" },
+      "unlock": "抽卡", "desc": "上古执掌日月的天帝，气运加身。"
+    },
+    {
+      "id": "indra", "name": "因陀罗", "title": "雷神神王", "faction": "印度",
+      "rarity": 5, "role": "雷霆穿阵", "emoji": "🔱",
+      "base_atk": 29, "attack_interval": 0.60, "base_hp": 185,
+      "skill": { "name": "金刚雷杵", "tag": "穿透", "desc": "雷杵贯阵，雷霆穿透一列敌人。" },
+      "unlock": "抽卡", "desc": "驾驭雷电的神王，百战百胜。"
     }
   ]
 }
