@@ -50,7 +50,7 @@ func _build_layout() -> void:
 	root.add_child(top_bar)
 
 	var title := Label.new()
-	title.text = "仙灵抽卡"
+	title.text = "萌仙召将"
 	title.add_theme_font_size_override("font_size", 30)
 	top_bar.add_child(title)
 

@@ -111,7 +111,7 @@ func upgrade_hero_level(id: String) -> void:
 
 # ---- 队伍编队 ----
 
-const MAX_TEAM_SIZE: int = 3
+const MAX_TEAM_SIZE: int = 5
 
 ## 依据解锁条件与当前进度判断英雄是否可上阵。
 ## 规则（占位，后续接入抽卡系统后扩展）：

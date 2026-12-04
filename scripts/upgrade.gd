@@ -63,7 +63,7 @@ func _build_layout() -> void:
 	var top := HBoxContainer.new()
 	root.add_child(top)
 	var title := Label.new()
-	title.text = "局外养成"
+	title.text = "仙庭养成"
 	title.add_theme_font_size_override("font_size", 30)
 	top.add_child(title)
 	var spacer := Control.new()
