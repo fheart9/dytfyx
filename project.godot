@@ -30,8 +30,10 @@ window/stretch/aspect="keep"
 [rendering]
 
 ; 抖音小游戏兼容要求：Compatibility 渲染器、WebGL2、ASTC/ETC2 纹理
-renderer/rendering_method="compatibility"
-texture/vram_compression/import_etc2_astc=true
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+shader_compiler/shader_cache/enabled=false
 
 [editor_plugins]
 

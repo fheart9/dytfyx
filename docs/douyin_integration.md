@@ -31,10 +31,20 @@
 4. 选择导出目录执行 Export Project，生成小游戏项目（含 `project.config.json` 等）。
 5. 用抖音开发者工具导入该目录，选择对应 AppID，在模拟器 / 真机调试后上传。
 
-### 当前阻塞项
+### 导出验证记录（2026-12-04）
 
-- **App ID 尚未提供**：需先在抖音开放平台 / 开发者后台创建小游戏并取得 AppID；在此之前无法完成一次真实小游戏打包。
-- 工程侧已就绪：插件加载、全局类注册、GDExtension 校验、自带模板均通过无头编辑器验证（无脚本错误）。
+- AppID 已接入：`ttd48ca2314aff854002`，写入 `export_presets.cfg` 的 `douyin/app_id`。
+- 本地 `--export-debug` 与 `--export-release` 均退出码 0，产物落在 `export/`：`project.config.json`、`game.json`、`game.js`、`godot.config.js`、`godot.launcher.js`、`godot/godot.js`、`godot/godot.wasm.br`、`godot/main.bin`。
+- `project.config.json` 已正确写入 appid、项目名、引擎版本 4.5.2；`game.json` 为竖屏 portrait、WebGL2 开启。
+- **尚未验证**：用抖音开发者工具导入 `export/` 目录做模拟器/真机预览与上传（需登录开发者账号，GUI 操作）。
+
+### 导出踩坑（已修正）
+
+- 渲染器磁盘键名须为 `renderer/rendering_method="gl_compatibility"`（含 mobile 同名项）；写成 `compatibility` 不被识别。
+- 纹理压缩磁盘键名为 `textures/vram_compression/import_etc2_astc=true`（复数 `textures`，无 `rendering/` 前缀）；平台校验读取路径为 `rendering/textures/vram_compression/import_etc2_astc`。
+- 平台脚本会把输出目录归一到所传路径的上级目录，debug/release 两次导出会互相覆盖；需分产物时在编辑器 GUI 分别选目录。
+- 导出后 `godot/main.pck` 与 `main.bin` 并存属正常残留，开发者工具读取 `main.bin`。
+- 导出 pack 已通过 `exclude_filter` 剔除编辑器插件目录 `addons/ttsdk.editor`。
 
 ## 4. 已核实的 SDK 接口（`addons/ttsdk/api/tt.gd`）
 
