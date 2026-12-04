@@ -92,13 +92,17 @@ func hero_level(id: String) -> int:
 	return int(hero_levels.get(id, 1))
 
 func hero_atk(id: String) -> float:
-	var base: float = float(DataRegistry.hero(id).get("base_atk", 10))
-	var lvl := hero_level(id)
-	return base * (1.0 + 0.12 * (lvl - 1)) * (1.0 + 0.08 * (weapon_level - 1))
+	return hero_atk_at(id, hero_level(id))
 
 func hero_hp(id: String) -> float:
+	return hero_hp_at(id, hero_level(id))
+
+func hero_atk_at(id: String, lvl: int) -> float:
+	var base: float = float(DataRegistry.hero(id).get("base_atk", 10))
+	return base * (1.0 + 0.12 * (lvl - 1)) * (1.0 + 0.08 * (weapon_level - 1))
+
+func hero_hp_at(id: String, lvl: int) -> float:
 	var base: float = float(DataRegistry.hero(id).get("base_hp", 100))
-	var lvl := hero_level(id)
 	return base * (1.0 + 0.10 * (lvl - 1))
 
 func wall_max_hp() -> int:
@@ -153,3 +157,66 @@ func team_total_power() -> Dictionary:
 		total_atk += hero_atk(h)
 		total_hp += hero_hp(h)
 	return { "atk": int(round(total_atk)), "hp": int(round(total_hp)), "count": team.size() }
+
+# ---- 局外养成（占位成长公式，后期调平衡）----
+
+const HERO_LEVEL_CAP: int = 10
+const WALL_LEVEL_CAP: int = 10
+const WEAPON_LEVEL_CAP: int = 10
+
+## 英雄升级费用：金币随等级增长，3 级起消耗仙魄。
+func hero_upgrade_cost(id: String) -> Dictionary:
+	var lvl := hero_level(id)
+	var coin := 12 * lvl
+	var essence := maxi(0, lvl - 2)
+	return { "coin": coin, "essence": essence }
+
+func try_upgrade_hero(id: String) -> Dictionary:
+	if hero_level(id) >= HERO_LEVEL_CAP:
+		return { "ok": false, "reason": "已达等级上限" }
+	var cost := hero_upgrade_cost(id)
+	if not spend_resource("coin", int(cost["coin"])):
+		return { "ok": false, "reason": "金币不足" }
+	if int(cost["essence"]) > 0 and not spend_resource("essence", int(cost["essence"])):
+		add_resource("coin", int(cost["coin"])) # 回滚金币
+		return { "ok": false, "reason": "仙魄不足" }
+	upgrade_hero_level(id)
+	return { "ok": true, "reason": "升级成功" }
+
+## 城墙升级费用：金币 + 陨铁，提升防线血量。
+func wall_upgrade_cost() -> Dictionary:
+	var coin := 18 * wall_level
+	var ore := wall_level
+	return { "coin": coin, "ore": ore }
+
+func try_upgrade_wall() -> Dictionary:
+	if wall_level >= WALL_LEVEL_CAP:
+		return { "ok": false, "reason": "已达等级上限" }
+	var cost := wall_upgrade_cost()
+	if not spend_resource("coin", int(cost["coin"])):
+		return { "ok": false, "reason": "金币不足" }
+	if int(cost["ore"]) > 0 and not spend_resource("ore", int(cost["ore"])):
+		add_resource("coin", int(cost["coin"]))
+		return { "ok": false, "reason": "陨铁不足" }
+	wall_level += 1
+	resources_changed.emit()
+	return { "ok": true, "reason": "强化成功" }
+
+## 武器升级费用：金币 + 陨铁，提升全队攻击。
+func weapon_upgrade_cost() -> Dictionary:
+	var coin := 18 * weapon_level
+	var ore := weapon_level
+	return { "coin": coin, "ore": ore }
+
+func try_upgrade_weapon() -> Dictionary:
+	if weapon_level >= WEAPON_LEVEL_CAP:
+		return { "ok": false, "reason": "已达等级上限" }
+	var cost := weapon_upgrade_cost()
+	if not spend_resource("coin", int(cost["coin"])):
+		return { "ok": false, "reason": "金币不足" }
+	if int(cost["ore"]) > 0 and not spend_resource("ore", int(cost["ore"])):
+		add_resource("coin", int(cost["coin"]))
+		return { "ok": false, "reason": "陨铁不足" }
+	weapon_level += 1
+	resources_changed.emit()
+	return { "ok": true, "reason": "强化成功" }

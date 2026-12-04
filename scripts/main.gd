@@ -5,6 +5,7 @@ const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const TEAM_SCENE := "res://scenes/team/team.tscn"
 const DREAM_SCENE := "res://scenes/dreamspirit/dreamspirit.tscn"
 const SHOP_SCENE := "res://scenes/shop/shop.tscn"
+const UPGRADE_SCENE := "res://scenes/upgrade/upgrade.tscn"
 
 var _coin_label: Label
 var _jade_label: Label
@@ -71,6 +72,7 @@ func _build_ui() -> void:
 	nav.add_theme_constant_override("separation", 24)
 	add_child(nav)
 	_make_nav("队伍", TEAM_SCENE, nav)
+	_make_nav("养成", UPGRADE_SCENE, nav)
 	_make_nav("梦灵", DREAM_SCENE, nav)
 	_make_nav("商店", SHOP_SCENE, nav)
 
@@ -83,7 +85,7 @@ func _make_resource(emoji: String, parent: HBoxContainer) -> Label:
 func _make_nav(text: String, scene: String, parent: HBoxContainer) -> void:
 	var btn := Button.new()
 	btn.text = text
-	btn.custom_minimum_size = Vector2(120, 70)
+	btn.custom_minimum_size = Vector2(108, 70)
 	btn.add_theme_font_size_override("font_size", 20)
 	btn.pressed.connect(_on_nav.bind(scene))
 	parent.add_child(btn)
