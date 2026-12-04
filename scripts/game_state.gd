@@ -98,16 +98,9 @@ func hero_level(id: String) -> int:
 func hero_atk(id: String) -> float:
 	return hero_atk_at(id, hero_level(id))
 
-func hero_hp(id: String) -> float:
-	return hero_hp_at(id, hero_level(id))
-
 func hero_atk_at(id: String, lvl: int) -> float:
 	var base: float = float(DataRegistry.hero(id).get("base_atk", 10))
 	return base * (1.0 + 0.12 * (lvl - 1)) * (1.0 + 0.08 * (weapon_level - 1))
-
-func hero_hp_at(id: String, lvl: int) -> float:
-	var base: float = float(DataRegistry.hero(id).get("base_hp", 100))
-	return base * (1.0 + 0.10 * (lvl - 1))
 
 func wall_max_hp() -> int:
 	return int(100 * (1.0 + 0.15 * (wall_level - 1)))
@@ -156,14 +149,12 @@ func toggle_team_member(id: String) -> Dictionary:
 	team_changed.emit()
 	return { "ok": true, "reason": "已上阵" }
 
-## 汇总当前上阵队伍的攻击 / 生命 / 人数。
+## 汇总当前上阵队伍的攻击 / 人数（萌仙不承伤，无生命属性）。
 func team_total_power() -> Dictionary:
 	var total_atk := 0.0
-	var total_hp := 0.0
 	for h in team:
 		total_atk += hero_atk(h)
-		total_hp += hero_hp(h)
-	return { "atk": int(round(total_atk)), "hp": int(round(total_hp)), "count": team.size() }
+	return { "atk": int(round(total_atk)), "count": team.size() }
 
 ## 图鉴持有判断与入册（抽卡获得英雄时调用）。返回是否为新获得。
 func has_hero(id: String) -> bool:

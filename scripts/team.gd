@@ -99,8 +99,8 @@ func _refresh_slots() -> void:
 		child.queue_free()
 
 	var power := GameState.team_total_power()
-	_summary_label.text = "已上阵 %d/%d　总攻击 %d　总生命 %d" % [
-		power.count, GameState.MAX_TEAM_SIZE, power.atk, power.hp
+	_summary_label.text = "已上阵 %d/%d　总攻击 %d" % [
+		power.count, GameState.MAX_TEAM_SIZE, power.atk
 	]
 
 	for i in GameState.MAX_TEAM_SIZE:
@@ -208,11 +208,10 @@ func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	hbox.add_child(mid)
 
 	var atk := int(round(GameState.hero_atk(hero_id)))
-	var hp := int(round(GameState.hero_hp(hero_id)))
 	var interval := float(hero_data.get("attack_interval", 1.0))
 
 	var stats := Label.new()
-	stats.text = "攻击 %d　生命 %d　攻速 %.2fs" % [atk, hp, interval]
+	stats.text = "攻击 %d　攻速 %.2fs" % [atk, interval]
 	stats.add_theme_font_size_override("font_size", 18)
 	mid.add_child(stats)
 

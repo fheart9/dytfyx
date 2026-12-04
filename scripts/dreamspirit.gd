@@ -188,8 +188,8 @@ func _show_detail(hero_id: String) -> void:
 	_detail_box.add_child(meta)
 
 	var stats := Label.new()
-	stats.text = "攻击 %d　生命 %d　攻速 %.2fs" % [
-		int(hero_data.get("base_atk", 0)), int(hero_data.get("base_hp", 0)),
+	stats.text = "攻击 %d　攻速 %.2fs" % [
+		int(hero_data.get("base_atk", 0)),
 		float(hero_data.get("attack_interval", 1.0))
 	]
 	stats.add_theme_font_size_override("font_size", 18)

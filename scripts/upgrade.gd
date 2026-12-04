@@ -214,11 +214,10 @@ func _refresh_hero_detail() -> void:
 	var data := DataRegistry.hero(_selected)
 	var lvl := GameState.hero_level(_selected)
 	var atk := int(round(GameState.hero_atk(_selected)))
-	var hp := int(round(GameState.hero_hp(_selected)))
 	_hero_emoji.text = str(data.get("emoji", "?"))
 	_hero_name.text = "%s · %s（Lv.%d）" % [str(data.get("name", "?")), str(data.get("title", "")), lvl]
 	_hero_role.text = str(data.get("role", ""))
-	_hero_stat.text = "攻击 %d　生命 %d" % [atk, hp]
+	_hero_stat.text = "攻击 %d" % atk
 
 	if lvl >= GameState.HERO_LEVEL_CAP:
 		_hero_next.text = "已达等级上限"
@@ -226,9 +225,8 @@ func _refresh_hero_detail() -> void:
 		_hero_btn.disabled = true
 	else:
 		var next_atk := int(round(GameState.hero_atk_at(_selected, lvl + 1)))
-		var next_hp := int(round(GameState.hero_hp_at(_selected, lvl + 1)))
 		var cost := GameState.hero_upgrade_cost(_selected)
-		_hero_next.text = "下级：攻击 %d　生命 %d" % [next_atk, next_hp]
+		_hero_next.text = "下级：攻击 %d" % next_atk
 		_hero_btn.text = "升级\n🪙%d ✨%d" % [int(cost["coin"]), int(cost["essence"])]
 		_hero_btn.disabled = false
 
