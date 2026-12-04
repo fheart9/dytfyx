@@ -6,6 +6,7 @@ const TEAM_SCENE := "res://scenes/team/team.tscn"
 const DREAM_SCENE := "res://scenes/dreamspirit/dreamspirit.tscn"
 const SHOP_SCENE := "res://scenes/shop/shop.tscn"
 const UPGRADE_SCENE := "res://scenes/upgrade/upgrade.tscn"
+const CODEX_SCENE := "res://scenes/monster/monster_codex.tscn"
 
 var _coin_label: Label
 var _jade_label: Label
@@ -74,6 +75,7 @@ func _build_ui() -> void:
 	_make_nav("队伍", TEAM_SCENE, nav)
 	_make_nav("养成", UPGRADE_SCENE, nav)
 	_make_nav("仙灵", DREAM_SCENE, nav)
+	_make_nav("妖鉴", CODEX_SCENE, nav)
 	_make_nav("商店", SHOP_SCENE, nav)
 
 func _make_resource(emoji: String, parent: HBoxContainer) -> Label:

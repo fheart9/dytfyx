@@ -59,6 +59,25 @@ func skill(id: String) -> Dictionary:
 func enemy(id: String) -> Dictionary:
 	return _enemies.get(id, {})
 
+func all_enemies() -> Array:
+	return _enemies.values()
+
+## 按类别取怪物：normal=普通小怪，elite=精英，boss=BOSS
+func enemies_of_kind(kind: String) -> Array:
+	var out: Array = []
+	for e in _enemies.values():
+		match kind:
+			"elite":
+				if bool(e.get("elite", false)):
+					out.append(e)
+			"boss":
+				if bool(e.get("boss", false)):
+					out.append(e)
+			_:
+				if not bool(e.get("elite", false)) and not bool(e.get("boss", false)):
+					out.append(e)
+	return out
+
 func all_skills() -> Array:
 	return _skills.values()
 
