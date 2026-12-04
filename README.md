@@ -31,13 +31,14 @@ dytfyx/
 
 - [x] 阶段1：本地工程与 GitHub 仓库骨架（本仓库）
 - [x] 阶段2（MVP 内核）：数据配置表、全局 Autoload、战斗循环（波次出怪/自动索敌开火/暴击穿透爆炸减速灼烧）、局内三选一技能构筑、局外养成与本地存档、主界面与导航骨架；已用 Godot 4.5.2 无头模式逐场景验证无脚本报错
-- [ ] 阶段2 续：队伍编队/梦灵收集/商店充值界面（当前为占位骨架）、正式美术资源替换占位 emoji
-- [ ] 阶段3：抖音小游戏适配（官方 SDK `ttsdk` 导出、登录/存档/分享/排行/广告）
+- [x] 阶段2 续（队伍编队）：英雄列表、上阵/下阵、3 上阵位限制、解锁条件判定、攻击/生命汇总；梦灵收集、商店充值界面仍为占位骨架，待正式美术资源替换占位 emoji
+- [x] 阶段3 准备：安装官方 `ttsdk` 1.0.3 导出插件（运行时 `ttsdk` + 编辑器 `ttsdk.editor`），无头编辑器加载通过；平台桥接/广告/内购 Mock 框架已按已核实 SDK 接口预留接入位（详见 `docs/douyin_integration.md`）
+- [ ] 阶段3 续：提供小游戏 AppID 后完成首次 `tt-minigame` 真实打包，接通登录/分享/广告
 - [ ] 阶段4：提审上线与数据迭代
 
 ## 抖音平台约束（开发时需避开）
 
-GDScript 可用；不支持 C#、GDExtension、多线程、TCP/UDP；渲染用 Compatibility；纹理用 ASTC/ETC2。具体版本兼容以抖音开放平台最新官方文档为准。
+GDScript 可用；不支持 C#、GDExtension、多线程、TCP/UDP、WebRTC；渲染用 Compatibility；纹理用 ASTC/ETC2；竖屏。具体版本兼容以抖音开放平台最新官方文档为准。接入细节与已核实接口对照见 `docs/douyin_integration.md`。
 
 ## 本地环境状态
 
@@ -51,3 +52,4 @@ GDScript 可用；不支持 C#、GDExtension、多线程、TCP/UDP；渲染用 C
 
 - 引擎：`Godot_v4.5.2-stable_win64_console.exe --version` → `4.5.2.stable.official`
 - 无头模式逐场景运行主界面/战斗/队伍/梦灵/商店/三选一弹窗，均无 SCRIPT ERROR / Parse Error。
+- ttsdk 1.0.3 插件启用后，48 个 SDK 全局类（TT、TTSDK、RewardedVideoAd、InterstitialAd、BannerAd 等）注册完成，GDExtension 校验通过，无脚本错误。

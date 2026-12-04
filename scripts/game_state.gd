@@ -107,3 +107,49 @@ func wall_max_hp() -> int:
 func upgrade_hero_level(id: String) -> void:
 	hero_levels[id] = hero_level(id) + 1
 	resources_changed.emit()
+
+# ---- 队伍编队 ----
+
+const MAX_TEAM_SIZE: int = 3
+
+## 依据解锁条件与当前进度判断英雄是否可上阵。
+## 规则（占位，后续接入抽卡系统后扩展）：
+##   "初始"       -> 直接解锁
+##   "关卡 N"     -> stage_progress >= N
+##   "抽卡"       -> MVP 阶段锁定
+func is_hero_unlocked(hero_data: Dictionary) -> bool:
+	var unlock: String = str(hero_data.get("unlock", "初始"))
+	if unlock == "初始":
+		return true
+	if unlock.begins_with("关卡"):
+		var num_text := unlock.trim_prefix("关卡").strip_edges()
+		var need := 0
+		if num_text.is_valid_int():
+			need = int(num_text)
+		return stage_progress >= need
+	# "抽卡" 及其他未开放条件，暂视为未解锁
+	return false
+
+## 切换上阵/下阵。返回 { "ok": bool, "reason": String } 供界面提示。
+func toggle_team_member(id: String) -> Dictionary:
+	if team.has(id):
+		team.erase(id)
+		team_changed.emit()
+		return { "ok": true, "reason": "已下阵" }
+	if not is_hero_unlocked(DataRegistry.hero(id)):
+		return { "ok": false, "reason": "尚未解锁" }
+	if team.size() >= MAX_TEAM_SIZE:
+		return { "ok": false, "reason": "上阵位已满" }
+	team.append(id)
+	hero_levels[id] = hero_levels.get(id, 1)
+	team_changed.emit()
+	return { "ok": true, "reason": "已上阵" }
+
+## 汇总当前上阵队伍的攻击 / 生命 / 人数。
+func team_total_power() -> Dictionary:
+	var total_atk := 0.0
+	var total_hp := 0.0
+	for h in team:
+		total_atk += hero_atk(h)
+		total_hp += hero_hp(h)
+	return { "atk": int(round(total_atk)), "hp": int(round(total_hp)), "count": team.size() }

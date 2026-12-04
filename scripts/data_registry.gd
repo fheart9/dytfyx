@@ -50,6 +50,9 @@ func _index_by_key(data: Dictionary, array_key: String, id_key: String) -> Dicti
 func hero(id: String) -> Dictionary:
 	return _heroes.get(id, {})
 
+func all_heroes() -> Array:
+	return _heroes.values()
+
 func skill(id: String) -> Dictionary:
 	return _skills.get(id, {})
 
