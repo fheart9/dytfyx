@@ -30,7 +30,7 @@ const SYNERGY_MIN_RARITY: int = 3
 
 const CLASS_LABEL: Dictionary = {
 	"warrior": "战士", "ranger": "射手", "mage": "法师",
-	"summon": "召唤", "support": "辅助", "control": "控场",
+	"support": "辅助", "control": "控场",
 }
 
 ## 同职业 ×2 羁绊规则（数值为虚构占位初值，后续调平衡）。
@@ -38,7 +38,6 @@ const CLASS_SYNERGY: Dictionary = {
 	"warrior": { "need": 2, "desc": "全体对前排/近距离敌人伤害 +10%" },
 	"ranger": { "need": 2, "desc": "全体攻速 +12%" },
 	"mage": { "need": 2, "desc": "全体技能/奥义总伤害 +15%" },
-	"summon": { "need": 2, "desc": "召唤物生命 +15%、攻击 +10%" },
 	"support": { "need": 2, "desc": "全体攻击 +8%" },
 	"control": { "need": 2, "desc": "全体对被控制/减速敌人伤害 +12%" },
 }

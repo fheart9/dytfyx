@@ -15,7 +15,7 @@ const RARITY_COLORS: Array[Color] = [
 
 const CLASS_EMOJI: Dictionary = {
 	"warrior": "⚔️", "ranger": "🏹", "mage": "🔮",
-	"summon": "🗿", "support": "🛡️", "control": "🌀",
+	"support": "🛡️", "control": "🌀",
 }
 
 var _resource_label: Label
