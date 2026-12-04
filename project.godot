@@ -19,6 +19,11 @@ PaymentManager="*res://scripts/payment_manager.gd"
 AudioManager="*res://scripts/audio_manager.gd"
 SaveManager="*res://scripts/save_manager.gd"
 
+[gui]
+
+; 全局默认中文字体（Noto Sans SC / 思源黑体，SIL OFL 可商用）；各界面未单独覆盖字体，继承此默认
+theme/custom_font="res://fonts/NotoSansSC-Regular.ttf"
+
 [display]
 
 window/size/viewport_width=720
