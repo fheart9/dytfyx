@@ -15,12 +15,15 @@ var ore: int = 0
 
 var stage_progress: int = 1
 var team: Array[String] = ["sunwukong"]
+var owned_heroes: Array[String] = ["sunwukong"]
 var hero_levels: Dictionary = {}
 var wall_level: int = 1
 var weapon_level: int = 1
 
 func _ready() -> void:
 	for h in team:
+		hero_levels[h] = hero_levels.get(h, 1)
+	for h in owned_heroes:
 		hero_levels[h] = hero_levels.get(h, 1)
 
 func resource_amount(id: String) -> int:
@@ -67,7 +70,7 @@ func to_dict() -> Dictionary:
 	return {
 		"coin": coin, "jade": jade, "stamina": stamina, "ticket": ticket,
 		"essence": essence, "ore": ore, "stage_progress": stage_progress,
-		"team": team, "hero_levels": hero_levels,
+		"team": team, "owned_heroes": owned_heroes, "hero_levels": hero_levels,
 		"wall_level": wall_level, "weapon_level": weapon_level
 	}
 
@@ -80,6 +83,7 @@ func from_dict(d: Dictionary) -> void:
 	ore = int(d.get("ore", ore))
 	stage_progress = int(d.get("stage_progress", stage_progress))
 	team = d.get("team", team)
+	owned_heroes = d.get("owned_heroes", owned_heroes)
 	hero_levels = d.get("hero_levels", hero_levels)
 	wall_level = int(d.get("wall_level", wall_level))
 	weapon_level = int(d.get("weapon_level", weapon_level))
@@ -122,6 +126,9 @@ const MAX_TEAM_SIZE: int = 3
 ##   "关卡 N"     -> stage_progress >= N
 ##   "抽卡"       -> MVP 阶段锁定
 func is_hero_unlocked(hero_data: Dictionary) -> bool:
+	var hero_id := str(hero_data.get("id", ""))
+	if owned_heroes.has(hero_id):
+		return true
 	var unlock: String = str(hero_data.get("unlock", "初始"))
 	if unlock == "初始":
 		return true
@@ -157,6 +164,18 @@ func team_total_power() -> Dictionary:
 		total_atk += hero_atk(h)
 		total_hp += hero_hp(h)
 	return { "atk": int(round(total_atk)), "hp": int(round(total_hp)), "count": team.size() }
+
+## 图鉴持有判断与入册（抽卡获得英雄时调用）。返回是否为新获得。
+func has_hero(id: String) -> bool:
+	return owned_heroes.has(id)
+
+func own_hero(id: String) -> bool:
+	if owned_heroes.has(id):
+		return false
+	owned_heroes.append(id)
+	hero_levels[id] = hero_levels.get(id, 1)
+	team_changed.emit()
+	return true
 
 # ---- 局外养成（占位成长公式，后期调平衡）----
 

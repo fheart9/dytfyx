@@ -8,6 +8,13 @@
     { "id": "essence", "name": "仙魄", "emoji": "✨", "desc": "护卫升星材料" },
     { "id": "ore", "name": "陨铁", "emoji": "🪨", "desc": "法宝强化材料" }
   ],
+  "shop_goods": [
+    { "id": "goods_stamina", "name": "体力补给", "emoji": "⚡", "desc": "恢复 2 点体力", "currency": "jade", "price": 15, "amount": { "stamina": 2 } },
+    { "id": "goods_essence", "name": "仙魄包", "emoji": "✨", "desc": "获得 3 仙魄", "currency": "coin", "price": 200, "amount": { "essence": 3 } },
+    { "id": "goods_ore", "name": "陨铁包", "emoji": "🪨", "desc": "获得 3 陨铁", "currency": "coin", "price": 200, "amount": { "ore": 3 } },
+    { "id": "goods_coin", "name": "金锭", "emoji": "🪙", "desc": "获得 300 金币", "currency": "jade", "price": 10, "amount": { "coin": 300 } },
+    { "id": "goods_ticket", "name": "召将券", "emoji": "🎫", "desc": "获得 1 张召将券", "currency": "jade", "price": 30, "amount": { "ticket": 1 } }
+  ],
   "ad_offers": [
     { "id": "ad_revive", "name": "战败复活", "emoji": "❤️‍🔥", "desc": "本局失败后看广告复活并保留防线 30% 血量", "ad": true },
     { "id": "ad_double", "name": "奖励翻倍", "emoji": "🎁", "desc": "结算奖励看广告翻倍", "ad": true },
