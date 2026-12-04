@@ -195,6 +195,13 @@ func _show_detail(hero_id: String) -> void:
 	stats.add_theme_font_size_override("font_size", 18)
 	_detail_box.add_child(stats)
 
+	var attack_lbl := Label.new()
+	attack_lbl.text = "普攻：%s" % String(hero_data.get("attack", "—"))
+	attack_lbl.add_theme_font_size_override("font_size", 16)
+	attack_lbl.modulate = Color(0.82, 0.82, 0.82)
+	attack_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_box.add_child(attack_lbl)
+
 	var skill_name := Label.new()
 	skill_name.text = "技能：%s　[%s]" % [String(skill.get("name", "—")), String(skill.get("tag", "—"))]
 	skill_name.add_theme_font_size_override("font_size", 18)
@@ -206,6 +213,21 @@ func _show_detail(hero_id: String) -> void:
 	skill_desc.modulate = Color(0.82, 0.82, 0.82)
 	skill_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_box.add_child(skill_desc)
+
+	var synergy: Dictionary = hero_data.get("synergy", {})
+	if not synergy.is_empty():
+		var syn_name := Label.new()
+		syn_name.text = "附加协同：%s" % String(synergy.get("name", "—"))
+		syn_name.add_theme_font_size_override("font_size", 17)
+		syn_name.modulate = RARITY_COLORS[rarity_idx]
+		_detail_box.add_child(syn_name)
+
+		var syn_desc := Label.new()
+		syn_desc.text = String(synergy.get("desc", ""))
+		syn_desc.add_theme_font_size_override("font_size", 15)
+		syn_desc.modulate = Color(0.82, 0.82, 0.82)
+		syn_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_detail_box.add_child(syn_desc)
 
 	var desc := Label.new()
 	desc.text = String(hero_data.get("desc", ""))
