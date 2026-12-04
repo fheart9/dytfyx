@@ -1,0 +1,15 @@
+# Godot 导入缓存与临时文件
+.godot/
+/export/
+*.import
+*.translation
+.tmp/
+
+# 导出构建产物（按需保留 export_presets.cfg）
+build/
+dist/
+
+# 系统/编辑器杂项
+.DS_Store
+Thumbs.db
+*.log

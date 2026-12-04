@@ -1,0 +1,28 @@
+; Engine configuration file.
+; 梦境护卫队 — Godot 4.x 工程骨架（阶段1 占位，后续在编辑器内继续配置）
+
+config_version=5
+
+[application]
+
+config/name="梦境护卫队"
+run/main_scene="res://scenes/main/main.tscn"
+config/features=PackedStringArray("4.3")
+
+[autoload]
+
+SaveManager="*res://scripts/save_manager.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+; 抖音小游戏兼容要求：Compatibility 渲染器、WebGL2、ASTC/ETC2 纹理
+renderer/rendering_method="compatibility"
+texture/vram_compression/import_etc2_astc=true
