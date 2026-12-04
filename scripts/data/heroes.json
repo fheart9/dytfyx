@@ -1,10 +1,18 @@
 {
-  "note": "萌仙镇妖塔 萌仙（护卫）配置表 · 虚构创作 · 数值为占位初值，后续在编辑器内调平衡。rarity: 1=蓝 2=紫 3=橙 4=红 5=金。英雄不承伤、无生命属性；synergy 为金档单人独立附加协同。",
+  "note": "萌仙镇妖塔 萌仙（护卫）配置表 · 虚构创作 · 数值为占位初值，后续在编辑器内调平衡。rarity: 1=蓝 2=紫 3=橙 4=红 5=金。英雄不承伤、无生命属性；synergy 为金档单人独立附加协同。class 为羁绊职业枚举：warrior 战士 / ranger 射手 / mage 法师 / summon 召唤 / support 辅助 / control 控场；role 为风格定位描述，保留不改。",
   "rarity_names": ["蓝", "紫", "橙", "红", "金"],
+  "class_names": {
+    "warrior": "战士",
+    "ranger": "射手",
+    "mage": "法师",
+    "summon": "召唤",
+    "support": "辅助",
+    "control": "控场"
+  },
   "heroes": [
     {
       "id": "jiangziya", "name": "姜子牙", "title": "渭水军师", "faction": "周营",
-      "rarity": 1, "role": "谋略辅助", "emoji": "🎣",
+      "rarity": 1, "role": "谋略辅助", "class": "support", "emoji": "🎣",
       "base_atk": 11, "attack_interval": 0.95,
       "attack": "甩出法索黄光弹，定点牵引重击单体敌人。",
       "skill": { "name": "打神鞭", "tag": "控制", "desc": "概率重击，眩晕单体敌人。" },
@@ -12,7 +20,7 @@
     },
     {
       "id": "hermes", "name": "赫尔墨斯", "title": "众神使者", "faction": "希腊",
-      "rarity": 1, "role": "先手游走", "emoji": "🪽",
+      "rarity": 1, "role": "先手游走", "class": "ranger", "emoji": "🪽",
       "base_atk": 12, "attack_interval": 0.70,
       "attack": "飞鞋踢出三枚小光镖，扇形快速连射。",
       "skill": { "name": "神行传令", "tag": "攻速光环", "desc": "提升全队出手速度，优先袭扰敌人。" },
@@ -20,7 +28,7 @@
     },
     {
       "id": "loki", "name": "洛基", "title": "诡术之神", "faction": "北欧",
-      "rarity": 1, "role": "诡术控场", "emoji": "🎭",
+      "rarity": 1, "role": "诡术控场", "class": "control", "emoji": "🎭",
       "base_atk": 12, "attack_interval": 0.80,
       "attack": "掷出暗影幻象弹，落点散开迷惑虚影。",
       "skill": { "name": "幻术欺诈", "tag": "控制", "desc": "制造幻象迷惑敌人，使其短暂停顿。" },
@@ -28,7 +36,7 @@
     },
     {
       "id": "bastet", "name": "巴斯泰特", "title": "猫女神", "faction": "埃及",
-      "rarity": 1, "role": "灵巧突袭", "emoji": "🐈",
+      "rarity": 1, "role": "灵巧突袭", "class": "warrior", "emoji": "🐈",
       "base_atk": 11, "attack_interval": 0.75,
       "attack": "扑出两道弧形爪风，近身撕裂敌人。",
       "skill": { "name": "猫影突袭", "tag": "暴击", "desc": "扑向敌人弱点，造成暴击伤害。" },
@@ -36,7 +44,7 @@
     },
     {
       "id": "jingwei", "name": "精卫", "title": "填海神鸟", "faction": "山海经",
-      "rarity": 1, "role": "持续啄击", "emoji": "🐦",
+      "rarity": 1, "role": "持续啄击", "class": "ranger", "emoji": "🐦",
       "base_atk": 10, "attack_interval": 0.90,
       "attack": "衔石高频啄射单颗石子，出手快而密。",
       "skill": { "name": "衔石不绝", "tag": "持续", "desc": "连续啄击叠层，持续消耗敌人。" },
@@ -44,7 +52,7 @@
     },
     {
       "id": "change", "name": "嫦娥", "title": "月宫仙子", "faction": "中国",
-      "rarity": 2, "role": "月华减速", "emoji": "🌙",
+      "rarity": 2, "role": "月华减速", "class": "control", "emoji": "🌙",
       "base_atk": 14, "attack_interval": 0.85,
       "attack": "投射月华弹，命中后小范围泛光。",
       "skill": { "name": "月华清辉", "tag": "减速", "desc": "洒落月光，减速范围内敌人。" },
@@ -52,7 +60,7 @@
     },
     {
       "id": "prometheus", "name": "普罗米修斯", "title": "盗火者", "faction": "希腊",
-      "rarity": 2, "role": "火种灼烧", "emoji": "🔥",
+      "rarity": 2, "role": "火种灼烧", "class": "mage", "emoji": "🔥",
       "base_atk": 14, "attack_interval": 0.85,
       "attack": "投掷火种弹，落地留下一小片火点。",
       "skill": { "name": "盗火燎原", "tag": "灼烧", "desc": "将火种种入敌身，造成持续灼烧。" },
@@ -60,7 +68,7 @@
     },
     {
       "id": "freya", "name": "芙蕾雅", "title": "爱战女神", "faction": "北欧",
-      "rarity": 2, "role": "召唤前排", "emoji": "🌸",
+      "rarity": 2, "role": "召唤前排", "class": "summon", "emoji": "🌸",
       "base_atk": 15, "attack_interval": 0.80,
       "attack": "战歌鼓舞，投射花瓣光弹。",
       "skill": { "name": "石灵守卫", "tag": "召唤", "desc": "召唤石灵冲到前线吸引仇恨、承伤挡怪；冷却结束自动刷新召唤，新石灵登场时旧石灵消失；石灵阵亡则待下次冷却再召。" },
@@ -68,7 +76,7 @@
     },
     {
       "id": "horus", "name": "荷鲁斯", "title": "鹰头太阳神", "faction": "埃及",
-      "rarity": 2, "role": "隼瞳狙击", "emoji": "🦅",
+      "rarity": 2, "role": "隼瞳狙击", "class": "ranger", "emoji": "🦅",
       "base_atk": 15, "attack_interval": 0.80,
       "attack": "鹰眼锁定目标，长弓射出贯穿光箭。",
       "skill": { "name": "隼瞳狙击", "tag": "穿透", "desc": "箭矢贯穿前排一列敌人。" },
@@ -76,7 +84,7 @@
     },
     {
       "id": "kaguya", "name": "辉夜姬", "title": "月之公主", "faction": "日本",
-      "rarity": 2, "role": "护塔辅助", "emoji": "🌕",
+      "rarity": 2, "role": "护塔辅助", "class": "support", "emoji": "🌕",
       "base_atk": 14, "attack_interval": 0.90,
       "attack": "悬浮月轮投射月辉光球，附带轻微减速。",
       "skill": { "name": "月结界护塔", "tag": "护塔", "desc": "塔掉血时为塔回血；塔满血时不再回血，溢出修护量转为护塔护盾（有上限），盾先于塔血吸收怪物攻塔伤害。" },
@@ -84,7 +92,7 @@
     },
     {
       "id": "yangjian", "name": "杨戬", "title": "二郎真君", "faction": "天庭",
-      "rarity": 3, "role": "穿甲易伤", "emoji": "🐕",
+      "rarity": 3, "role": "穿甲易伤", "class": "warrior", "emoji": "🐕",
       "base_atk": 18, "attack_interval": 0.80,
       "attack": "三尖两刃挥出直线刃光斩。",
       "skill": { "name": "三尖两刃", "tag": "破甲", "desc": "刃光标记目标，全队对其增伤。" },
@@ -92,7 +100,7 @@
     },
     {
       "id": "apollo", "name": "阿波罗", "title": "太阳神", "faction": "希腊",
-      "rarity": 3, "role": "日轮灼烧", "emoji": "☀️",
+      "rarity": 3, "role": "日轮灼烧", "class": "mage", "emoji": "☀️",
       "base_atk": 18, "attack_interval": 0.80,
       "attack": "日轮射出直射炽光束。",
       "skill": { "name": "日轮炙烤", "tag": "灼烧", "desc": "普照日光，对范围内敌人造成灼烧。" },
@@ -100,7 +108,7 @@
     },
     {
       "id": "hercules", "name": "海格力斯", "title": "大力神", "faction": "希腊",
-      "rarity": 3, "role": "重击前排", "emoji": "🦁",
+      "rarity": 3, "role": "重击前排", "class": "warrior", "emoji": "🦁",
       "base_atk": 17, "attack_interval": 0.85,
       "attack": "掷出巨锤，抛物线砸向地面。",
       "skill": { "name": "裂地重击", "tag": "爆炸", "desc": "重锤砸地，震荡周围敌人并向后击退。" },
@@ -108,7 +116,7 @@
     },
     {
       "id": "anubis", "name": "阿努比斯", "title": "冥界胡狼神", "faction": "埃及",
-      "rarity": 3, "role": "幽冥收割", "emoji": "🐺",
+      "rarity": 3, "role": "幽冥收割", "class": "warrior", "emoji": "🐺",
       "base_atk": 18, "attack_interval": 0.80,
       "attack": "胡狼影扑出，幽冥镰刃收割单体。",
       "skill": { "name": "幽冥审判", "tag": "斩杀", "desc": "对残血敌人追加致命一击。" },
@@ -116,7 +124,7 @@
     },
     {
       "id": "susanoo", "name": "须佐之男", "title": "剑圣", "faction": "日本",
-      "rarity": 3, "role": "连续斩击", "emoji": "🗡️",
+      "rarity": 3, "role": "连续斩击", "class": "warrior", "emoji": "🗡️",
       "base_atk": 19, "attack_interval": 0.70,
       "attack": "十拳剑高速连斩，近身剑风弹幕。",
       "skill": { "name": "十拳剑斩", "tag": "攻速", "desc": "高速剑连斩，多段撕裂妖魔。" },
@@ -124,7 +132,7 @@
     },
     {
       "id": "sunwukong", "name": "孙悟空", "title": "齐天大圣", "faction": "妖圣",
-      "rarity": 4, "role": "连击主C", "emoji": "🐒",
+      "rarity": 4, "role": "连击主C", "class": "warrior", "emoji": "🐒",
       "base_atk": 23, "attack_interval": 0.55,
       "attack": "金箍棒挥出棒影，分身各补一棒（多段）。",
       "skill": { "name": "分身连击", "tag": "攻速", "desc": "高攻速连击，幻化分身补伤。" },
@@ -132,7 +140,7 @@
     },
     {
       "id": "nezha", "name": "哪吒", "title": "三太子", "faction": "天庭",
-      "rarity": 4, "role": "突进火攻", "emoji": "🔥",
+      "rarity": 4, "role": "突进火攻", "class": "warrior", "emoji": "🔥",
       "base_atk": 22, "attack_interval": 0.65,
       "attack": "火尖枪突刺，风火轮带出火痕弹。",
       "skill": { "name": "风火轮火尖枪", "tag": "灼烧", "desc": "踏轮突进，火尖枪留下灼烧印记。" },
@@ -140,7 +148,7 @@
     },
     {
       "id": "thor", "name": "托尔", "title": "雷神", "faction": "北欧",
-      "rarity": 4, "role": "雷霆控场", "emoji": "🔨",
+      "rarity": 4, "role": "雷霆控场", "class": "mage", "emoji": "🔨",
       "base_atk": 23, "attack_interval": 0.70,
       "attack": "掷出雷神锤，链锤回旋返回。",
       "skill": { "name": "雷神之锤", "tag": "连锁", "desc": "掷出神锤，雷霆连锁并震晕敌人。" },
@@ -148,7 +156,7 @@
     },
     {
       "id": "athena", "name": "雅典娜", "title": "智慧战神", "faction": "希腊",
-      "rarity": 4, "role": "战阵增幅", "emoji": "🛡️",
+      "rarity": 4, "role": "战阵增幅", "class": "support", "emoji": "🛡️",
       "base_atk": 21, "attack_interval": 0.80,
       "attack": "投出圣光盾光弹，阵型辉光扩散。",
       "skill": { "name": "神盾战阵", "tag": "增益", "desc": "布下战阵，增幅全队攻击与技能效果。" },
@@ -156,7 +164,7 @@
     },
     {
       "id": "shiva", "name": "湿婆", "title": "毁灭之神", "faction": "印度",
-      "rarity": 4, "role": "范围清场", "emoji": "☁️",
+      "rarity": 4, "role": "范围清场", "class": "mage", "emoji": "☁️",
       "base_atk": 24, "attack_interval": 0.75,
       "attack": "舞步旋出环形毁灭波纹，向外扩散。",
       "skill": { "name": "毁灭律动", "tag": "爆炸", "desc": "以毁灭律动震荡全场，大范围清妖。" },
@@ -164,7 +172,7 @@
     },
     {
       "id": "zeus", "name": "宙斯", "title": "众神之王", "faction": "希腊",
-      "rarity": 5, "role": "全屏天罚", "emoji": "⚡",
+      "rarity": 5, "role": "全屏天罚", "class": "mage", "emoji": "⚡",
       "base_atk": 29, "attack_interval": 0.65,
       "attack": "天降雷柱，定点落雷轰击。",
       "skill": { "name": "雷霆天罚", "tag": "连锁", "desc": "召唤雷霆天罚，轰击全屏妖魔。" },
@@ -173,7 +181,7 @@
     },
     {
       "id": "odin", "name": "奥丁", "title": "众神之父", "faction": "北欧",
-      "rarity": 5, "role": "全队光环", "emoji": "🐺",
+      "rarity": 5, "role": "全队光环", "class": "support", "emoji": "🐺",
       "base_atk": 27, "attack_interval": 0.75,
       "attack": "渡鸦掠过，预言光羽散射。",
       "skill": { "name": "先知光辉", "tag": "增益", "desc": "全知光辉笼罩全队，提升全队攻击。" },
@@ -182,7 +190,7 @@
     },
     {
       "id": "ra", "name": "拉", "title": "太阳神", "faction": "埃及",
-      "rarity": 5, "role": "圣光灼烧", "emoji": "🦁",
+      "rarity": 5, "role": "圣光灼烧", "class": "mage", "emoji": "🦁",
       "base_atk": 28, "attack_interval": 0.70,
       "attack": "驾日舟持续圣光射线扫射。",
       "skill": { "name": "烈日普照", "tag": "灼烧", "desc": "烈阳常驻战场，持续灼烧所有敌人。" },
@@ -191,7 +199,7 @@
     },
     {
       "id": "dijun", "name": "帝俊", "title": "上古天帝", "faction": "中国",
-      "rarity": 5, "role": "日月轮替", "emoji": "🌌",
+      "rarity": 5, "role": "日月轮替", "class": "mage", "emoji": "🌌",
       "base_atk": 28, "attack_interval": 0.70,
       "attack": "日月虚影压场，射出日月虚影弹缓压全场。",
       "skill": { "name": "日月轮替", "tag": "场域", "desc": "日、月交替释放：「日」日光普照全场持续灼烧；「月」月华洒落，造成较低群体伤害并全体减速；日→月→日循环。" },
@@ -200,7 +208,7 @@
     },
     {
       "id": "indra", "name": "因陀罗", "title": "雷神神王", "faction": "印度",
-      "rarity": 5, "role": "雷霆穿阵", "emoji": "🔱",
+      "rarity": 5, "role": "雷霆穿阵", "class": "ranger", "emoji": "🔱",
       "base_atk": 29, "attack_interval": 0.60,
       "attack": "金刚雷杵贯出直线雷杵。",
       "skill": { "name": "金刚雷杵", "tag": "穿透", "desc": "雷杵贯阵，雷霆穿透一列敌人。" },

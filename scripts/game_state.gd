@@ -20,6 +20,35 @@ var hero_levels: Dictionary = {}
 var wall_level: int = 1
 var weapon_level: int = 1
 
+## 快捷阵容：4 套方案槽，每套存一组英雄 id；active_lineup 为当前选中槽位索引。
+const LINEUP_SLOT_COUNT: int = 4
+var lineup_slots: Array = [[], [], [], []]
+var active_lineup: int = 0
+
+## 羁绊生效门槛：橙品（rarity>=3）及以上才计入职业羁绊；蓝紫不计入。
+const SYNERGY_MIN_RARITY: int = 3
+
+const CLASS_LABEL: Dictionary = {
+	"warrior": "战士", "ranger": "射手", "mage": "法师",
+	"summon": "召唤", "support": "辅助", "control": "控场",
+}
+
+## 同职业 ×2 羁绊规则（数值为虚构占位初值，后续调平衡）。
+const CLASS_SYNERGY: Dictionary = {
+	"warrior": { "need": 2, "desc": "全体对前排/近距离敌人伤害 +10%" },
+	"ranger": { "need": 2, "desc": "全体攻速 +12%" },
+	"mage": { "need": 2, "desc": "全体技能/奥义总伤害 +15%" },
+	"summon": { "need": 2, "desc": "召唤物生命 +15%、攻击 +10%" },
+	"support": { "need": 2, "desc": "全体攻击 +8%" },
+	"control": { "need": 2, "desc": "全体对被控制/减速敌人伤害 +12%" },
+}
+
+## 混搭羁绊：按上阵不同职业种类触发（数值占位）。
+const MIX_SYNERGY: Array = [
+	{ "need_classes": 3, "desc": "上阵 3 种不同职业：全体总伤害 +5%" },
+	{ "need_classes": 4, "desc": "上阵 4 种不同职业：全体总伤害 +10%" },
+]
+
 func _ready() -> void:
 	for h in team:
 		hero_levels[h] = hero_levels.get(h, 1)
@@ -71,7 +100,8 @@ func to_dict() -> Dictionary:
 		"coin": coin, "jade": jade, "stamina": stamina, "ticket": ticket,
 		"essence": essence, "ore": ore, "stage_progress": stage_progress,
 		"team": team, "owned_heroes": owned_heroes, "hero_levels": hero_levels,
-		"wall_level": wall_level, "weapon_level": weapon_level
+		"wall_level": wall_level, "weapon_level": weapon_level,
+		"lineup_slots": lineup_slots, "active_lineup": active_lineup,
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -87,8 +117,17 @@ func from_dict(d: Dictionary) -> void:
 	hero_levels = d.get("hero_levels", hero_levels)
 	wall_level = int(d.get("wall_level", wall_level))
 	weapon_level = int(d.get("weapon_level", weapon_level))
+	_lineup_from_dict(d.get("lineup_slots", []))
+	active_lineup = clampi(int(d.get("active_lineup", active_lineup)), 0, LINEUP_SLOT_COUNT - 1)
 	resources_changed.emit()
 	team_changed.emit()
+
+func _lineup_from_dict(raw: Variant) -> void:
+	lineup_slots = [[], [], [], []]
+	if raw is Array:
+		for i in mini(raw.size(), LINEUP_SLOT_COUNT):
+			if raw[i] is Array:
+				lineup_slots[i] = (raw[i] as Array).duplicate()
 
 # ---- 派生数值（占位成长公式，后期调平衡）----
 
@@ -155,6 +194,75 @@ func team_total_power() -> Dictionary:
 	for h in team:
 		total_atk += hero_atk(h)
 	return { "atk": int(round(total_atk)), "count": team.size() }
+
+# ---- 快捷阵容（方案槽保存 / 套用）----
+
+func lineup_at(slot: int) -> Array:
+	if slot < 0 or slot >= LINEUP_SLOT_COUNT:
+		return []
+	return (lineup_slots[slot] as Array).duplicate()
+
+## 把当前队伍存入指定方案槽，并设为当前方案。
+func save_lineup(slot: int) -> Dictionary:
+	if slot < 0 or slot >= LINEUP_SLOT_COUNT:
+		return { "ok": false, "reason": "槽位无效" }
+	lineup_slots[slot] = team.duplicate()
+	active_lineup = slot
+	team_changed.emit()
+	return { "ok": true, "reason": "已保存到方案 %d" % (slot + 1) }
+
+## 套用指定方案槽保存的队伍。
+func apply_lineup(slot: int) -> Dictionary:
+	if slot < 0 or slot >= LINEUP_SLOT_COUNT:
+		return { "ok": false, "reason": "槽位无效" }
+	var saved: Array = lineup_at(slot)
+	if saved.is_empty():
+		return { "ok": false, "reason": "该方案尚未保存" }
+	set_team(saved)
+	active_lineup = slot
+	team_changed.emit()
+	return { "ok": true, "reason": "已套用方案 %d" % (slot + 1) }
+
+# ---- 职业羁绊（激活判定，数值占位；不参与实战结算）----
+
+func _hero_class(id: String) -> String:
+	return str(DataRegistry.hero(id).get("class", ""))
+
+## 统计当前队伍的职业分布与各羁绊激活状态。
+## 仅橙品（rarity>=SYNERGY_MIN_RARITY）及以上计入。
+func synergy_report() -> Dictionary:
+	var counts: Dictionary = {}
+	var distinct: Array = []
+	for h in team:
+		var data := DataRegistry.hero(h)
+		if int(data.get("rarity", 1)) < SYNERGY_MIN_RARITY:
+			continue
+		var cls := str(data.get("class", ""))
+		if cls == "":
+			continue
+		counts[cls] = int(counts.get(cls, 0)) + 1
+		if not distinct.has(cls):
+			distinct.append(cls)
+
+	var rules: Array = []
+	for cls in CLASS_SYNERGY:
+		var rule: Dictionary = CLASS_SYNERGY[cls]
+		var need := int(rule["need"])
+		var cnt := int(counts.get(cls, 0))
+		rules.append({
+			"kind": "class", "class": cls,
+			"label": str(CLASS_LABEL.get(cls, cls)),
+			"need": need, "count": cnt,
+			"desc": str(rule["desc"]), "active": cnt >= need,
+		})
+	for mix in MIX_SYNERGY:
+		var need_cls := int(mix["need_classes"])
+		rules.append({
+			"kind": "mix", "need_classes": need_cls,
+			"count": distinct.size(), "desc": str(mix["desc"]),
+			"active": distinct.size() >= need_cls,
+		})
+	return { "counts": counts, "distinct": distinct, "rules": rules }
 
 ## 图鉴持有判断与入册（抽卡获得英雄时调用）。返回是否为新获得。
 func has_hero(id: String) -> bool:

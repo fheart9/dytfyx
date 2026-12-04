@@ -5,7 +5,7 @@ extends Control
 
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const TEAM_SCENE := "res://scenes/team/team.tscn"
-const DREAM_SCENE := "res://scenes/dreamspirit/dreamspirit.tscn"
+const DREAM_SCENE := "res://scenes/heroes/heroes.tscn"
 const SHOP_SCENE := "res://scenes/shop/shop.tscn"
 const UPGRADE_SCENE := "res://scenes/upgrade/upgrade.tscn"
 const CODEX_SCENE := "res://scenes/monster/monster_codex.tscn"
@@ -22,9 +22,8 @@ const NAV_ITEMS: Array = [
 	["guild", "🤝", "公会"],
 ]
 
-## 嵌入覆盖层已存在场景面板的 key -> 场景路径（商店已独立整页跳转，不在此列）
+## 嵌入覆盖层已存在场景面板的 key -> 场景路径（商店、萌仙已独立整页跳转，不在此列）
 const SCENE_PANELS: Dictionary = {
-	"dream": DREAM_SCENE,
 	"court": UPGRADE_SCENE,
 	"codex": CODEX_SCENE,
 	"team": TEAM_SCENE,
@@ -301,9 +300,12 @@ func _build_overlay() -> void:
 # ---------- 面板 toggle ----------
 
 func _on_nav(key: String) -> void:
-	# 商店：独立整页场景跳转，不经过嵌入覆盖层
+	# 商店、萌仙：独立整页场景跳转，不经过嵌入覆盖层
 	if key == "shop":
 		get_tree().change_scene_to_file(SHOP_SCENE)
+		return
+	if key == "dream":
+		get_tree().change_scene_to_file(DREAM_SCENE)
 		return
 	if _active == key:
 		_hide_panel()
@@ -311,7 +313,8 @@ func _on_nav(key: String) -> void:
 		_show_panel(key)
 
 func _on_open_team() -> void:
-	_show_panel("team")
+	# 编队入口直达萌仙总览页（独立整页）
+	get_tree().change_scene_to_file(DREAM_SCENE)
 
 func _on_open_codex() -> void:
 	_show_panel("codex")

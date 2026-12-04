@@ -1,0 +1,484 @@
+extends Control
+## 萌仙（英雄）总览页（定版一期）：站位舞台 + 快捷阵容槽 + 战力横幅 + 萌仙卡片网格 + 羁绊弹窗。
+## 详情页 / 挂件 / 暴击 / 升星 / 皮肤本期占位；所有战斗加成数值均为虚构占位，后续调平衡。
+## 数据来自 DataRegistry，队伍与阵容状态由 GameState 维护。
+
+const MAIN_SCENE := "res://scenes/main/main.tscn"
+
+const RARITY_COLORS: Array[Color] = [
+	Color(0.25, 0.55, 0.95), # 蓝
+	Color(0.62, 0.35, 0.95), # 紫
+	Color(0.95, 0.60, 0.15), # 橙
+	Color(0.90, 0.25, 0.25), # 红
+	Color(1.00, 0.84, 0.20), # 金
+]
+
+const CLASS_EMOJI: Dictionary = {
+	"warrior": "⚔️", "ranger": "🏹", "mage": "🔮",
+	"summon": "🗿", "support": "🛡️", "control": "🌀",
+}
+
+var _resource_label: Label
+var _stage_box: HBoxContainer
+var _lineup_box: HBoxContainer
+var _power_label: Label
+var _tip_label: Label
+var _grid: GridContainer
+var _synergy_popup: PanelContainer
+var _synergy_list: VBoxContainer
+
+func _ready() -> void:
+	# 场景根节点显式铺满视口，保证子级容器锚定链拿到正确宽高（同步设置，不能 deferred）
+	self.set_anchors_preset(Control.PRESET_FULL_RECT)
+	self.size = get_viewport().get_visible_rect().size
+	_build_layout()
+	GameState.resources_changed.connect(_refresh)
+	GameState.team_changed.connect(_refresh)
+	_refresh()
+
+# ---------- 布局 ----------
+
+func _build_layout() -> void:
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.10, 0.12, 0.20)
+	add_child(bg)
+
+	var root := VBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("separation", 10)
+	root.offset_left = 16
+	root.offset_top = 16
+	root.offset_right = -16
+	root.offset_bottom = -16
+	add_child(root)
+
+	# 顶部栏：标题 + 资源 + 返回主城
+	var top_bar := HBoxContainer.new()
+	top_bar.add_theme_constant_override("separation", 12)
+	root.add_child(top_bar)
+
+	var title := Label.new()
+	title.text = "萌仙"
+	title.add_theme_font_size_override("font_size", 30)
+	top_bar.add_child(title)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_bar.add_child(spacer)
+
+	_resource_label = Label.new()
+	_resource_label.add_theme_font_size_override("font_size", 18)
+	top_bar.add_child(_resource_label)
+
+	var back := Button.new()
+	back.text = "返回主城"
+	back.add_theme_font_size_override("font_size", 20)
+	back.pressed.connect(func(): get_tree().change_scene_to_file(MAIN_SCENE))
+	top_bar.add_child(back)
+
+	# 舞台站位区
+	var stage_panel := PanelContainer.new()
+	root.add_child(stage_panel)
+	var stage_v := VBoxContainer.new()
+	stage_v.add_theme_constant_override("separation", 10)
+	stage_v.alignment = BoxContainer.ALIGNMENT_CENTER
+	stage_panel.add_child(stage_v)
+
+	_stage_box = HBoxContainer.new()
+	_stage_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stage_box.add_theme_constant_override("separation", 12)
+	stage_v.add_child(_stage_box)
+
+	var stage_actions := HBoxContainer.new()
+	stage_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	stage_actions.add_theme_constant_override("separation", 16)
+	stage_v.add_child(stage_actions)
+
+	var synergy_btn := Button.new()
+	synergy_btn.text = "🔮 阵型羁绊"
+	synergy_btn.custom_minimum_size = Vector2(200, 52)
+	synergy_btn.add_theme_font_size_override("font_size", 18)
+	synergy_btn.pressed.connect(_open_synergy)
+	stage_actions.add_child(synergy_btn)
+
+	var charm_btn := Button.new()
+	charm_btn.text = "🧸 挂件"
+	charm_btn.custom_minimum_size = Vector2(200, 52)
+	charm_btn.add_theme_font_size_override("font_size", 18)
+	charm_btn.disabled = true
+	charm_btn.modulate = Color(0.6, 0.6, 0.6)
+	charm_btn.pressed.connect(func(): _set_tip("挂件玩法后续开放（占位）"))
+	stage_actions.add_child(charm_btn)
+
+	# 快捷阵容槽
+	var lineup_row := HBoxContainer.new()
+	lineup_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	lineup_row.add_theme_constant_override("separation", 10)
+	root.add_child(lineup_row)
+
+	_lineup_box = HBoxContainer.new()
+	_lineup_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_lineup_box.add_theme_constant_override("separation", 10)
+	lineup_row.add_child(_lineup_box)
+
+	var save_btn := Button.new()
+	save_btn.text = "💾 存入当前方案"
+	save_btn.custom_minimum_size = Vector2(180, 52)
+	save_btn.add_theme_font_size_override("font_size", 17)
+	save_btn.pressed.connect(_on_save_lineup)
+	lineup_row.add_child(save_btn)
+
+	# 战力横幅
+	var power_panel := PanelContainer.new()
+	root.add_child(power_panel)
+	_power_label = Label.new()
+	_power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_power_label.add_theme_font_size_override("font_size", 24)
+	power_panel.add_child(_power_label)
+
+	# 暴击增幅占位条
+	var crit_lbl := Label.new()
+	crit_lbl.text = "暴击伤害增幅：—（占位，后续开放）"
+	crit_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crit_lbl.add_theme_font_size_override("font_size", 16)
+	crit_lbl.modulate = Color(0.7, 0.7, 0.7)
+	root.add_child(crit_lbl)
+
+	# 提示条
+	_tip_label = Label.new()
+	_tip_label.add_theme_font_size_override("font_size", 16)
+	_tip_label.modulate = Color(1.0, 0.85, 0.4)
+	root.add_child(_tip_label)
+
+	# 卡片网格
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+
+	_grid = GridContainer.new()
+	_grid.columns = 4
+	_grid.add_theme_constant_override("h_separation", 10)
+	_grid.add_theme_constant_override("v_separation", 10)
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_grid)
+
+	_build_synergy_popup()
+
+# ---------- 羁绊弹窗 ----------
+
+func _build_synergy_popup() -> void:
+	_synergy_popup = PanelContainer.new()
+	_synergy_popup.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_synergy_popup.z_index = 30
+	_synergy_popup.visible = false
+	add_child(_synergy_popup)
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.55)
+	_synergy_popup.add_child(dim)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.custom_minimum_size = Vector2(600, 720)
+	_synergy_popup.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	vbox.offset_left = 20
+	vbox.offset_top = 20
+	vbox.offset_right = -20
+	vbox.offset_bottom = -20
+	panel.add_child(vbox)
+
+	var head := Label.new()
+	head.text = "梦灵阵型"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 28)
+	vbox.add_child(head)
+
+	var summary := Label.new()
+	summary.name = "Summary"
+	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	summary.add_theme_font_size_override("font_size", 16)
+	summary.modulate = Color(0.82, 0.82, 0.82)
+	vbox.add_child(summary)
+
+	_synergy_list = VBoxContainer.new()
+	_synergy_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_synergy_list.add_theme_constant_override("separation", 10)
+	vbox.add_child(_synergy_list)
+
+	var close := Button.new()
+	close.text = "关闭"
+	close.custom_minimum_size = Vector2(0, 52)
+	close.add_theme_font_size_override("font_size", 20)
+	close.pressed.connect(func(): _synergy_popup.visible = false)
+	vbox.add_child(close)
+
+func _open_synergy() -> void:
+	var report := GameState.synergy_report()
+	for child in _synergy_list.get_children():
+		child.queue_free()
+
+	var counts: Dictionary = report["counts"]
+	var distinct: Array = report["distinct"]
+	var summary_lbl := _find_summary(_synergy_popup)
+	if summary_lbl:
+		var parts: Array[String] = []
+		for cls in distinct:
+			parts.append("%s%s ×%d" % [
+				String(CLASS_EMOJI.get(cls, "")), String(GameState.CLASS_LABEL.get(cls, cls)), int(counts[cls])
+			])
+		summary_lbl.text = "已上阵：%s　共 %d 种职业" % [
+			"　".join(parts) if not parts.is_empty() else "无", distinct.size()
+		]
+
+	for rule in report["rules"]:
+		_synergy_list.add_child(_make_rule_row(rule))
+
+	var note := Label.new()
+	note.text = "门槛：橙品及以上萌仙计入羁绊（占位规则，后续可调）"
+	note.add_theme_font_size_override("font_size", 14)
+	note.modulate = Color(0.7, 0.7, 0.7)
+	_synergy_list.add_child(note)
+
+	_synergy_popup.visible = true
+
+func _find_summary(node: Node) -> Label:
+	for child in node.get_children():
+		if child is Label and child.name == "Summary":
+			return child
+		var inner := _find_summary(child)
+		if inner:
+			return inner
+	return null
+
+func _make_rule_row(rule: Dictionary) -> PanelContainer:
+	var row := PanelContainer.new()
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 12)
+	hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(hbox)
+
+	var active := bool(rule.get("active", false))
+	row.modulate = Color(1, 1, 1) if active else Color(0.55, 0.55, 0.55)
+
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 4)
+	hbox.add_child(left)
+
+	var cond := Label.new()
+	if String(rule.get("kind", "")) == "class":
+		var cls := String(rule.get("class", ""))
+		cond.text = "%s 上阵 %d 个%s（%d/%d）" % [
+			String(CLASS_EMOJI.get(cls, "")), int(rule["count"]),
+			String(rule.get("label", "")), int(rule["count"]), int(rule["need"])
+		]
+	else:
+		cond.text = "上阵 %d 种不同职业（%d/%d）" % [
+			int(rule["need_classes"]), int(rule["count"]), int(rule["need_classes"])
+		]
+	cond.add_theme_font_size_override("font_size", 18)
+	left.add_child(cond)
+
+	var desc := Label.new()
+	desc.text = String(rule.get("desc", ""))
+	desc.add_theme_font_size_override("font_size", 15)
+	desc.modulate = Color(0.82, 0.82, 0.82)
+	left.add_child(desc)
+
+	var state := Label.new()
+	state.text = "激活" if active else "未激活"
+	state.add_theme_font_size_override("font_size", 18)
+	state.modulate = Color(0.45, 0.95, 0.5) if active else Color(0.7, 0.7, 0.7)
+	hbox.add_child(state)
+
+	return row
+
+# ---------- 刷新 ----------
+
+func _refresh() -> void:
+	if is_instance_valid(_resource_label):
+		_resource_label.text = "🪙%d  💎%d  ✨%d" % [GameState.coin, GameState.jade, GameState.stamina]
+	_refresh_stage()
+	_refresh_lineup()
+	_refresh_power()
+	_refresh_grid()
+
+func _refresh_stage() -> void:
+	for child in _stage_box.get_children():
+		child.queue_free()
+	for i in GameState.MAX_TEAM_SIZE:
+		var slot := PanelContainer.new()
+		slot.custom_minimum_size = Vector2(120, 150)
+		var inner := VBoxContainer.new()
+		inner.add_theme_constant_override("separation", 6)
+		inner.alignment = BoxContainer.ALIGNMENT_CENTER
+		slot.add_child(inner)
+
+		if i < GameState.team.size():
+			var hero_id := GameState.team[i]
+			var data := DataRegistry.hero(hero_id)
+			var emoji := Label.new()
+			emoji.text = String(data.get("emoji", "?"))
+			emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			emoji.add_theme_font_size_override("font_size", 38)
+			inner.add_child(emoji)
+			var name_lbl := Label.new()
+			name_lbl.text = String(data.get("name", "?"))
+			name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			name_lbl.add_theme_font_size_override("font_size", 16)
+			inner.add_child(name_lbl)
+			var cls_lbl := Label.new()
+			var cls := String(data.get("class", ""))
+			cls_lbl.text = "%s%s" % [String(CLASS_EMOJI.get(cls, "")), String(GameState.CLASS_LABEL.get(cls, cls))]
+			cls_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cls_lbl.add_theme_font_size_override("font_size", 13)
+			cls_lbl.modulate = Color(0.8, 0.8, 0.8)
+			inner.add_child(cls_lbl)
+		else:
+			var empty := Label.new()
+			empty.text = "＋"
+			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			empty.add_theme_font_size_override("font_size", 36)
+			empty.modulate = Color(0.5, 0.5, 0.5)
+			inner.add_child(empty)
+		_stage_box.add_child(slot)
+
+func _refresh_lineup() -> void:
+	for child in _lineup_box.get_children():
+		child.queue_free()
+	for i in GameState.LINEUP_SLOT_COUNT:
+		var saved: Array = GameState.lineup_at(i)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(120, 52)
+		btn.add_theme_font_size_override("font_size", 17)
+		if saved.is_empty():
+			btn.text = "%d　空方案" % (i + 1)
+			btn.modulate = Color(0.6, 0.6, 0.6)
+		else:
+			btn.text = "%d　方案%d · %d人" % [i + 1, i + 1, saved.size()]
+		if i == GameState.active_lineup:
+			btn.modulate = Color(1.0, 0.86, 0.30)
+		btn.pressed.connect(_on_apply_lineup.bind(i))
+		_lineup_box.add_child(btn)
+
+func _refresh_power() -> void:
+	var power := GameState.team_total_power()
+	_power_label.text = "⚔ 战力 %d　上阵 %d/%d" % [power.atk, power.count, GameState.MAX_TEAM_SIZE]
+
+func _refresh_grid() -> void:
+	for child in _grid.get_children():
+		child.queue_free()
+	var heroes := DataRegistry.all_heroes()
+	heroes.sort_custom(func(a: Dictionary, b: Dictionary):
+		if int(a.get("rarity", 0)) != int(b.get("rarity", 0)):
+			return int(a.get("rarity", 0)) > int(b.get("rarity", 0))
+		return String(a.get("id", "")) < String(b.get("id", ""))
+	)
+	for hero_data in heroes:
+		_grid.add_child(_make_hero_card(hero_data))
+
+# ---------- 英雄卡片 ----------
+
+func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
+	var hero_id := String(hero_data.get("id", ""))
+	var unlocked := GameState.is_hero_unlocked(hero_data)
+	var on_team := GameState.team.has(hero_id)
+	var rarity_idx := clampi(int(hero_data.get("rarity", 1)) - 1, 0, RARITY_COLORS.size() - 1)
+
+	var card := PanelContainer.new()
+	card.modulate = RARITY_COLORS[rarity_idx] if unlocked else Color(0.45, 0.45, 0.45)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 4)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(vbox)
+
+	var emoji := Label.new()
+	emoji.text = String(hero_data.get("emoji", "?"))
+	emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	emoji.add_theme_font_size_override("font_size", 34)
+	vbox.add_child(emoji)
+
+	var name_lbl := Label.new()
+	name_lbl.text = String(hero_data.get("name", "?"))
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl.add_theme_font_size_override("font_size", 16)
+	vbox.add_child(name_lbl)
+
+	var cls := String(hero_data.get("class", ""))
+	var cls_lbl := Label.new()
+	cls_lbl.text = "%s%s" % [String(CLASS_EMOJI.get(cls, "")), String(GameState.CLASS_LABEL.get(cls, cls))]
+	cls_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cls_lbl.add_theme_font_size_override("font_size", 13)
+	cls_lbl.modulate = Color(0.82, 0.82, 0.82)
+	vbox.add_child(cls_lbl)
+
+	var stats := Label.new()
+	stats.text = "Lv.%d　攻 %d" % [GameState.hero_level(hero_id), int(round(GameState.hero_atk(hero_id)))]
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(stats)
+
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(0, 40)
+	btn.add_theme_font_size_override("font_size", 15)
+	if on_team:
+		btn.text = "出战中 · 下阵"
+	elif unlocked:
+		btn.text = "上阵"
+	else:
+		btn.text = "未解锁"
+		btn.disabled = true
+	btn.pressed.connect(_on_toggle.bind(hero_id))
+	vbox.add_child(btn)
+
+	# 卡片主体点击：详情页占位
+	card.gui_input.connect(_on_card_input.bind(hero_id, unlocked))
+	return card
+
+func _on_card_input(event: InputEvent, hero_id: String, unlocked: bool) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if unlocked:
+			_set_tip("「%s」详情页后续开放（占位）" % String(DataRegistry.hero(hero_id).get("name", "?")))
+		else:
+			_set_tip("尚未解锁该萌仙")
+
+func _on_toggle(hero_id: String) -> void:
+	var result := GameState.toggle_team_member(hero_id)
+	if bool(result.get("ok", false)):
+		_set_tip(String(result.get("reason", "")))
+	else:
+		_set_tip("无法上阵：" + String(result.get("reason", "")))
+	SaveManager.save_game()
+	_refresh()
+
+# ---------- 快捷阵容交互 ----------
+
+func _on_apply_lineup(slot: int) -> void:
+	var result := GameState.apply_lineup(slot)
+	_set_tip(String(result.get("reason", "")))
+	if bool(result.get("ok", false)):
+		SaveManager.save_game()
+	_refresh()
+
+func _on_save_lineup() -> void:
+	if GameState.team.is_empty():
+		_set_tip("当前队伍为空，无法保存")
+		return
+	var result := GameState.save_lineup(GameState.active_lineup)
+	_set_tip(String(result.get("reason", "")))
+	SaveManager.save_game()
+	_refresh()
+
+# ---------- 提示 ----------
+
+func _set_tip(msg: String) -> void:
+	if is_instance_valid(_tip_label):
+		_tip_label.text = msg
