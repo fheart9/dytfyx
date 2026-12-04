@@ -11,6 +11,12 @@ config/features=PackedStringArray("4.5")
 
 [autoload]
 
+DataRegistry="*res://scripts/data_registry.gd"
+GameState="*res://scripts/game_state.gd"
+PlatformBridge="*res://scripts/platform_bridge.gd"
+AdManager="*res://scripts/ad_manager.gd"
+PaymentManager="*res://scripts/payment_manager.gd"
+AudioManager="*res://scripts/audio_manager.gd"
 SaveManager="*res://scripts/save_manager.gd"
 
 [display]

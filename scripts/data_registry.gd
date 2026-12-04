@@ -1,0 +1,72 @@
+extends Node
+## 数据注册表（Autoload）：读取 scripts/data 下的 JSON 配置并缓存，提供按 id 查询。
+## 所有数值表与代码分离，便于后期改表调平衡。
+
+const DATA_DIR := "res://scripts/data/"
+
+var _heroes: Dictionary = {}
+var _skills: Dictionary = {}
+var _enemies: Dictionary = {}
+var _levels: Array = []
+var _items: Dictionary = {}
+
+func _ready() -> void:
+	load_all()
+
+func load_all() -> void:
+	_heroes = _index_by_key(_load_file("heroes.json"), "heroes", "id")
+	_skills = _index_by_key(_load_file("skills.json"), "skills", "id")
+	_enemies = _index_by_key(_load_file("enemies.json"), "enemies", "id")
+	var lv: Dictionary = _load_file("levels.json")
+	_levels = lv.get("levels", [])
+	_items = _load_file("items.json")
+
+func _load_file(file: String) -> Dictionary:
+	var path := DATA_DIR + file
+	if not FileAccess.file_exists(path):
+		push_warning("数据文件缺失: " + path)
+		return {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_warning("数据文件无法打开: " + path)
+		return {}
+	var text := f.get_as_text()
+	f.close()
+	var parsed: Variant = JSON.parse_string(text)
+	if parsed == null or not (parsed is Dictionary):
+		push_warning("数据文件解析失败: " + path)
+		return {}
+	return parsed
+
+func _index_by_key(data: Dictionary, array_key: String, id_key: String) -> Dictionary:
+	var out: Dictionary = {}
+	for entry in data.get(array_key, []):
+		if entry is Dictionary and entry.has(id_key):
+			out[entry[id_key]] = entry
+	return out
+
+# ---- 查询接口 ----
+
+func hero(id: String) -> Dictionary:
+	return _heroes.get(id, {})
+
+func skill(id: String) -> Dictionary:
+	return _skills.get(id, {})
+
+func enemy(id: String) -> Dictionary:
+	return _enemies.get(id, {})
+
+func all_skills() -> Array:
+	return _skills.values()
+
+func levels() -> Array:
+	return _levels
+
+func level_by_stage(stage: int) -> Dictionary:
+	for lv in _levels:
+		if lv.get("stage", 0) == stage:
+			return lv
+	return {}
+
+func items() -> Dictionary:
+	return _items

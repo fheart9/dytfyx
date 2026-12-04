@@ -5,3 +5,7 @@
 [node name="Battle" type="Control"]
 anchors_preset=15
 script = ExtResource("1_battle")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Hud" type="Control" parent="."]
