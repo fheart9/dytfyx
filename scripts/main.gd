@@ -1,6 +1,6 @@
 extends Control
 ## 主界面（定版）：顶部资源栏、左右竖栏、关卡舞台、离线收益、公告条、底部五导航 toggle。
-## 子页以覆盖层面板嵌入：点一次进入对应页面，再点同一导航返回主舞台；跨页直接切换。
+## 商店为独立整页场景跳转（change_scene）；其余子页暂以覆盖层面板嵌入，后续逐个改独立整页。
 ## 界面方案与占位数值均为虚构创作，后续接真实养成/活动数据。
 
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
@@ -22,9 +22,8 @@ const NAV_ITEMS: Array = [
 	["guild", "🤝", "公会"],
 ]
 
-## 已存在场景面板的 key -> 场景路径
+## 嵌入覆盖层已存在场景面板的 key -> 场景路径（商店已独立整页跳转，不在此列）
 const SCENE_PANELS: Dictionary = {
-	"shop": SHOP_SCENE,
 	"dream": DREAM_SCENE,
 	"court": UPGRADE_SCENE,
 	"codex": CODEX_SCENE,
@@ -302,6 +301,10 @@ func _build_overlay() -> void:
 # ---------- 面板 toggle ----------
 
 func _on_nav(key: String) -> void:
+	# 商店：独立整页场景跳转，不经过嵌入覆盖层
+	if key == "shop":
+		get_tree().change_scene_to_file(SHOP_SCENE)
+		return
 	if _active == key:
 		_hide_panel()
 	else:

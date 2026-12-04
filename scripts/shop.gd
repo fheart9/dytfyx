@@ -25,6 +25,9 @@ var _daily_grid: GridContainer
 var _scroll: ScrollContainer
 
 func _ready() -> void:
+	# 场景根节点显式铺满视口，保证子级容器锚定链拿到正确宽高
+	self.set_anchors_preset(Control.PRESET_FULL_RECT)
+	self.size = get_viewport().get_visible_rect().size
 	_build_layout()
 	GameState.resources_changed.connect(_refresh)
 	_refresh()
