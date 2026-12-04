@@ -1,0 +1,14 @@
+{
+  "note": "敌方妖魔配置表 · 虚构占位数值 · speed 为像素/秒，atk 为对防线单次伤害",
+  "enemies": [
+    { "id": "nian_shou", "name": "年兽", "emoji": "🐺", "hp": 40, "speed": 70, "atk": 6, "trait": "快速", "coin": 8, "exp": 1, "size": 44, "boss": false },
+    { "id": "chimei", "name": "魑魅", "emoji": "👻", "hp": 55, "speed": 55, "atk": 8, "trait": "普通", "coin": 10, "exp": 1, "size": 46, "boss": false },
+    { "id": "wangliang", "name": "魍魉", "emoji": "🕷️", "hp": 70, "speed": 48, "atk": 10, "trait": "分裂", "coin": 12, "exp": 2, "size": 48, "boss": false },
+    { "id": "yecha", "name": "夜叉", "emoji": "👹", "hp": 120, "speed": 42, "atk": 14, "trait": "重甲", "coin": 16, "exp": 2, "size": 52, "boss": false },
+    { "id": "jiaogui", "name": "蛟怪", "emoji": "🐉", "hp": 90, "speed": 60, "atk": 10, "trait": "远程", "coin": 14, "exp": 2, "size": 48, "boss": false },
+    { "id": "huyao", "name": "狐妖", "emoji": "🦊", "hp": 50, "speed": 80, "atk": 8, "trait": "迅捷", "coin": 11, "exp": 1, "size": 44, "boss": false },
+    { "id": "niu_mowang", "name": "牛魔王", "emoji": "🐂", "hp": 900, "speed": 30, "atk": 30, "trait": "BOSS·重甲", "coin": 120, "exp": 20, "size": 76, "boss": true },
+    { "id": "baigu_jing", "name": "白骨精", "emoji": "💀", "hp": 760, "speed": 38, "atk": 24, "trait": "BOSS·分身", "coin": 110, "exp": 18, "size": 68, "boss": true },
+    { "id": "jiutong_chong", "name": "九头虫", "emoji": "🐍", "hp": 1100, "speed": 34, "atk": 28, "trait": "BOSS·再生", "coin": 150, "exp": 24, "size": 72, "boss": true }
+  ]
+}
