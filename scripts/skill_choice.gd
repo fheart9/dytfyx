@@ -44,10 +44,10 @@ func _build_ui() -> void:
 			String(opt.get("desc", ""))
 		]
 		btn.add_theme_font_size_override("font_size", 18)
-		btn.pressed.connect(_on_choose.bind(String(opt.get("id", ""))))
+		btn.pressed.connect(_on_choose.bind(opt))
 		box.add_child(btn)
 
-func _on_choose(skill_id: String) -> void:
+func _on_choose(card: Dictionary) -> void:
 	if _on_picked.is_valid():
-		_on_picked.call(skill_id)
+		_on_picked.call(card)
 	queue_free()

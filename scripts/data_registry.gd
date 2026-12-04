@@ -5,7 +5,6 @@ extends Node
 const DATA_DIR := "res://scripts/data/"
 
 var _heroes: Dictionary = {}
-var _skills: Dictionary = {}
 var _enemies: Dictionary = {}
 var _levels: Array = []
 var _items: Dictionary = {}
@@ -15,7 +14,6 @@ func _ready() -> void:
 
 func load_all() -> void:
 	_heroes = _index_by_key(_load_file("heroes.json"), "heroes", "id")
-	_skills = _index_by_key(_load_file("skills.json"), "skills", "id")
 	_enemies = _index_by_key(_load_file("enemies.json"), "enemies", "id")
 	var lv: Dictionary = _load_file("levels.json")
 	_levels = lv.get("levels", [])
@@ -53,9 +51,6 @@ func hero(id: String) -> Dictionary:
 func all_heroes() -> Array:
 	return _heroes.values()
 
-func skill(id: String) -> Dictionary:
-	return _skills.get(id, {})
-
 func enemy(id: String) -> Dictionary:
 	return _enemies.get(id, {})
 
@@ -77,9 +72,6 @@ func enemies_of_kind(kind: String) -> Array:
 				if not bool(e.get("elite", false)) and not bool(e.get("boss", false)):
 					out.append(e)
 	return out
-
-func all_skills() -> Array:
-	return _skills.values()
 
 func levels() -> Array:
 	return _levels
