@@ -6,12 +6,14 @@ signal battle_finished(victory: bool, rewards: Dictionary)
 
 const VIEW_W := 720.0
 const VIEW_H := 1280.0
-const TURRET_POS := Vector2(360, 1180.0)
+const MAX_TURRETS: int = 3
+const TURRET_Y := 1180.0
 
 var level: Dictionary = {}
 var enemies: Array = []
 var projectiles: Array = []
 var spawn_queue: Array = []
+var turrets: Array = []
 
 var wall_hp: int = 100
 var wall_max: int = 100
@@ -21,10 +23,7 @@ var exp_next: int = 3
 var owned_skills: Dictionary = {}
 
 var _spawn_timer: float = 0.0
-var _fire_timer: float = 0.0
 var _running: bool = true
-var _turret_atk: float = 10.0
-var _turret_interval: float = 0.8
 
 @onready var world: Node2D = $World
 @onready var hud: Control = $Hud
@@ -46,11 +45,59 @@ func _setup_level() -> void:
 		level = DataRegistry.levels()[0]
 	wall_max = GameState.wall_max_hp()
 	wall_hp = wall_max
-	# 取上阵首位护卫作为炮台属性
-	var hero_id: String = GameState.team[0] if not GameState.team.is_empty() else "sunwukong"
-	_turret_atk = GameState.hero_atk(hero_id)
-	var hero_data := DataRegistry.hero(hero_id)
-	_turret_interval = float(hero_data.get("attack_interval", 0.8))
+	_build_turrets()
+
+## 为编队中全部上阵英雄各建一座独立炮台（最多 MAX_TURRETS 座）。
+func _build_turrets() -> void:
+	turrets.clear()
+	var ids: Array = GameState.team.duplicate()
+	if ids.is_empty():
+		ids.append("sunwukong")
+	var count: int = mini(ids.size(), MAX_TURRETS)
+	for i in count:
+		var hero_id := String(ids[i])
+		var hero_data := DataRegistry.hero(hero_id)
+		if hero_data.is_empty():
+			hero_id = "sunwukong"
+			hero_data = DataRegistry.hero(hero_id)
+		var atk: float = GameState.hero_atk(hero_id)
+		var interval: float = float(hero_data.get("attack_interval", 0.8))
+		var pos := _turret_slot(i, count)
+		var turret := {
+			"id": hero_id,
+			"atk": atk,
+			"interval": interval,
+			"pos": pos,
+			"fire_timer": randf_range(0.0, interval),
+			"emoji": String(hero_data.get("emoji", "⭐")),
+		}
+		turrets.append(turret)
+		_spawn_turret_node(turret)
+
+## 底部一排均匀排布炮台槽位。
+func _turret_slot(index: int, count: int) -> Vector2:
+	var x: float = VIEW_W * 0.5
+	if count == 2:
+		x = VIEW_W * (0.35 if index == 0 else 0.65)
+	elif count >= 3:
+		x = VIEW_W * (0.25 if index == 0 else (0.5 if index == 1 else 0.75))
+	return Vector2(x, TURRET_Y)
+
+## 在场上绘制炮台标识（占位：色块 + 英雄表情），便于区分多座炮台。
+func _spawn_turret_node(turret: Dictionary) -> void:
+	var node := ColorRect.new()
+	node.size = Vector2(64, 64)
+	node.position = Vector2(turret["pos"].x - 32.0, turret["pos"].y - 32.0)
+	node.color = Color(0.35, 0.55, 0.95, 0.9)
+	var label := Label.new()
+	label.text = String(turret["emoji"])
+	label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 30)
+	node.add_child(label)
+	world.add_child(node)
+	turret["node"] = node
 
 func _build_spawn_queue() -> void:
 	spawn_queue.clear()
@@ -137,17 +184,19 @@ func _wall_hit(damage: int) -> void:
 # ---------- 攻击与子弹 ----------
 
 func _process_fire(delta: float) -> void:
-	_fire_timer -= delta
-	var target = _nearest_enemy()
-	if target == null:
-		return
-	if _fire_timer <= 0.0:
-		_fire_timer = _current_interval()
-		_shoot(target)
+	for turret in turrets:
+		turret["fire_timer"] = float(turret["fire_timer"]) - delta
+		if float(turret["fire_timer"]) > 0.0:
+			continue
+		var target = _nearest_enemy()
+		if target == null:
+			continue
+		turret["fire_timer"] = _turret_interval_of(turret)
+		_shoot(turret, target)
 
-func _current_interval() -> float:
+func _turret_interval_of(turret: Dictionary) -> float:
 	var mods := _collect_skill_mods()
-	return _turret_interval / (1.0 + float(mods.get("attack_speed_mult", 0.0)))
+	return float(turret["interval"]) / (1.0 + float(mods.get("attack_speed_mult", 0.0)))
 
 func _nearest_enemy():
 	var best = null
@@ -160,15 +209,15 @@ func _nearest_enemy():
 			best = e
 	return best
 
-func _shoot(target: Dictionary) -> void:
+func _shoot(turret: Dictionary, target: Dictionary) -> void:
 	var mods := _collect_skill_mods()
-	var damage := _turret_atk * (1.0 + float(mods.get("attack_mult", 0.0)))
+	var damage := float(turret["atk"]) * (1.0 + float(mods.get("attack_mult", 0.0)))
 	var crit := randf() < float(mods.get("crit_rate", 0.05))
 	if crit:
 		damage *= (1.5 + float(mods.get("crit_dmg_mult", 0.0)))
 	var node := ColorRect.new()
 	node.size = Vector2(12, 12)
-	node.position = TURRET_POS
+	node.position = turret["pos"]
 	node.color = Color(1, 0.9, 0.3)
 	world.add_child(node)
 	projectiles.append({
