@@ -73,7 +73,7 @@ func _build_layout() -> void:
 	var back := Button.new()
 	back.text = "返回主城"
 	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): get_tree().call_deferred("change_scene_to_file", MAIN_SCENE))
+	back.pressed.connect(_goto_main)
 	top_bar.add_child(back)
 
 	_tip_label = Label.new()
@@ -295,6 +295,9 @@ func _make_goods_card(item: Dictionary) -> PanelContainer:
 
 func _goto_dream() -> void:
 	get_tree().call_deferred("change_scene_to_file", DREAM_SCENE)
+
+func _goto_main() -> void:
+	get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
 
 func _on_buy(item: Dictionary) -> void:
 	var currency := String(item.get("currency", "coin"))

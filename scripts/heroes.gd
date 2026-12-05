@@ -4,6 +4,7 @@ extends Control
 ## 数据来自 DataRegistry，队伍与阵容状态由 GameState 维护。
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const SHOP_SCENE := "res://scenes/shop/shop.tscn"
 
 const RARITY_COLORS: Array[Color] = [
 	Color(0.25, 0.55, 0.95), # 蓝
@@ -55,10 +56,10 @@ func _build_layout() -> void:
 	root.offset_left = 16
 	root.offset_top = 16
 	root.offset_right = -16
-	root.offset_bottom = -16
+	root.offset_bottom = -112
 	add_child(root)
 
-	# 顶部栏：标题 + 资源 + 返回主城
+	# 顶部栏：标题 + 资源（返回入口移到底部导航原位萌仙格）
 	var top_bar := HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 12)
 	root.add_child(top_bar)
@@ -75,12 +76,6 @@ func _build_layout() -> void:
 	_resource_label = Label.new()
 	_resource_label.add_theme_font_size_override("font_size", 18)
 	top_bar.add_child(_resource_label)
-
-	var back := Button.new()
-	back.text = "返回主城"
-	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): get_tree().call_deferred("change_scene_to_file", MAIN_SCENE))
-	top_bar.add_child(back)
 
 	# 舞台站位区
 	var stage_panel := PanelContainer.new()
@@ -170,6 +165,47 @@ func _build_layout() -> void:
 	scroll.add_child(_grid)
 
 	_build_synergy_popup()
+	_build_bottom_nav()
+
+# ---------- 底部导航 ----------
+
+## 底部五格导航：与主城一致；当前所在的萌仙格被「返回」替换，点击回主城。
+func _build_bottom_nav() -> void:
+	var nav := HBoxContainer.new()
+	nav.position = Vector2(0, 1150)
+	nav.size = Vector2(720, 100)
+	nav.alignment = BoxContainer.ALIGNMENT_CENTER
+	nav.add_theme_constant_override("separation", 18)
+	add_child(nav)
+
+	var items := [
+		["🏪", "商店", "scene"],
+		["⬅️", "返回", "back"],
+		["🧙", "仙主", "placeholder"],
+		["🏯", "仙庭", "placeholder"],
+		["🤝", "公会", "placeholder"],
+	]
+	for item in items:
+		var btn := Button.new()
+		btn.text = "%s\n%s" % [String(item[0]), String(item[1])]
+		btn.custom_minimum_size = Vector2(120, 88)
+		btn.add_theme_font_size_override("font_size", 18)
+		match String(item[2]):
+			"scene":
+				btn.pressed.connect(_goto_scene.bind(SHOP_SCENE))
+			"back":
+				btn.modulate = Color(1.0, 0.86, 0.30)
+				btn.pressed.connect(_goto_main)
+			_:
+				btn.disabled = true
+				btn.modulate = Color(0.55, 0.55, 0.55)
+		nav.add_child(btn)
+
+func _goto_main() -> void:
+	get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
+
+func _goto_scene(path: String) -> void:
+	get_tree().call_deferred("change_scene_to_file", path)
 
 # ---------- 羁绊弹窗 ----------
 

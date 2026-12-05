@@ -21,6 +21,9 @@ func _ready() -> void:
 	_build_layout()
 	_refresh()
 
+func _goto_main() -> void:
+	get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
+
 func _build_layout() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -53,7 +56,7 @@ func _build_layout() -> void:
 	var back := Button.new()
 	back.text = "返回主城"
 	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): get_tree().call_deferred("change_scene_to_file", MAIN_SCENE))
+	back.pressed.connect(_goto_main)
 	top_bar.add_child(back)
 
 	# 分类切换
