@@ -13,6 +13,20 @@ var ticket: int = 3
 var essence: int = 0
 var ore: int = 0
 
+## 抽卡保底计数：距上次出金档（rarity 5）累计抽取次数；占位保底阈值见 dreamspirit.gd。
+var pity_counter: int = 0
+
+## 仙魄时间恢复：每 STAMINA_RECOVER_SECONDS 秒回 1 点（占位速率，GDD 未定，后续调平衡）；上限 max_stamina。
+const STAMINA_RECOVER_SECONDS: int = 300
+## 上次体力结算时刻（Unix 秒）；0 表示尚未初始化，不补发离线体力。
+var stamina_ts: int = 0
+## 在线恢复节流检查时刻（内存态，不写入存档）。
+var _stamina_check_ts: int = 0
+
+## 测试专用难度倍率（仅调试预设套用；默认 1，正式战斗不生效，不写入存档）。
+var test_count_mult: int = 1
+var test_hp_mult: float = 1.0
+
 var stage_progress: int = 1
 var team: Array[String] = ["sunwukong"]
 var owned_heroes: Array[String] = ["sunwukong"]
@@ -81,12 +95,44 @@ func spend_resource(id: String, amount: int) -> bool:
 	match id:
 		"coin": coin -= amount
 		"jade": jade -= amount
-		"stamina": stamina -= amount
+		"stamina":
+			# 调试构建体力无限，不扣减；正式 release 正常扣除。
+			if not OS.is_debug_build():
+				stamina -= amount
+				stamina_ts = int(Time.get_unix_time_from_system())
 		"ticket": ticket -= amount
 		"essence": essence -= amount
 		"ore": ore -= amount
 	resources_changed.emit()
 	return true
+
+## 按时间结算仙魄恢复（离线/在线通用）；满体力只刷新计时，不累计补发。
+## 速率为占位初值（STAMINA_RECOVER_SECONDS 回 1 点），GDD 未定，后续调平衡。
+func apply_stamina_recovery() -> void:
+	var now: int = int(Time.get_unix_time_from_system())
+	if stamina >= max_stamina:
+		stamina_ts = now
+		return
+	if stamina_ts <= 0:
+		stamina_ts = now
+		return
+	var elapsed: int = now - stamina_ts
+	if elapsed < STAMINA_RECOVER_SECONDS:
+		return
+	var recover: int = elapsed / STAMINA_RECOVER_SECONDS
+	stamina = mini(max_stamina, stamina + recover)
+	if stamina >= max_stamina:
+		stamina_ts = now
+	else:
+		# 保留不足一周期的余数，避免下次重复补发。
+		stamina_ts = now - (elapsed % STAMINA_RECOVER_SECONDS)
+	resources_changed.emit()
+
+func _process(_delta: float) -> void:
+	var now: int = int(Time.get_unix_time_from_system())
+	if now - _stamina_check_ts >= 30:
+		_stamina_check_ts = now
+		apply_stamina_recovery()
 
 func set_team(new_team: Array[String]) -> void:
 	team = new_team.duplicate()
@@ -101,6 +147,8 @@ func to_dict() -> Dictionary:
 		"team": team, "owned_heroes": owned_heroes, "hero_levels": hero_levels,
 		"wall_level": wall_level, "weapon_level": weapon_level,
 		"lineup_slots": lineup_slots, "active_lineup": active_lineup,
+		"pity": pity_counter,
+		"stamina_ts": stamina_ts,
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -111,13 +159,24 @@ func from_dict(d: Dictionary) -> void:
 	essence = int(d.get("essence", essence))
 	ore = int(d.get("ore", ore))
 	stage_progress = int(d.get("stage_progress", stage_progress))
-	team = d.get("team", team)
-	owned_heroes = d.get("owned_heroes", owned_heroes)
+	var saved_team: Array = d.get("team", team)
+	team.clear()
+	team.append_array(saved_team)
+	var saved_owned: Array = d.get("owned_heroes", owned_heroes)
+	owned_heroes.clear()
+	owned_heroes.append_array(saved_owned)
 	hero_levels = d.get("hero_levels", hero_levels)
 	wall_level = int(d.get("wall_level", wall_level))
 	weapon_level = int(d.get("weapon_level", weapon_level))
 	_lineup_from_dict(d.get("lineup_slots", []))
 	active_lineup = clampi(int(d.get("active_lineup", active_lineup)), 0, LINEUP_SLOT_COUNT - 1)
+	pity_counter = int(d.get("pity", pity_counter))
+	stamina_ts = int(d.get("stamina_ts", 0))
+	# 载入存档后按离线时长结算体力恢复（占位速率）；调试构建随后补满，不影响旁路。
+	apply_stamina_recovery()
+	# 调试构建载入存档后体力补满，避免测试时显示 0/被卡；正式 release 沿用存档值。
+	if OS.is_debug_build():
+		stamina = max_stamina
 	resources_changed.emit()
 	team_changed.emit()
 
@@ -338,6 +397,9 @@ func try_upgrade_weapon() -> Dictionary:
 	resources_changed.emit()
 	return { "ok": true, "reason": "强化成功" }
 
+## 测试专用固定蓝队（rarity=1，战/射/法/控/辅各一）。
+const TEST_TEAM: Array[String] = ["bastet", "hermes", "zhurong", "loki", "jiangziya"]
+
 # ---- 调试辅助（仅调试面板调用；正式 release 不暴露入口，不改变默认初始值）----
 
 ## 解锁注册表内全部英雄（不直接改 team，仅加入持有池）。
@@ -409,3 +471,24 @@ func debug_reset_to_default() -> void:
 	active_lineup = 0
 	resources_changed.emit()
 	team_changed.emit()
+
+## 套用测试预设：蓝队 5 人（不拉养成等级）+ 怪物数量×3、血量×5 + 资源拉满。仅调试面板调用。
+func debug_apply_test_preset() -> void:
+	for hid in TEST_TEAM:
+		if not owned_heroes.has(hid):
+			owned_heroes.append(hid)
+		hero_levels[hid] = hero_levels.get(hid, 1)
+	set_team(TEST_TEAM)
+	coin = 999999
+	jade = 999999
+	ticket = 999999
+	stamina = max_stamina
+	test_count_mult = 3
+	test_hp_mult = 5.0
+	resources_changed.emit()
+	team_changed.emit()
+
+## 还原测试难度倍率为正式值；队伍与资源不在此还原（走既有重置调试存档）。
+func debug_clear_test_preset() -> void:
+	test_count_mult = 1
+	test_hp_mult = 1.0

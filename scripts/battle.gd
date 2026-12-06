@@ -9,6 +9,8 @@ const VIEW_H := 1280.0
 const MAX_TURRETS: int = 5
 const TURRET_Y := 1180.0
 
+const AvatarArt = preload("res://scripts/ui/avatar_art.gd")
+
 const STYLE_LABEL := {
 	"crit": "暴击流", "atk_speed": "迅疾流", "burn": "灼烧流", "control": "控场流",
 	"explode": "崩裂流", "pierce": "穿甲流", "slow": "寒霜流", "shield": "护佑流",
@@ -35,6 +37,7 @@ const STYLE_DESC := {
 var level: Dictionary = {}
 var enemies: Array = []
 var projectiles: Array = []
+var floats: Array = []
 var spawn_queue: Array = []
 var turrets: Array = []
 
@@ -42,12 +45,31 @@ var wall_hp: int = 100
 var wall_max: int = 100
 var wall_shield: int = 0
 var gold: int = 0
-var exp: int = 0
-var exp_next: int = 3
+## 本局累计统计：总伤害、击杀数（玩家击杀）。
+var total_damage: float = 0.0
+var kills: int = 0
+## 仅调试构建：自动选牌、定时弹/关统计面板、延长飘字停留，便于自动化复验；正式包不生效。
+var _debug: bool = OS.is_debug_build()
+
+## 30 级能量条：击杀怪物掉能量汇入；每升 1 级弹一次三选一。
+const ENERGY_LEVEL_CAP: int = 30
+var energy_level: int = 0
+var energy_exp: float = 0.0
+var energy_per_kill: float = 1.0
+## 整局共享的三选一刷新次数（开局 2 次）。
+const REROLL_TOTAL: int = 2
+var reroll_left: int = REROLL_TOTAL
+## 面板已弹出时暂存的额外触发（精英/BOSS 死亡），恢复战斗后再弹。
+var _extra_choice_pending: bool = false
 
 ## 队伍级常驻光环（由 aura 类技能解锁后累加，与普攻能量无关）。
 var _team_atk_mult: float = 0.0
 var _team_speed_mult: float = 0.0
+
+## 倍速：1.0 常规 / 2.0 双倍，作用于出怪、移动、子弹、冷却与计时。
+var speed_mult: float = 1.0
+## 表现层开关（暂停面板切换）。
+var show_floats: bool = true
 
 var _spawn_timer: float = 0.0
 var _running: bool = true
@@ -59,11 +81,43 @@ var _wall_bar: ColorRect
 var _wall_label: Label
 var _wave_label: Label
 var _gold_label: Label
+var _energy_label: Label
+var _energy_bar: ColorRect
+var _speed_btn: Button
+var _stats_panel: Control = null
+var _pause_panel: Control = null
 
 func _ready() -> void:
 	_setup_level()
 	_build_hud()
 	_build_spawn_queue()
+	if _debug:
+		print("[debug] battle ready, is_debug_build=", OS.is_debug_build())
+		get_tree().create_timer(1.0).timeout.connect(_debug_open_stats)
+		get_tree().create_timer(8.0).timeout.connect(_debug_close_stats)
+		get_tree().create_timer(2.5).timeout.connect(_debug_toggle_speed)
+		get_tree().create_timer(3.5).timeout.connect(_debug_open_pause)
+
+func _debug_open_pause() -> void:
+	_open_pause()
+	print("[debug] pause opened")
+
+func _debug_toggle_speed() -> void:
+	if not _running:
+		return
+	_toggle_speed()
+	print("[debug] speed -> ", speed_mult)
+
+func _debug_open_stats() -> void:
+	if _running:
+		print("[debug] open stats panel")
+		_build_stats_panel()
+
+func _debug_close_stats() -> void:
+	print("[debug] close stats panel")
+	if _stats_panel != null and is_instance_valid(_stats_panel):
+		_stats_panel.queue_free()
+		_stats_panel = null
 
 func _setup_level() -> void:
 	var stage := GameState.stage_progress
@@ -72,6 +126,14 @@ func _setup_level() -> void:
 		level = DataRegistry.levels()[0]
 	wall_max = GameState.wall_max_hp()
 	wall_hp = wall_max
+	# 能量标定：前 2/3 怪物贡献升满 30 级所需总能量（阈值线性 1..30，累计 465）。
+	var total_mobs := 0
+	for wave in level.get("waves", []):
+		total_mobs += int(wave.get("count", 1))
+	if String(level.get("boss_id", "")) != "":
+		total_mobs += 1
+	var early: int = maxi(1, int(ceil(total_mobs * 2.0 / 3.0)))
+	energy_per_kill = 465.0 / float(early)
 	_build_turrets()
 
 ## 为编队中全部上阵英雄各建一座独立炮台（最多 MAX_TURRETS 座）。
@@ -108,6 +170,7 @@ func _build_turrets() -> void:
 			# 局内成长层
 			"atk_stack": 0,
 			"style_stack": 0,
+			"deal_damage": 0.0,
 			# 技能：一次性解锁，独立固定冷却循环自动释放
 			"skill_unlocked": false,
 			"skill_cd": 0.0,
@@ -133,19 +196,27 @@ func _turret_slot(index: int, count: int) -> Vector2:
 		x = VIEW_W * (0.15 if index == 0 else (0.325 if index == 1 else (0.5 if index == 2 else (0.675 if index == 3 else 0.85))))
 	return Vector2(x, TURRET_Y)
 
-## 在场上绘制炮台标识（占位：色块 + 英雄表情），便于区分多座炮台。
+## 在场上绘制炮台标识：样片英雄走程序化国风底板，其余保留色块 + 表情兜底。
 func _spawn_turret_node(turret: Dictionary) -> void:
-	var node := ColorRect.new()
-	node.size = Vector2(64, 64)
+	var size := Vector2(64, 64)
+	var hero_id := String(turret.get("id", ""))
+	var data: Dictionary = turret.get("data", {})
+	var node: Control
+	if AvatarArt.is_sample_hero(hero_id):
+		node = AvatarArt.build_avatar(size, String(turret["emoji"]), int(data.get("rarity", 1)), String(data.get("class", "")), false)
+	else:
+		var cr := ColorRect.new()
+		cr.size = size
+		cr.color = Color(0.35, 0.55, 0.95, 0.9)
+		var label := Label.new()
+		label.text = String(turret["emoji"])
+		label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 30)
+		cr.add_child(label)
+		node = cr
 	node.position = Vector2(turret["pos"].x - 32.0, turret["pos"].y - 32.0)
-	node.color = Color(0.35, 0.55, 0.95, 0.9)
-	var label := Label.new()
-	label.text = String(turret["emoji"])
-	label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 30)
-	node.add_child(label)
 	world.add_child(node)
 	turret["node"] = node
 
@@ -153,7 +224,7 @@ func _build_spawn_queue() -> void:
 	spawn_queue.clear()
 	for wave in level.get("waves", []):
 		var enemy_id: String = wave.get("enemy", "nian_shou")
-		var count: int = int(wave.get("count", 1))
+		var count: int = int(wave.get("count", 1)) * GameState.test_count_mult
 		var gap: float = float(wave.get("gap", 1.0))
 		for i in count:
 			spawn_queue.append({ "id": enemy_id, "delay": gap * i })
@@ -168,17 +239,20 @@ func _exit_tree() -> void:
 	set_process(false)
 	enemies.clear()
 	projectiles.clear()
+	floats.clear()
 	turrets.clear()
 	spawn_queue.clear()
 
 func _process(delta: float) -> void:
 	if not _running:
 		return
-	_process_spawn(delta)
-	_process_enemies(delta)
-	_process_fire(delta)
-	_process_skills(delta)
-	_process_projectiles(delta)
+	var d := delta * speed_mult
+	_process_spawn(d)
+	_process_enemies(d)
+	_process_fire(d)
+	_process_skills(d)
+	_process_projectiles(d)
+	_process_floats(delta)  # 飘字为表现层，独立于倍速，避免 2× 下被压缩一闪而过
 	_check_end()
 
 func _process_spawn(delta: float) -> void:
@@ -194,22 +268,39 @@ func _spawn_enemy(enemy_id: String) -> void:
 	var data := DataRegistry.enemy(enemy_id)
 	if data.is_empty():
 		return
-	var node := ColorRect.new()
-	node.size = Vector2(float(data.get("size", 44)), float(data.get("size", 44)))
+	var sz := float(data.get("size", 44))
+	var boss: bool = bool(data.get("boss", false))
+	var node: Control
+	var label: Label = null
+	if AvatarArt.is_sample_boss(enemy_id):
+		node = AvatarArt.build_avatar(Vector2(sz, sz), String(data.get("emoji", "👾")), 5, "", true)
+	else:
+		var cr := ColorRect.new()
+		cr.size = Vector2(sz, sz)
+		cr.color = Color(0.85, 0.45, 0.45)
+		label = Label.new()
+		label.text = String(data.get("emoji", "👾"))
+		label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 26)
+		cr.add_child(label)
+		node = cr
 	node.position = Vector2(randf_range(170.0, 550.0), -60.0)
-	node.color = Color(0.85, 0.45, 0.45)
-	var label := Label.new()
-	label.text = String(data.get("emoji", "👾"))
-	label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 26)
-	node.add_child(label)
 	world.add_child(node)
 
-	var hp := float(data.get("hp", 40))
+	if boss:
+		# BOSS 入场：淡入 + 缩放登场（8.5：BOSS 出场样片）。
+		node.modulate = Color(1, 1, 1, 0)
+		node.scale = Vector2(0.6, 0.6)
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(node, "modulate:a", 1.0, 0.4)
+		tw.tween_property(node, "scale", Vector2.ONE, 0.4)
+
+	var hp := float(data.get("hp", 40)) * GameState.test_hp_mult
 	enemies.append({
-		"node": node, "label": label, "data": data,
+		"node": node, "label": label, "data": data, "boss": boss,
 		"hp": hp, "max_hp": hp,
 		"speed": float(data.get("speed", 50)),
 		"slow_pct": 0.0, "slow_until": 0.0,
@@ -369,6 +460,8 @@ func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: fl
 	world.add_child(node)
 	projectiles.append({
 		"node": node, "target": target, "damage": damage,
+		"shooter_id": String(t.get("id", "")),
+		"shooter_class": String(t["data"].get("class", "")),
 		"crit": crit, "pierce": int(mods.get("pierce", 0)),
 		"explode_radius": float(mods.get("explode_radius", 0.0)),
 		"explode_mult": float(mods.get("explode_mult", 0.0)),
@@ -402,11 +495,17 @@ func _process_projectiles(delta: float) -> void:
 		p["node"].position += dir.normalized() * speed * delta
 
 func _hit_projectile(p: Dictionary, target: Dictionary) -> void:
+	var hit_pos: Vector2
+	if target != null and not target["dead"] and is_instance_valid(target["node"]):
+		hit_pos = target["node"].position + target["node"].size * 0.5
+	else:
+		hit_pos = p["node"].position
+	_hit_flash(hit_pos, Color(1.0, 0.95, 0.6) if bool(p.get("crit", false)) else Color(1.0, 0.9, 0.5))
 	if target != null and not target["dead"]:
-		_apply_damage(target, float(p["damage"]), false)
+		_apply_damage(target, float(p["damage"]), false, String(p.get("shooter_id", "")), String(p.get("shooter_class", "")), bool(p.get("crit", false)))
 		_apply_debuff(target, p)
 		if float(p["explode_radius"]) > 0.0:
-			_explode(target, float(p["explode_radius"]), float(p["damage"]) * float(p["explode_mult"]))
+			_explode(target, float(p["explode_radius"]), float(p["damage"]) * float(p["explode_mult"]), p)
 		_chain(p, target)
 
 ## 连锁：在半径内就近跳跃，伤害逐跳衰减。
@@ -421,7 +520,7 @@ func _chain(p: Dictionary, first: Dictionary) -> void:
 		if next == null:
 			break
 		var mult: float = float(p["chain_mult"]) ** (j + 1)
-		_apply_damage(next, float(p["damage"]) * mult, false)
+		_apply_damage(next, float(p["damage"]) * mult, false, String(p.get("shooter_id", "")), String(p.get("shooter_class", "")), false)
 		_apply_debuff(next, p)
 		hit.append(next)
 		cur = next
@@ -449,31 +548,186 @@ func _apply_debuff(e: Dictionary, p: Dictionary) -> void:
 	if float(p["stun_chance"]) > 0.0 and randf() < float(p["stun_chance"]):
 		e["stun_until"] = now + float(p["stun_duration"])
 
-func _explode(origin: Dictionary, radius: float, damage: float) -> void:
+func _explode(origin: Dictionary, radius: float, damage: float, p: Dictionary = {}) -> void:
 	for e in enemies:
 		if e["dead"] or e == origin:
 			continue
 		if e["node"].position.distance_to(origin["node"].position) <= radius:
-			_apply_damage(e, damage, false)
+			_apply_damage(e, damage, false, String(p.get("shooter_id", "")), String(p.get("shooter_class", "")), false)
 
-func _apply_damage(e: Dictionary, amount: float, is_dot: bool) -> void:
+## 职业克制系数：先读结构化 resist_class/weak_class，缺省回退旧 passive.tag 文本映射。
+func _class_mult(attacker_class: String, data: Dictionary) -> float:
+	var mult := 1.0
+	var resist: Dictionary = data.get("resist_class", {})
+	var weak: Dictionary = data.get("weak_class", {})
+	if resist.has(attacker_class):
+		mult *= float(resist[attacker_class])
+	elif weak.has(attacker_class):
+		mult *= float(weak[attacker_class])
+	else:
+		var tag := String(data.get("passive", {}).get("tag", ""))
+		match tag:
+			"御射甲":
+				if attacker_class == "ranger": mult *= 0.6
+				elif attacker_class == "mage": mult *= 1.3
+			"御法障":
+				if attacker_class == "mage": mult *= 0.6
+				elif attacker_class == "warrior": mult *= 1.3
+			"御战韧":
+				if attacker_class == "warrior": mult *= 0.6
+				elif attacker_class == "ranger": mult *= 1.3
+			"御控咒":
+				if attacker_class == "control": mult *= 0.6
+				elif attacker_class == "support": mult *= 1.3
+			"御召斥":
+				if attacker_class == "warrior": mult *= 0.6
+				elif attacker_class == "control": mult *= 1.3
+			"御辅盾":
+				if attacker_class == "support": mult *= 0.6
+				elif attacker_class == "ranger": mult *= 1.3
+	return mult
+
+## 格挡：仅对指定职业按概率完全格挡。
+func _is_blocked(attacker_class: String, data: Dictionary) -> bool:
+	var block: Dictionary = data.get("block", {})
+	if block.is_empty() or attacker_class == "":
+		return false
+	var classes: Array = block.get("classes", [])
+	if not classes.has(attacker_class):
+		return false
+	return randf() < float(block.get("chance", 0.0))
+
+func _apply_damage(e: Dictionary, amount: float, is_dot: bool, shooter_id: String = "", attacker_class: String = "", crit: bool = false) -> void:
 	if e["dead"]:
 		return
-	e["hp"] = float(e["hp"]) - amount
+	var final := amount
+	var blocked := false
+	if not is_dot and attacker_class != "":
+		if _is_blocked(attacker_class, e["data"]):
+			blocked = true
+			final = 0.0
+		else:
+			final *= _class_mult(attacker_class, e["data"])
+	e["hp"] = float(e["hp"]) - final
+
+	if final > 0.0:
+		total_damage += final
+
+	if not is_dot:
+		if final > 0.0:
+			_hit_shake(e)
+		var pos: Vector2 = e["node"].position + e["node"].size * 0.5
+		if blocked:
+			_spawn_float(pos, "格挡", Color(0.72, 0.72, 0.72), 20)
+		elif crit:
+			# 暴击：金白、放大字号并加 ✦ 标识，优先于克制配色。
+			_spawn_float(pos, "✦" + _fmt_dmg(final), Color(1.0, 0.95, 0.6), 28)
+		else:
+			var color := Color.WHITE
+			if final > amount * 1.01:
+				color = Color(1.0, 0.85, 0.3)   # 弱点增伤（暖色）
+			elif final < amount * 0.99:
+				color = Color(0.6, 0.8, 1.0)    # 抗性减伤（冷色）
+			_spawn_float(pos, _fmt_dmg(final), color, 22)
+
+	if shooter_id != "":
+		var t = _turret_by_id(shooter_id)
+		if t != null:
+			t["deal_damage"] = float(t["deal_damage"]) + final
+
 	if e["hp"] <= 0.0:
 		_kill_enemy(e, true)
+
+func _fmt_dmg(v: float) -> String:
+	if v >= 1000000.0:
+		return "%.1fM" % (v / 1000000.0)
+	if v >= 1000.0:
+		return "%.1fK" % (v / 1000.0)
+	return str(int(round(v)))
+
+# ---------- 伤害飘字 ----------
+
+func _spawn_float(pos: Vector2, text: String, color: Color, size: int = 22) -> void:
+	if not show_floats:
+		return
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.position = pos + Vector2(randf_range(-14.0, 14.0), -10.0)
+	l.modulate = color
+	world.add_child(l)
+	var life_max: float = 2.0 if _debug else 0.8
+	floats.append({ "node": l, "life": life_max, "life_max": life_max, "vy": -46.0 })
+
+func _process_floats(delta: float) -> void:
+	for f in floats:
+		if not is_instance_valid(f["node"]):
+			continue
+		f["life"] = float(f["life"]) - delta
+		f["node"].position.y += float(f["vy"]) * delta
+		var life_max := float(f.get("life_max", 0.8))
+		f["node"].modulate.a = clampf(float(f["life"]) / life_max, 0.0, 1.0)
+	for i in range(floats.size() - 1, -1, -1):
+		var f = floats[i]
+		if not is_instance_valid(f["node"]) or float(f["life"]) <= 0.0:
+			if is_instance_valid(f["node"]):
+				f["node"].queue_free()
+			floats.remove_at(i)
 
 func _kill_enemy(e: Dictionary, killed_by_player: bool) -> void:
 	if e["dead"]:
 		return
 	e["dead"] = true
-	if is_instance_valid(e["node"]):
-		e["node"].queue_free()
+	var node: Control = e["node"]
+	if is_instance_valid(node):
+		# 击杀淡出消散：上浮 + 缩小 + 透明，0.35s 后释放（对齐 8.5 击杀淡出消散）。
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(node, "modulate:a", 0.0, 0.35)
+		tw.tween_property(node, "position:y", node.position.y - 24.0, 0.35)
+		tw.tween_property(node, "scale", Vector2(0.7, 0.7), 0.35)
+		tw.chain().tween_callback(node.queue_free)
 	if killed_by_player:
+		kills += 1
 		gold += int(e["data"].get("coin", 8))
-		exp += int(e["data"].get("exp", 1))
+		energy_exp += energy_per_kill
 		_update_hud()
 		_check_level_up()
+		# 精英 / BOSS 死亡独立额外触发一次三选一（与能量升级无关）。
+		if bool(e["data"].get("elite", false)) or bool(e["data"].get("boss", false)):
+			_trigger_extra_choice()
+
+## 受击小幅左右抖动（8.5：受击小幅抖动并配飘字）。
+func _hit_shake(e: Dictionary) -> void:
+	var node: Control = e["node"]
+	if not is_instance_valid(node):
+		return
+	var base_x: float = node.position.x
+	var tw := create_tween()
+	tw.tween_property(node, "position:x", base_x - 4.0, 0.05)
+	tw.tween_property(node, "position:x", base_x + 4.0, 0.05)
+	tw.tween_property(node, "position:x", base_x, 0.05)
+
+## 命中点扁平闪光（8.5：扁平国风符光，半透明叠加，不堆写实粒子）。
+func _hit_flash(pos: Vector2, color: Color) -> void:
+	var f := ColorRect.new()
+	f.size = Vector2(20, 20)
+	f.position = pos - Vector2(10, 10)
+	f.color = color
+	world.add_child(f)
+	var tw := create_tween()
+	tw.tween_property(f, "modulate:a", 0.0, 0.15)
+	tw.chain().tween_callback(f.queue_free)
+
+## 技能起手→收招：炮台小幅上抬后回落（释放弹道紧随其后，构成三段表现）。
+func _skill_raise(t: Dictionary) -> void:
+	var node: Control = t["node"]
+	if not is_instance_valid(node):
+		return
+	var base_y: float = node.position.y
+	var tw := create_tween()
+	tw.tween_property(node, "position:y", base_y - 10.0, 0.12)
+	tw.tween_property(node, "position:y", base_y, 0.15)
 
 # ---------- 技能：独立固定冷却循环自动释放 ----------
 
@@ -493,6 +747,7 @@ func _process_skills(delta: float) -> void:
 			_trigger_skill(t, eff)
 
 func _trigger_skill(t: Dictionary, eff: Dictionary) -> void:
+	_skill_raise(t)
 	var target = _nearest_enemy()
 	match String(eff.get("type", "")):
 		"crit":
@@ -563,13 +818,24 @@ func _apply_shield(eff: Dictionary) -> void:
 # ---------- 三选一英雄牌 ----------
 
 func _check_level_up() -> void:
-	# 面板已弹出（战斗暂停）时，同帧后续击杀不再叠加第二个升级弹窗；残余经验留待恢复后结算。
+	# 面板已弹出（战斗暂停）时，同帧后续击杀不再叠加弹窗；残余能量留待恢复后结算。
 	if not _running:
 		return
-	if exp >= exp_next:
-		exp -= exp_next
-		exp_next = int(exp_next * 1.35)
+	while energy_level < ENERGY_LEVEL_CAP:
+		var need := energy_level + 1  # 线性递增阈值：第 level+1 级需 (level+1) 点能量
+		if energy_exp < need:
+			break
+		energy_exp -= need
+		energy_level += 1
 		_open_skill_choice()
+		return  # 弹一次，剩余能量待战斗恢复后继续结算
+
+## 精英 / BOSS 死亡的额外三选一；面板已开着时记为待处理，恢复后再弹。
+func _trigger_extra_choice() -> void:
+	if not _running:
+		_extra_choice_pending = true
+		return
+	_open_skill_choice()
 
 ## 候选池只从己方上阵英雄派生：普攻牌 / 流派牌可叠层；技能牌一次性，已解锁或二批预留不再出现。
 func _roll_card_options() -> Array:
@@ -588,31 +854,34 @@ func _make_card(kind: String, t: Dictionary) -> Dictionary:
 	var data: Dictionary = t["data"]
 	var skill: Dictionary = data.get("skill", {})
 	var tag := String(data.get("style_tag", ""))
+	var base := {
+		"hero_id": String(t["id"]),
+		"emoji": String(data.get("emoji", "⭐")),
+		"name": String(data.get("name", "")),
+		"rarity": int(data.get("rarity", 1)),
+		"class": String(data.get("class", "")),
+		"portrait": String(data.get("portrait", "")),
+	}
 	match kind:
 		"attack":
-			return {
-				"kind": "attack", "hero_id": String(t["id"]),
-				"emoji": String(data.get("emoji", "⭐")),
-				"name": String(data.get("name", "")),
-				"tag": "普攻强化",
-				"desc": "攻击 +10%（可叠加）"
-			}
+			base.merge({
+				"kind": "attack", "kind_label": "普攻强化",
+				"tag": "普攻强化", "desc": "攻击 +10%（可叠加）"
+			}, true)
 		"style":
-			return {
-				"kind": "style", "hero_id": String(t["id"]),
-				"emoji": String(data.get("emoji", "⭐")),
-				"name": String(data.get("name", "")),
+			base.merge({
+				"kind": "style", "kind_label": String(STYLE_LABEL.get(tag, "强化")),
 				"tag": String(STYLE_LABEL.get(tag, "强化")),
 				"desc": String(STYLE_DESC.get(tag, "方向强化")) + "（可叠加）"
-			}
+			}, true)
 		_:
-			return {
-				"kind": "skill", "hero_id": String(t["id"]),
-				"emoji": String(data.get("emoji", "⭐")),
-				"name": String(skill.get("name", "")),
+			base.merge({
+				"kind": "skill", "kind_label": "技能",
+				"name": String(skill.get("name", data.get("name", ""))),
 				"tag": String(skill.get("tag", "技能")),
 				"desc": String(skill.get("desc", ""))
-			}
+			}, true)
+	return base
 
 func _open_skill_choice() -> void:
 	if not _running:
@@ -623,19 +892,36 @@ func _open_skill_choice() -> void:
 	if options.is_empty():
 		_on_skill_picked({})
 		return
+	if _debug:
+		# 调试复验：自动选第一张，不弹出选牌面板，避免遮挡战斗画面。
+		_on_skill_picked(options[0])
+		return
 	var scene := load("res://scenes/battle/skill_choice.tscn")
 	if scene == null:
 		_on_skill_picked({})
 		return
 	var panel: Node = scene.instantiate()
 	add_child(panel)
-	panel.setup(options, _on_skill_picked)
+	panel.setup(options, _on_skill_picked, self)
+
+## 三选一刷新：整局共享次数；可刷新时扣 1 次并重洗三张。
+func can_reroll() -> bool:
+	return reroll_left > 0
+
+func reroll_options() -> Array:
+	if reroll_left > 0:
+		reroll_left -= 1
+	return _roll_card_options()
 
 func _on_skill_picked(card: Dictionary) -> void:
 	if not card.is_empty():
 		_apply_card(card)
 	get_tree().paused = false
 	_running = true
+	# 面板期间积压的精英/BOSS 额外触发，恢复后接着弹。
+	if _extra_choice_pending:
+		_extra_choice_pending = false
+		_open_skill_choice()
 
 func _apply_card(card: Dictionary) -> void:
 	var t = _turret_by_id(String(card.get("hero_id", "")))
@@ -680,6 +966,7 @@ func _check_end() -> void:
 		_finish(true)
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 
 func _finish(victory: bool) -> void:
 	if not _running:
@@ -689,8 +976,26 @@ func _finish(victory: bool) -> void:
 		"coin": gold if victory else int(gold * 0.3),
 		"victory": victory
 	}
+	if victory:
+		var mat := _stage_material_reward()
+		rewards["essence"] = mat["essence"]
+		rewards["ore"] = mat["ore"]
+	else:
+		# 失败不折算材料（对齐失败仅金币 30% 口径）。
+		rewards["essence"] = 0
+		rewards["ore"] = 0
 	battle_finished.emit(victory, rewards)
 	_show_result(victory, rewards)
+
+## 关卡占位材料奖励：普通关仙元/陨铁各 1，BOSS 关各 +1；数值为占位初值，后续调平衡。
+## 后续可下沉到 levels.json 的 reward_essence / reward_ore 字段按关配置。
+func _stage_material_reward() -> Dictionary:
+	var essence: int = int(level.get("reward_essence", 1))
+	var ore: int = int(level.get("reward_ore", 1))
+	if String(level.get("boss_id", "")) != "":
+		essence += 1
+		ore += 1
+	return { "essence": essence, "ore": ore }
 
 func _show_result(victory: bool, rewards: Dictionary) -> void:
 	var layer := Control.new()
@@ -702,37 +1007,107 @@ func _show_result(victory: bool, rewards: Dictionary) -> void:
 	mask.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(mask)
 
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _card_stylebox())
+	card.position = Vector2(100, 480)
+	card.custom_minimum_size = Vector2(520, 300)
+	layer.add_child(card)
+
+	var vb := VBoxContainer.new()
+	vb.custom_minimum_size = Vector2(520, 0)
+	vb.add_theme_constant_override("separation", 20)
+	card.add_child(vb)
+
 	var title := Label.new()
 	title.text = "🎉 防线守住了" if victory else "💔 防线被攻破"
-	title.position = Vector2(0, 420)
-	title.size = Vector2(720, 56)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 34)
-	layer.add_child(title)
+	title.modulate = Color(1.0, 0.84, 0.20) if victory else Color(1.0, 0.6, 0.6)
+	vb.add_child(title)
 
 	var reward := Label.new()
 	reward.text = "获得 🪙 %d" % int(rewards.get("coin", 0))
-	reward.position = Vector2(0, 500)
-	reward.size = Vector2(720, 36)
 	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reward.add_theme_font_size_override("font_size", 22)
-	layer.add_child(reward)
+	reward.modulate = Color(0.9, 0.9, 0.95)
+	vb.add_child(reward)
+
+	var mat_parts: Array[String] = []
+	var mat_essence := int(rewards.get("essence", 0))
+	var mat_ore := int(rewards.get("ore", 0))
+	if mat_essence > 0:
+		mat_parts.append("🌀 仙元 +%d" % mat_essence)
+	if mat_ore > 0:
+		mat_parts.append("🪨 陨铁 +%d" % mat_ore)
+	if not mat_parts.is_empty():
+		var mat := Label.new()
+		mat.text = "材料：" + "　".join(mat_parts)
+		mat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mat.add_theme_font_size_override("font_size", 18)
+		mat.modulate = Color(0.82, 0.86, 0.95)
+		vb.add_child(mat)
+
+	var stats := Label.new()
+	var stage_no := int(level.get("stage", GameState.stage_progress))
+	stats.text = "第 %d 关 · 击杀 %d · 剩余防线 %d/%d" % [stage_no, kills, wall_hp, wall_max]
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats.add_theme_font_size_override("font_size", 18)
+	stats.modulate = Color(0.75, 0.78, 0.85)
+	vb.add_child(stats)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	vb.add_child(row)
+
+	var max_stage := DataRegistry.levels().size()
+	var is_last_stage: bool = GameState.stage_progress >= max_stage
+
+	if victory and not is_last_stage:
+		var next := Button.new()
+		next.text = "下一关"
+		next.custom_minimum_size = Vector2(200, 72)
+		next.add_theme_font_size_override("font_size", 24)
+		next.modulate = Color(1.0, 0.84, 0.20)
+		next.pressed.connect(_on_next.bind(rewards))
+		row.add_child(next)
+	elif not victory:
+		var retry := Button.new()
+		retry.text = "原地重试"
+		retry.custom_minimum_size = Vector2(200, 72)
+		retry.add_theme_font_size_override("font_size", 24)
+		retry.pressed.connect(_on_retry)
+		row.add_child(retry)
 
 	var back := Button.new()
 	back.text = "返回主城"
-	back.position = Vector2(200, 600)
-	back.size = Vector2(320, 80)
+	back.custom_minimum_size = Vector2(200, 72)
 	back.add_theme_font_size_override("font_size", 24)
 	back.pressed.connect(_on_exit.bind(victory, rewards))
-	layer.add_child(back)
+	row.add_child(back)
 
-func _on_exit(victory: bool, rewards: Dictionary) -> void:
+## 结算本局奖励：加币与材料；胜利且允许推进时 stage+1；存档。
+func _settle(victory: bool, rewards: Dictionary, advance: bool) -> void:
 	GameState.add_resource("coin", int(rewards.get("coin", 0)))
-	if victory:
+	GameState.add_resource("essence", int(rewards.get("essence", 0)))
+	GameState.add_resource("ore", int(rewards.get("ore", 0)))
+	if victory and advance:
 		var max_stage := DataRegistry.levels().size()
 		if GameState.stage_progress < max_stage:
 			GameState.stage_progress += 1
 	SaveManager.save_game()
+
+## 下一关：结算本局胜利奖励并推进进度，重开战斗进入下一关。
+func _on_next(rewards: Dictionary) -> void:
+	_settle(true, rewards, true)
+	get_tree().call_deferred("change_scene_to_file", BATTLE_SCENE)
+
+## 原地重试：不发奖励、不推进度，直接重开本关，避免刷币。
+func _on_retry() -> void:
+	get_tree().call_deferred("change_scene_to_file", BATTLE_SCENE)
+
+func _on_exit(victory: bool, rewards: Dictionary) -> void:
+	_settle(victory, rewards, victory)
 	get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
 
 # ---------- HUD ----------
@@ -758,6 +1133,42 @@ func _build_hud() -> void:
 	_gold_label.position = Vector2(560, 16)
 	_gold_label.add_theme_font_size_override("font_size", 18)
 	hud.add_child(_gold_label)
+
+	var pause_btn := Button.new()
+	pause_btn.text = "⏸"
+	pause_btn.position = Vector2(16, 74)
+	pause_btn.size = Vector2(56, 44)
+	pause_btn.add_theme_font_size_override("font_size", 22)
+	pause_btn.pressed.connect(_open_pause)
+	hud.add_child(pause_btn)
+
+	_speed_btn = Button.new()
+	_speed_btn.text = "x1"
+	_speed_btn.position = Vector2(84, 74)
+	_speed_btn.size = Vector2(64, 44)
+	_speed_btn.add_theme_font_size_override("font_size", 20)
+	_speed_btn.pressed.connect(_toggle_speed)
+	hud.add_child(_speed_btn)
+
+	var stats_btn := Button.new()
+	stats_btn.text = "📊"
+	stats_btn.position = Vector2(156, 74)
+	stats_btn.size = Vector2(64, 44)
+	stats_btn.add_theme_font_size_override("font_size", 22)
+	stats_btn.pressed.connect(_toggle_stats_panel)
+	hud.add_child(stats_btn)
+
+	_energy_label = Label.new()
+	_energy_label.position = Vector2(260, 46)
+	_energy_label.add_theme_font_size_override("font_size", 16)
+	hud.add_child(_energy_label)
+
+	_energy_bar = ColorRect.new()
+	_energy_bar.position = Vector2(360, 50)
+	_energy_bar.size = Vector2(200, 12)
+	_energy_bar.color = Color(0.5, 0.7, 1.0)
+	hud.add_child(_energy_bar)
+
 	_update_hud()
 
 func _update_hud() -> void:
@@ -771,3 +1182,280 @@ func _update_hud() -> void:
 		var ratio := clampf(float(wall_hp) / float(wall_max), 0.0, 1.0)
 		_wall_bar.size.x = 240.0 * ratio
 		_wall_bar.color = Color(0.3, 0.85, 0.4) if ratio > 0.4 else Color(0.9, 0.3, 0.3)
+	if is_instance_valid(_energy_label):
+		_energy_label.text = "能量 Lv.%d/%d" % [energy_level, ENERGY_LEVEL_CAP]
+	if is_instance_valid(_energy_bar):
+		var full := energy_level >= ENERGY_LEVEL_CAP
+		var need := float(energy_level + 1)
+		var eratio := 1.0 if full else clampf(energy_exp / need, 0.0, 1.0)
+		_energy_bar.size.x = 200.0 * eratio
+
+# ---------- 倍速 ----------
+
+func _toggle_speed() -> void:
+	speed_mult = 2.0 if speed_mult < 1.5 else 1.0
+	_apply_speed_btn_style()
+
+func _apply_speed_btn_style() -> void:
+	if not is_instance_valid(_speed_btn):
+		return
+	var fast := speed_mult > 1.5
+	_speed_btn.text = "x2" if fast else "x1"
+	if fast:
+		# 2× 高亮：暖金底 + 圆角，提示当前处于双倍速。
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.84, 0.20, 0.92)
+		sb.corner_radius_top_left = 10
+		sb.corner_radius_top_right = 10
+		sb.corner_radius_bottom_right = 10
+		sb.corner_radius_bottom_left = 10
+		_speed_btn.add_theme_stylebox_override("normal", sb)
+		_speed_btn.add_theme_stylebox_override("hover", sb)
+		_speed_btn.add_theme_stylebox_override("pressed", sb)
+		_speed_btn.modulate = Color(1.0, 0.98, 0.9)
+	else:
+		_speed_btn.remove_theme_stylebox_override("normal")
+		_speed_btn.remove_theme_stylebox_override("hover")
+		_speed_btn.remove_theme_stylebox_override("pressed")
+		_speed_btn.modulate = Color.WHITE
+
+# ---------- 伤害统计面板 ----------
+
+func _toggle_stats_panel() -> void:
+	if _stats_panel != null and is_instance_valid(_stats_panel):
+		_stats_panel.queue_free()
+		_stats_panel = null
+		return
+	_build_stats_panel()
+
+func _build_stats_panel() -> void:
+	var panel := Control.new()
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	_stats_panel = panel
+
+	var box := PanelContainer.new()
+	box.position = Vector2(150, 190)
+	box.custom_minimum_size = Vector2(420, 430)
+	panel.add_child(box)
+	# 美术定版 8.4：深靛蓝底、圆角、鎏金细边。
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.10, 0.12, 0.20, 0.96)
+	sb.corner_radius_top_left = 16
+	sb.corner_radius_top_right = 16
+	sb.corner_radius_bottom_right = 16
+	sb.corner_radius_bottom_left = 16
+	sb.border_color = Color(1.0, 0.84, 0.20, 0.8)
+	sb.border_width_left = 2
+	sb.border_width_top = 2
+	sb.border_width_right = 2
+	sb.border_width_bottom = 2
+	box.add_theme_stylebox_override("panel", sb)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	box.add_child(vb)
+
+	var title_row := HBoxContainer.new()
+	vb.add_child(title_row)
+	var title := Label.new()
+	title.text = "📊 伤害统计"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	title.modulate = Color(1.0, 0.84, 0.20)
+	title_row.add_child(title)
+	var close_btn := Button.new()
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(48, 48)
+	close_btn.add_theme_font_size_override("font_size", 20)
+	close_btn.pressed.connect(_toggle_stats_panel)
+	title_row.add_child(close_btn)
+
+	var overview := Label.new()
+	overview.text = "总伤害 %s　击杀 %d　🪙 %d" % [_fmt_dmg(total_damage), kills, gold]
+	overview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	overview.add_theme_font_size_override("font_size", 18)
+	vb.add_child(overview)
+
+	var total := 0.0
+	for t in turrets:
+		total += float(t["deal_damage"])
+	var max_dmg := 0.0
+	for t in turrets:
+		max_dmg = maxf(max_dmg, float(t["deal_damage"]))
+
+	for t in turrets:
+		var dmg := float(t["deal_damage"])
+		var pct := (dmg / total * 100.0) if total > 0.0 else 0.0
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		vb.add_child(row)
+
+		var avatar := Label.new()
+		avatar.text = String(t["data"].get("emoji", "⭐"))
+		avatar.add_theme_font_size_override("font_size", 26)
+		row.add_child(avatar)
+
+		var info := VBoxContainer.new()
+		row.add_child(info)
+		var name_l := Label.new()
+		name_l.text = "%s  Lv.%d" % [String(t["data"].get("name", "")), int(t["atk_stack"]) + 1]
+		name_l.add_theme_font_size_override("font_size", 18)
+		info.add_child(name_l)
+		var bar_bg := ColorRect.new()
+		bar_bg.size = Vector2(220, 14)
+		bar_bg.color = Color(0.2, 0.2, 0.28)
+		info.add_child(bar_bg)
+		if max_dmg > 0.0:
+			var bar := ColorRect.new()
+			bar.size = Vector2(220.0 * dmg / max_dmg, 14)
+			bar.color = Color(0.9, 0.35, 0.3)
+			bar_bg.add_child(bar)
+
+		var stat := Label.new()
+		stat.text = "%.0f%%\n%s" % [pct, _fmt_dmg(dmg)]
+		stat.custom_minimum_size = Vector2(90, 0)
+		stat.add_theme_font_size_override("font_size", 16)
+		row.add_child(stat)
+
+# ---------- 暂停面板 ----------
+
+func _open_pause() -> void:
+	if not _running:
+		return
+	_running = false
+	get_tree().paused = true
+	_build_pause_panel()
+
+func _resume_battle() -> void:
+	if _pause_panel != null and is_instance_valid(_pause_panel):
+		_pause_panel.queue_free()
+		_pause_panel = null
+	get_tree().paused = false
+	_running = true
+
+func _card_stylebox() -> StyleBoxFlat:
+	# 8.4 定版：深靛蓝底 + 鎏金细边 + 圆角。
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.10, 0.12, 0.20, 0.96)
+	sb.corner_radius_top_left = 16
+	sb.corner_radius_top_right = 16
+	sb.corner_radius_bottom_right = 16
+	sb.corner_radius_bottom_left = 16
+	sb.border_color = Color(1.0, 0.84, 0.20, 0.8)
+	sb.border_width_left = 2
+	sb.border_width_top = 2
+	sb.border_width_right = 2
+	sb.border_width_bottom = 2
+	return sb
+
+func _build_pause_panel() -> void:
+	var panel := Control.new()
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(panel)
+	_pause_panel = panel
+
+	var mask := ColorRect.new()
+	mask.color = Color(0.05, 0.05, 0.12, 0.7)
+	mask.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.add_child(mask)
+
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _card_stylebox())
+	card.position = Vector2(100, 490)
+	card.custom_minimum_size = Vector2(520, 300)
+	panel.add_child(card)
+	var vb := VBoxContainer.new()
+	vb.custom_minimum_size = Vector2(520, 0)
+	vb.add_theme_constant_override("separation", 18)
+	card.add_child(vb)
+
+	var title := Label.new()
+	title.text = "⏸ 暂停中"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 32)
+	title.modulate = Color(1.0, 0.84, 0.20)
+	vb.add_child(title)
+
+	var toggles := HBoxContainer.new()
+	toggles.alignment = BoxContainer.ALIGNMENT_CENTER
+	toggles.add_theme_constant_override("separation", 12)
+	vb.add_child(toggles)
+	_add_toggle(toggles, "音效", AudioManager.sfx_on, func(on): AudioManager.set_sfx_enabled(on))
+	_add_toggle(toggles, "音乐", AudioManager.bgm_on, func(on): AudioManager.set_bgm_enabled(on))
+	_add_toggle(toggles, "飘字", show_floats, func(on): show_floats = on)
+
+	var btns := HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 24)
+	vb.add_child(btns)
+
+	var exit_btn := Button.new()
+	exit_btn.text = "退出"
+	exit_btn.custom_minimum_size = Vector2(180, 72)
+	exit_btn.add_theme_font_size_override("font_size", 24)
+	exit_btn.pressed.connect(_confirm_exit_dialog)
+	btns.add_child(exit_btn)
+
+	var resume_btn := Button.new()
+	resume_btn.text = "继续"
+	resume_btn.custom_minimum_size = Vector2(180, 72)
+	resume_btn.add_theme_font_size_override("font_size", 24)
+	resume_btn.pressed.connect(_resume_battle)
+	btns.add_child(resume_btn)
+
+func _add_toggle(parent: Container, label: String, on: bool, apply: Callable) -> void:
+	var btn := Button.new()
+	btn.text = "%s：%s" % [label, "开" if on else "关"]
+	btn.custom_minimum_size = Vector2(92, 64)
+	btn.add_theme_font_size_override("font_size", 16)
+	var state := { "on": on }
+	btn.pressed.connect(func():
+		state["on"] = not bool(state["on"])
+		apply.call(bool(state["on"]))
+		btn.text = "%s：%s" % [label, "开" if state["on"] else "关"]
+	)
+	parent.add_child(btn)
+
+func _confirm_exit_dialog() -> void:
+	var dlg := Control.new()
+	dlg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dlg.process_mode = Node.PROCESS_MODE_ALWAYS
+	_pause_panel.add_child(dlg)
+	var dim := ColorRect.new()
+	dim.color = Color(0.0, 0.0, 0.0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dlg.add_child(dim)
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", _card_stylebox())
+	box.position = Vector2(120, 540)
+	box.custom_minimum_size = Vector2(480, 200)
+	dlg.add_child(box)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 16)
+	box.add_child(vb)
+	var msg := Label.new()
+	msg.text = "退出本局？当前奖励将按失败结算。"
+	msg.add_theme_font_size_override("font_size", 20)
+	vb.add_child(msg)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	vb.add_child(row)
+	var cancel := Button.new()
+	cancel.text = "取消"
+	cancel.custom_minimum_size = Vector2(150, 60)
+	cancel.pressed.connect(dlg.queue_free)
+	row.add_child(cancel)
+	var ok := Button.new()
+	ok.text = "确认退出"
+	ok.custom_minimum_size = Vector2(150, 60)
+	ok.pressed.connect(_confirm_exit)
+	row.add_child(ok)
+
+func _confirm_exit() -> void:
+	get_tree().paused = false
+	# 中途退出按失败结算：金币折算 30%，与 _finish(false) 失败口径一致。
+	_on_exit(false, { "coin": int(gold * 0.3), "victory": false })

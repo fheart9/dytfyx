@@ -23,10 +23,18 @@ var _resource_label: Label
 var _tip_label: Label
 var _daily_grid: GridContainer
 var _scroll: ScrollContainer
+var _ad_stamina_btn: Button
+var _ad_busy: bool = false
+
+## 广告补给奖励（占位口径，对齐 GDD 9.2：补充仙魄 +1）。
+const AD_STAMINA_REWARD := 1
 
 func _ready() -> void:
-	# 场景根节点显式铺满视口；FULL_RECT 锚点自动撑满，无需手动设 size。
-	self.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# 整页 change_scene 后，FULL_RECT 锚点首帧不传播（根 size 停在 0,0），滚动区被压塌。
+	# 改用左上角等对锚点(TOP_LEFT)，由代码手动铺满视口；等对锚点下手动 size 不触发“非等对锚点”警告。
+	self.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	self.position = Vector2.ZERO
+	self.size = get_viewport().get_visible_rect().size
 	_build_layout()
 	GameState.resources_changed.connect(_refresh)
 	_refresh()
@@ -117,6 +125,9 @@ func _build_layout() -> void:
 
 	# 区块：每日精品（首发唯一可买区）
 	_build_daily_section(list)
+
+	# 区块：免费广告补给（当前仅接入「补充仙魄」Mock 激励广告）
+	_build_ad_section(list)
 
 # ---------- 各区块 ----------
 
@@ -235,12 +246,90 @@ func _build_daily_section(list: VBoxContainer) -> void:
 	_daily_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_child(_daily_grid)
 
+func _build_ad_section(list: VBoxContainer) -> void:
+	_section_title(list, "免费补给")
+
+	# 读取广告位配置（items.json ad_offers 中 ad_stamina），缺失时回退默认文案。
+	var ad_name := "补充仙魄"
+	var ad_desc := "看广告恢复 1 点仙魄"
+	for offer in DataRegistry.items().get("ad_offers", []):
+		if String(offer.get("id", "")) == "ad_stamina":
+			ad_name = String(offer.get("name", ad_name))
+			ad_desc = String(offer.get("desc", ad_desc))
+			break
+
+	var card := PanelContainer.new()
+	list.add_child(card)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 14)
+	hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_child(hbox)
+
+	var emoji := Label.new()
+	emoji.text = "📺"
+	emoji.add_theme_font_size_override("font_size", 32)
+	hbox.add_child(emoji)
+
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.add_theme_constant_override("separation", 4)
+	hbox.add_child(mid)
+
+	var name_lbl := Label.new()
+	name_lbl.text = ad_name
+	name_lbl.add_theme_font_size_override("font_size", 20)
+	mid.add_child(name_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = ad_desc
+	desc_lbl.add_theme_font_size_override("font_size", 15)
+	desc_lbl.modulate = Color(0.75, 0.75, 0.75)
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mid.add_child(desc_lbl)
+
+	_ad_stamina_btn = Button.new()
+	_ad_stamina_btn.custom_minimum_size = Vector2(150, 56)
+	_ad_stamina_btn.add_theme_font_size_override("font_size", 18)
+	_ad_stamina_btn.pressed.connect(_on_ad_stamina)
+	hbox.add_child(_ad_stamina_btn)
+
+# ---------- 广告补给 ----------
+
+func _on_ad_stamina() -> void:
+	if _ad_busy:
+		return
+	if GameState.stamina >= GameState.max_stamina:
+		_tip_label.text = "仙魄已满，无需补充"
+		return
+	_ad_busy = true
+	_refresh_ad_button()
+	# 当前 AdManager 为本地 Mock（_ads_enabled=false），看完即发奖；阶段 D 接真实激励视频位。
+	AdManager.show_rewarded_ad("stamina", _on_ad_stamina_result)
+
+func _on_ad_stamina_result(granted: bool) -> void:
+	_ad_busy = false
+	if granted:
+		GameState.add_resource("stamina", AD_STAMINA_REWARD)
+		SaveManager.save_game()
+		_tip_label.text = "已恢复 %d 点仙魄" % AD_STAMINA_REWARD
+	else:
+		_tip_label.text = "未看完广告，未获得奖励"
+	_refresh()
+
+func _refresh_ad_button() -> void:
+	if not is_instance_valid(_ad_stamina_btn):
+		return
+	var full := GameState.stamina >= GameState.max_stamina
+	_ad_stamina_btn.disabled = _ad_busy or full
+	_ad_stamina_btn.text = "📺 看广告 · ✨+%d" % AD_STAMINA_REWARD
+
 # ---------- 商品 ----------
 
 func _refresh() -> void:
 	if is_instance_valid(_resource_label):
 		_resource_label.text = "🪙%d  💎%d  ✨%d" % [GameState.coin, GameState.jade, GameState.stamina]
 	_rebuild_daily()
+	_refresh_ad_button()
 
 func _rebuild_daily() -> void:
 	if not is_instance_valid(_daily_grid):

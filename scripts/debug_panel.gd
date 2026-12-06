@@ -3,6 +3,7 @@ extends Control
 ## 注意：本页所有数值为测试用占位，非正式平衡配置；正式 release 包不显示入口。
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 
 var _info_label: Label
 var _tip_label: Label
@@ -50,6 +51,8 @@ func _build_ui() -> void:
 	_tip_label.modulate = Color(1.0, 0.85, 0.4)
 	root.add_child(_tip_label)
 
+	_add_button(root, "🧪 测试预设：蓝队5人 · 数量×3 · 血量×5 · 资源拉满", GameState.debug_apply_test_preset)
+	_add_button(root, "♻️ 还原测试难度倍率（数量/血量回 1）", GameState.debug_clear_test_preset)
 	_add_button(root, "✨ 一键全量（解锁全英雄 + 材料拉满 + 满编5人 + 养成拉满）", _on_fill_all)
 	_add_button(root, "解锁全部英雄", GameState.debug_unlock_all)
 	_add_button(root, "材料拉满", GameState.debug_fill_resources)
@@ -58,6 +61,7 @@ func _build_ui() -> void:
 	_add_button(root, "💾 保存测试进度（独立调试存档）", _on_save_debug)
 	_add_button(root, "📂 载入测试进度", _on_load_debug)
 	_add_button(root, "🗑 清空调试存档并恢复默认", _on_reset_debug)
+	_add_button(root, "⚔️ 直接进入战斗（调试旁路，复核形象/动画）", _goto_battle)
 
 	var back := Button.new()
 	back.text = "返回主城"
@@ -68,6 +72,9 @@ func _build_ui() -> void:
 
 func _goto_main() -> void:
 	get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
+
+func _goto_battle() -> void:
+	get_tree().call_deferred("change_scene_to_file", BATTLE_SCENE)
 
 func _add_button(parent: VBoxContainer, text: String, cb: Callable) -> void:
 	var b := Button.new()

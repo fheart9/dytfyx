@@ -6,7 +6,13 @@ const MAIN_SCENE := "res://scenes/main/main.tscn"
 
 const PULL_TICKET_COST := 1
 const PULL_JADE_COST := 10
+const TEN_TICKET_COST := 10
+const TEN_JADE_COST := 100
 const DUPLICATE_ESSENCE := 2
+## 占位保底阈值：连续 PITY_MAX 抽未出金档（rarity 5），下次必出金；GDD 未定，后续调平衡。
+const PITY_MAX := 50
+## 十连保底：至少 1 个橙及以上（rarity>=3），占位规则。
+const TEN_MIN_RARITY := 3
 
 const RARITY_NAMES := ["蓝", "紫", "橙", "红", "金"]
 const RARITY_COLORS: Array[Color] = [
@@ -20,6 +26,9 @@ const RARITY_COLORS: Array[Color] = [
 var _resource_label: Label
 var _result_label: Label
 var _pull_button: Button
+var _ten_button: Button
+var _pity_label: Label
+var _result_box: VBoxContainer
 var _grid: GridContainer
 var _detail_box: VBoxContainer
 var _selected_id: String = ""
@@ -91,11 +100,32 @@ func _build_layout() -> void:
 	_result_label.add_theme_font_size_override("font_size", 18)
 	panel_vbox.add_child(_result_label)
 
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 16)
+	panel_vbox.add_child(btn_row)
+
 	_pull_button = Button.new()
-	_pull_button.custom_minimum_size = Vector2(260, 64)
-	_pull_button.add_theme_font_size_override("font_size", 24)
+	_pull_button.custom_minimum_size = Vector2(200, 64)
+	_pull_button.add_theme_font_size_override("font_size", 22)
 	_pull_button.pressed.connect(_on_pull)
-	panel_vbox.add_child(_pull_button)
+	btn_row.add_child(_pull_button)
+
+	_ten_button = Button.new()
+	_ten_button.custom_minimum_size = Vector2(200, 64)
+	_ten_button.add_theme_font_size_override("font_size", 22)
+	_ten_button.pressed.connect(_on_ten)
+	btn_row.add_child(_ten_button)
+
+	_pity_label = Label.new()
+	_pity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pity_label.add_theme_font_size_override("font_size", 16)
+	_pity_label.modulate = Color(0.75, 0.78, 0.85)
+	panel_vbox.add_child(_pity_label)
+
+	_result_box = VBoxContainer.new()
+	_result_box.add_theme_constant_override("separation", 4)
+	panel_vbox.add_child(_result_box)
 
 	var tip := Label.new()
 	tip.text = "萌仙图鉴 · 点击条目查看面板与技能"
@@ -134,7 +164,14 @@ func _refresh() -> void:
 	if is_instance_valid(_resource_label):
 		_resource_label.text = "🎫%d  💎%d" % [GameState.ticket, GameState.jade]
 	if is_instance_valid(_pull_button):
-		_pull_button.text = "召将 · 🎫%d / 💎%d" % [PULL_TICKET_COST, PULL_JADE_COST]
+		_pull_button.text = "单抽 · 🎫%d/💎%d" % [PULL_TICKET_COST, PULL_JADE_COST]
+	if is_instance_valid(_ten_button):
+		_ten_button.text = "十连 · 🎫%d/💎%d" % [TEN_TICKET_COST, TEN_JADE_COST]
+	if is_instance_valid(_pity_label):
+		_pity_label.text = "保底进度 %d/%d（满保底下次必出金档）" % [GameState.pity_counter, PITY_MAX]
+	if is_instance_valid(_result_box):
+		for child in _result_box.get_children():
+			child.queue_free()
 	_rebuild_grid()
 	if _selected_id == "" and DataRegistry.all_heroes().size() > 0:
 		_selected_id = String(DataRegistry.all_heroes()[0].get("id", ""))
@@ -254,43 +291,105 @@ func _weight(hero_data: Dictionary) -> int:
 		3: return 6
 		_: return 10
 
-func _roll_hero() -> Dictionary:
+func _roll_hero(min_rarity: int) -> Dictionary:
 	var pool := DataRegistry.all_heroes()
+	var candidates := pool.filter(func(h: Dictionary): return int(h.get("rarity", 1)) >= min_rarity)
+	if candidates.is_empty():
+		candidates = pool
 	var total := 0
-	for h in pool:
+	for h in candidates:
 		total += _weight(h)
 	var roll := randf() * float(total)
 	var acc := 0.0
-	var picked: Dictionary = pool[0] if not pool.is_empty() else {}
-	for h in pool:
+	var picked: Dictionary = candidates[0] if not candidates.is_empty() else {}
+	for h in candidates:
 		acc += float(_weight(h))
 		if roll < acc:
 			picked = h
 			break
 	return picked
 
-func _on_pull() -> void:
-	if GameState.ticket >= PULL_TICKET_COST:
-		GameState.spend_resource("ticket", PULL_TICKET_COST)
-	elif GameState.jade >= PULL_JADE_COST:
-		GameState.spend_resource("jade", PULL_JADE_COST)
+## 单次抽取：保底计数满则强制金档；出金清零，否则累计。
+func _roll_one(min_rarity: int) -> Dictionary:
+	var force_gold: bool = GameState.pity_counter >= PITY_MAX
+	var hero := _roll_hero(5 if force_gold else min_rarity)
+	if int(hero.get("rarity", 1)) == 5:
+		GameState.pity_counter = 0
+	else:
+		GameState.pity_counter += 1
+	return hero
+
+## 收录/折算单条，返回结果描述用于展示。
+func _apply_one(hero: Dictionary) -> Dictionary:
+	var hero_id := String(hero.get("id", ""))
+	var is_new := GameState.own_hero(hero_id)
+	var essence_gain := 0
+	if not is_new:
+		GameState.add_resource("essence", DUPLICATE_ESSENCE)
+		essence_gain = DUPLICATE_ESSENCE
+	return {
+		"id": hero_id, "name": String(hero.get("name", "")),
+		"emoji": String(hero.get("emoji", "")), "rarity": int(hero.get("rarity", 1)),
+		"is_new": is_new, "essence": essence_gain,
+	}
+
+func _spend_for(count: int) -> bool:
+	var ticket_cost := PULL_TICKET_COST * count
+	var jade_cost := PULL_JADE_COST * count
+	if GameState.ticket >= ticket_cost:
+		GameState.spend_resource("ticket", ticket_cost)
+	elif GameState.jade >= jade_cost:
+		GameState.spend_resource("jade", jade_cost)
 	else:
 		_result_label.text = "召将券与仙玉不足，无法召将"
-		return
+		return false
+	return true
 
-	var hero := _roll_hero()
+func _result_line(res: Dictionary) -> Label:
+	var idx := clampi(res["rarity"] - 1, 0, RARITY_NAMES.size() - 1)
+	var tag := "✨新收录" if res["is_new"] else "重复 · 🌀%d" % res["essence"]
+	var line := Label.new()
+	line.text = "%s %s · %s　%s" % [res["emoji"], res["name"], RARITY_NAMES[idx], tag]
+	line.add_theme_font_size_override("font_size", 16)
+	line.modulate = RARITY_COLORS[idx]
+	return line
+
+func _on_pull() -> void:
+	if not _spend_for(1):
+		return
+	var hero := _roll_one(1)
 	if hero.is_empty():
 		_result_label.text = "卡池为空"
 		return
-	var hero_id := String(hero.get("id", ""))
-	var is_new := GameState.own_hero(hero_id)
-
-	if is_new:
-		_result_label.text = "✨ 新仙灵收录：%s %s" % [String(hero.get("emoji", "")), String(hero.get("name", ""))]
+	var res := _apply_one(hero)
+	_selected_id = res["id"]
+	if res["is_new"]:
+		_result_label.text = "✨ 新仙灵收录：%s %s" % [res["emoji"], res["name"]]
 	else:
-		GameState.add_resource("essence", DUPLICATE_ESSENCE)
-		_result_label.text = "重复获取 %s，折算 🌀%d 仙元" % [String(hero.get("name", "")), DUPLICATE_ESSENCE]
-
-	_selected_id = hero_id
+		_result_label.text = "重复获取 %s，折算 🌀%d 仙元" % [res["name"], res["essence"]]
 	SaveManager.save_game()
 	_refresh()
+
+func _on_ten() -> void:
+	if not _spend_for(10):
+		return
+	var results: Array = []
+	var got_min := false
+	for i in 10:
+		var h := _roll_one(1)
+		if int(h.get("rarity", 1)) >= TEN_MIN_RARITY:
+			got_min = true
+		results.append(h)
+	# 十连保底：若全低于橙档，将首抽替换为橙及以上。
+	if not got_min:
+		results[0] = _roll_hero(TEN_MIN_RARITY)
+	var applied: Array = []
+	for h in results:
+		applied.append(_apply_one(h))
+	var new_count: int = applied.filter(func(r: Dictionary): return r["is_new"]).size()
+	_result_label.text = "十连完成：%d 位新收录，其余折算仙元" % new_count
+	_selected_id = applied[0]["id"]
+	SaveManager.save_game()
+	_refresh()
+	for res in applied:
+		_result_box.add_child(_result_line(res))

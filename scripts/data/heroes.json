@@ -11,7 +11,7 @@
   "heroes": [
     {
       "id": "bastet", "name": "巴斯泰特", "title": "猫女神", "faction": "埃及",
-      "rarity": 1, "role": "灵巧突袭", "class": "warrior", "emoji": "🐈",
+      "rarity": 1, "role": "灵巧突袭", "class": "warrior", "emoji": "🐈", "portrait": "res://assets/portraits/bastet.png",
       "base_atk": 11, "attack_interval": 0.75, "style_tag": "crit",
       "energy": { "max": 100, "cost": 12, "regen": 16 },
       "attack": "扑出两道弧形爪风，近身撕裂敌人。",
@@ -20,7 +20,7 @@
     },
     {
       "id": "hermes", "name": "赫尔墨斯", "title": "众神使者", "faction": "希腊",
-      "rarity": 1, "role": "先手游走", "class": "ranger", "emoji": "🪽",
+      "rarity": 1, "role": "先手游走", "class": "ranger", "emoji": "🪽", "portrait": "res://assets/portraits/hermes.png",
       "base_atk": 12, "attack_interval": 0.70, "style_tag": "atk_speed",
       "energy": { "max": 100, "cost": 12, "regen": 18 },
       "attack": "飞鞋踢出三枚小光镖，扇形快速连射。",
@@ -29,7 +29,7 @@
     },
     {
       "id": "zhurong", "name": "祝融", "title": "南方火神", "faction": "中国",
-      "rarity": 1, "role": "烈焰法师", "class": "mage", "emoji": "🌋",
+      "rarity": 1, "role": "烈焰法师", "class": "mage", "emoji": "🌋", "portrait": "res://assets/portraits/zhurong.png",
       "base_atk": 11, "attack_interval": 0.90, "style_tag": "burn",
       "energy": { "max": 100, "cost": 13, "regen": 15 },
       "attack": "掷出一团离明火球，砸向前排敌人爆开。",
@@ -38,7 +38,7 @@
     },
     {
       "id": "loki", "name": "洛基", "title": "诡术之神", "faction": "北欧",
-      "rarity": 1, "role": "诡术控场", "class": "control", "emoji": "🎭",
+      "rarity": 1, "role": "诡术控场", "class": "control", "emoji": "🎭", "portrait": "res://assets/portraits/loki.png",
       "base_atk": 12, "attack_interval": 0.80, "style_tag": "control",
       "energy": { "max": 100, "cost": 12, "regen": 16 },
       "attack": "掷出暗影幻象弹，落点散开迷惑虚影。",
@@ -47,7 +47,7 @@
     },
     {
       "id": "jiangziya", "name": "姜子牙", "title": "渭水军师", "faction": "周营",
-      "rarity": 1, "role": "谋略辅助", "class": "support", "emoji": "🎣",
+      "rarity": 1, "role": "谋略辅助", "class": "support", "emoji": "🎣", "portrait": "res://assets/portraits/jiangziya.png",
       "base_atk": 11, "attack_interval": 0.95, "style_tag": "control",
       "energy": { "max": 100, "cost": 12, "regen": 15 },
       "attack": "甩出法索黄光弹，定点牵引重击单体敌人。",

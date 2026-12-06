@@ -1,5 +1,5 @@
 {
-  "note": "敌方妖魔配置表 · 虚构占位数值 · speed 像素/秒，atk 对防线单次伤害。boss=true 为 BOSS；elite=true 为精英（仅被动，无主动）。普通 50 / 精英 20 / BOSS 20。",
+  "note": "敌方妖魔配置表 · 虚构占位数值 · speed 像素/秒，atk 对防线单次伤害。boss=true 为 BOSS；elite=true 为精英（仅被动，无主动）。普通 50 / 精英 20 / BOSS 20。职业枚举：warrior 战士 / ranger 射手 / mage 法师 / control 控场 / support 辅助。可选克制字段（缺省=无修正）：resist_class 职业→受伤系数（0.6 即减伤40%）；weak_class 职业→受伤系数（1.3 即增伤30%）；block {chance:0.6, classes:[\"warrior\",\"ranger\"]} 格挡概率与生效职业；tags 界面标签（高速怪/肉盾怪等）。",
   "enemies": [
     {
       "id": "nian_shou",
@@ -714,10 +714,19 @@
       "size": 52,
       "boss": false,
       "elite": true,
+      "tags": [
+        "肉盾怪"
+      ],
       "passive": {
         "name": "御射甲",
         "tag": "御射甲",
         "desc": "射手伤害 −40%；受到法术伤害 +30%。"
+      },
+      "resist_class": {
+        "ranger": 0.6
+      },
+      "weak_class": {
+        "mage": 1.3
       }
     },
     {
@@ -737,6 +746,12 @@
         "name": "御射甲",
         "tag": "御射甲",
         "desc": "射手伤害 −40%；受到法术伤害 +30%。"
+      },
+      "resist_class": {
+        "ranger": 0.6
+      },
+      "weak_class": {
+        "mage": 1.3
       }
     },
     {
@@ -756,6 +771,12 @@
         "name": "御射甲",
         "tag": "御射甲",
         "desc": "射手伤害 −40%；受到法术伤害 +30%。"
+      },
+      "resist_class": {
+        "ranger": 0.6
+      },
+      "weak_class": {
+        "mage": 1.3
       }
     },
     {
@@ -775,6 +796,12 @@
         "name": "御射甲",
         "tag": "御射甲",
         "desc": "射手伤害 −40%；受到法术伤害 +30%。"
+      },
+      "resist_class": {
+        "ranger": 0.6
+      },
+      "weak_class": {
+        "mage": 1.3
       }
     },
     {
@@ -794,6 +821,12 @@
         "name": "御法障",
         "tag": "御法障",
         "desc": "法术伤害 −40%；受到物理伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -813,6 +846,12 @@
         "name": "御法障",
         "tag": "御法障",
         "desc": "法术伤害 −40%；受到物理伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -832,6 +871,12 @@
         "name": "御法障",
         "tag": "御法障",
         "desc": "法术伤害 −40%；受到物理伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -851,6 +896,12 @@
         "name": "御法障",
         "tag": "御法障",
         "desc": "法术伤害 −40%；受到物理伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -870,6 +921,12 @@
         "name": "御战韧",
         "tag": "御战韧",
         "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
       }
     },
     {
@@ -889,6 +946,12 @@
         "name": "御战韧",
         "tag": "御战韧",
         "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
       }
     },
     {
@@ -908,6 +971,12 @@
         "name": "御战韧",
         "tag": "御战韧",
         "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
       }
     },
     {
@@ -927,6 +996,12 @@
         "name": "御战韧",
         "tag": "御战韧",
         "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
       }
     },
     {
@@ -946,6 +1021,12 @@
         "name": "御控咒",
         "tag": "御控咒",
         "desc": "受控时长 −50%；受到召唤物伤害 +30%。"
+      },
+      "resist_class": {
+        "control": 0.6
+      },
+      "weak_class": {
+        "support": 1.3
       }
     },
     {
@@ -965,6 +1046,12 @@
         "name": "御控咒",
         "tag": "御控咒",
         "desc": "受控时长 −50%；受到召唤物伤害 +30%。"
+      },
+      "resist_class": {
+        "control": 0.6
+      },
+      "weak_class": {
+        "support": 1.3
       }
     },
     {
@@ -984,6 +1071,12 @@
         "name": "御控咒",
         "tag": "御控咒",
         "desc": "受控时长 −50%；受到召唤物伤害 +30%。"
+      },
+      "resist_class": {
+        "control": 0.6
+      },
+      "weak_class": {
+        "support": 1.3
       }
     },
     {
@@ -1003,6 +1096,12 @@
         "name": "御召斥",
         "tag": "御召斥",
         "desc": "召唤物伤害 −50%；受到法术持续伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1022,6 +1121,12 @@
         "name": "御召斥",
         "tag": "御召斥",
         "desc": "召唤物伤害 −50%；受到法术持续伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1041,6 +1146,12 @@
         "name": "御召斥",
         "tag": "御召斥",
         "desc": "召唤物伤害 −50%；受到法术持续伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1060,6 +1171,12 @@
         "name": "御辅盾",
         "tag": "御辅盾",
         "desc": "辅助削弱/光环效果减半；受到伤害 +20%。"
+      },
+      "resist_class": {
+        "support": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
       }
     },
     {
@@ -1079,6 +1196,12 @@
         "name": "御辅盾",
         "tag": "御辅盾",
         "desc": "辅助削弱/光环效果减半；受到伤害 +20%。"
+      },
+      "resist_class": {
+        "support": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
       }
     },
     {
@@ -1098,6 +1221,23 @@
         "name": "撼地冲撞",
         "tag": "控制",
         "desc": "冲锋至中段，震晕随机一名英雄 2 秒（仅暂停出手，不掉血）。"
+      },
+      "passive": {
+        "name": "御战韧",
+        "tag": "御战韧",
+        "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
+      },
+      "block": {
+        "chance": 0.2,
+        "classes": [
+          "warrior"
+        ]
       }
     },
     {
@@ -1117,6 +1257,17 @@
         "name": "白骨傀儡",
         "tag": "召唤",
         "desc": "召唤 2–3 只白骨兵小弟。"
+      },
+      "passive": {
+        "name": "御召斥",
+        "tag": "御召斥",
+        "desc": "战士伤害 −40%；受到控场伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1136,6 +1287,17 @@
         "name": "九首续命",
         "tag": "生存",
         "desc": "主动回复自身 25% 生命。"
+      },
+      "passive": {
+        "name": "御法障",
+        "tag": "御法障",
+        "desc": "法师伤害 −40%；受到战士伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -1155,6 +1317,17 @@
         "name": "媚心迷魂",
         "tag": "控制",
         "desc": "催眠一名英雄 2.5 秒，无法出手。"
+      },
+      "passive": {
+        "name": "御控咒",
+        "tag": "御控咒",
+        "desc": "控场伤害 −40%；受到辅助伤害 +30%。"
+      },
+      "resist_class": {
+        "control": 0.6
+      },
+      "weak_class": {
+        "support": 1.3
       }
     },
     {
@@ -1174,6 +1347,17 @@
         "name": "诛心离间",
         "tag": "控制",
         "desc": "全队攻击 −20%，持续 8 秒。"
+      },
+      "passive": {
+        "name": "御法障",
+        "tag": "御法障",
+        "desc": "法师伤害 −40%；受到战士伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -1193,6 +1377,23 @@
         "name": "战神降世",
         "tag": "增益",
         "desc": "狂暴：攻速移速提升，血越少加成越高。"
+      },
+      "passive": {
+        "name": "御战韧",
+        "tag": "御战韧",
+        "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
+      },
+      "block": {
+        "chance": 0.2,
+        "classes": [
+          "warrior"
+        ]
       }
     },
     {
@@ -1212,6 +1413,17 @@
         "name": "洪水滔天",
         "tag": "远程",
         "desc": "洪流持续轰击镇妖塔，数秒内塔持续掉血。"
+      },
+      "passive": {
+        "name": "御法障",
+        "tag": "御法障",
+        "desc": "法师伤害 −40%；受到战士伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -1231,6 +1443,23 @@
         "name": "干戚震荡",
         "tag": "控制",
         "desc": "巨斧震地，全场英雄眩晕 1.5 秒。"
+      },
+      "passive": {
+        "name": "御战韧",
+        "tag": "御战韧",
+        "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
+      },
+      "block": {
+        "chance": 0.2,
+        "classes": [
+          "warrior"
+        ]
       }
     },
     {
@@ -1250,6 +1479,17 @@
         "name": "冰火吐息",
         "tag": "远程",
         "desc": "远程交替喷吐冰/火弹攻击塔。"
+      },
+      "passive": {
+        "name": "御法障",
+        "tag": "御法障",
+        "desc": "法师伤害 −40%；受到战士伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -1269,6 +1509,23 @@
         "name": "吞天噬地",
         "tag": "生存",
         "desc": "吞噬场上召唤物/石灵，按其生命回血。"
+      },
+      "passive": {
+        "name": "御战韧",
+        "tag": "御战韧",
+        "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
+      },
+      "block": {
+        "chance": 0.2,
+        "classes": [
+          "warrior"
+        ]
       }
     },
     {
@@ -1288,6 +1545,17 @@
         "name": "凶翼风刃",
         "tag": "远程",
         "desc": "远程扇出风刃直线刮塔。"
+      },
+      "passive": {
+        "name": "御召斥",
+        "tag": "御召斥",
+        "desc": "战士伤害 −40%；受到控场伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1307,6 +1575,17 @@
         "name": "蛮戾冲撞",
         "tag": "增益",
         "desc": "多次短冲，撞塔附加高额伤害。"
+      },
+      "passive": {
+        "name": "御召斥",
+        "tag": "御召斥",
+        "desc": "战士伤害 −40%；受到控场伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1326,6 +1605,17 @@
         "name": "混沌旋涡",
         "tag": "增益",
         "desc": "卷起旋涡，自身与附近小怪移速提升。"
+      },
+      "passive": {
+        "name": "御法障",
+        "tag": "御法障",
+        "desc": "法师伤害 −40%；受到战士伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -1345,6 +1635,17 @@
         "name": "万骸分裂",
         "tag": "召唤",
         "desc": "分裂出 2 只精英小怪。"
+      },
+      "passive": {
+        "name": "御召斥",
+        "tag": "御召斥",
+        "desc": "战士伤害 −40%；受到控场伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1364,6 +1665,17 @@
         "name": "万妖祖唤",
         "tag": "召唤",
         "desc": "召唤一波混合小怪。"
+      },
+      "passive": {
+        "name": "御战韧",
+        "tag": "御战韧",
+        "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
       }
     },
     {
@@ -1383,6 +1695,17 @@
         "name": "蛇母产卵",
         "tag": "召唤",
         "desc": "产下虫卵，孵化蛇妖小弟。"
+      },
+      "passive": {
+        "name": "御召斥",
+        "tag": "御召斥",
+        "desc": "战士伤害 −40%；受到控场伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1402,6 +1725,23 @@
         "name": "裂空撕咬",
         "tag": "增益",
         "desc": "狂暴突进，下次扑击高额伤塔。"
+      },
+      "passive": {
+        "name": "御战韧",
+        "tag": "御战韧",
+        "desc": "战士伤害 −40%；受到射手伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "ranger": 1.3
+      },
+      "block": {
+        "chance": 0.2,
+        "classes": [
+          "warrior"
+        ]
       }
     },
     {
@@ -1421,6 +1761,17 @@
         "name": "缠身锁国",
         "tag": "增益",
         "desc": "缠绕塔身，期间自身物防提升并持续磨塔。"
+      },
+      "passive": {
+        "name": "御召斥",
+        "tag": "御召斥",
+        "desc": "战士伤害 −40%；受到控场伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     },
     {
@@ -1440,6 +1791,17 @@
         "name": "噬魂飞沙",
         "tag": "远程",
         "desc": "远程风沙持续扫射塔。"
+      },
+      "passive": {
+        "name": "御法障",
+        "tag": "御法障",
+        "desc": "法师伤害 −40%；受到战士伤害 +30%。"
+      },
+      "resist_class": {
+        "mage": 0.6
+      },
+      "weak_class": {
+        "warrior": 1.3
       }
     },
     {
@@ -1459,6 +1821,17 @@
         "name": "八首狂澜",
         "tag": "远程",
         "desc": "八向弹幕同时轰击塔线。"
+      },
+      "passive": {
+        "name": "御召斥",
+        "tag": "御召斥",
+        "desc": "战士伤害 −40%；受到控场伤害 +30%。"
+      },
+      "resist_class": {
+        "warrior": 0.6
+      },
+      "weak_class": {
+        "control": 1.3
       }
     }
   ]

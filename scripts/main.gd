@@ -582,10 +582,12 @@ func _on_stage_delta(d: int) -> void:
 # ---------- 交互 ----------
 
 func _on_start() -> void:
-	if GameState.stamina < STAMINA_COST:
+	# 调试构建体力无限：不校验、不扣仙魄；正式 release 仍按规则校验并扣费。
+	if not OS.is_debug_build() and GameState.stamina < STAMINA_COST:
 		_show_toast("仙魄不足，需要 %d 点仙魄" % STAMINA_COST)
 		return
-	GameState.spend_resource("stamina", STAMINA_COST)
+	if not OS.is_debug_build():
+		GameState.spend_resource("stamina", STAMINA_COST)
 	_goto_scene(BATTLE_SCENE)
 
 func _show_toast(msg: String) -> void:

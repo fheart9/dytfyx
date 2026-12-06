@@ -29,8 +29,11 @@ var _synergy_popup: PanelContainer
 var _synergy_list: VBoxContainer
 
 func _ready() -> void:
-	# 场景根节点显式铺满视口；FULL_RECT 锚点会自动撑满，无需手动设 size。
-	self.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# 整页 change_scene 后，FULL_RECT 锚点首帧不传播（根 size 停在 0,0），滚动区被压塌。
+	# 改用左上角等对锚点(TOP_LEFT)，由代码手动铺满视口；等对锚点下手动 size 不触发“非等对锚点”警告。
+	self.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	self.position = Vector2.ZERO
+	self.size = get_viewport().get_visible_rect().size
 	_build_layout()
 	GameState.resources_changed.connect(_refresh)
 	GameState.team_changed.connect(_refresh)
@@ -157,12 +160,17 @@ func _build_layout() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 
+	# 商城页验证可行写法：scroll 内先包一层 VBox，再放网格，避免网格在滚动容器内塌缩成 0。
+	var grid_host := VBoxContainer.new()
+	grid_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid_host)
+
 	_grid = GridContainer.new()
 	_grid.columns = 4
 	_grid.add_theme_constant_override("h_separation", 10)
 	_grid.add_theme_constant_override("v_separation", 10)
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_grid)
+	grid_host.add_child(_grid)
 
 	_build_synergy_popup()
 	_build_bottom_nav()
@@ -441,11 +449,20 @@ func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_child(vbox)
 
-	var emoji := Label.new()
-	emoji.text = String(hero_data.get("emoji", "?"))
-	emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	emoji.add_theme_font_size_override("font_size", 34)
-	vbox.add_child(emoji)
+	var portrait_path := String(hero_data.get("portrait", ""))
+	if portrait_path != "" and ResourceLoader.exists(portrait_path):
+		var portrait := TextureRect.new()
+		portrait.texture = load(portrait_path)
+		portrait.expand_mode = 4 # EXPAND_MODE_FIT_SIZE
+		portrait.stretch_mode = 5 # STRETCH_MODE_KEEP_ASPECT_CENTERED
+		portrait.custom_minimum_size = Vector2(96, 96)
+		vbox.add_child(portrait)
+	else:
+		var emoji := Label.new()
+		emoji.text = String(hero_data.get("emoji", "?"))
+		emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		emoji.add_theme_font_size_override("font_size", 34)
+		vbox.add_child(emoji)
 
 	var name_lbl := Label.new()
 	name_lbl.text = String(hero_data.get("name", "?"))
