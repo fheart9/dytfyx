@@ -28,6 +28,8 @@ var test_count_mult: int = 1
 var test_hp_mult: float = 1.0
 
 var stage_progress: int = 1
+## 跨场景临时指定本次要挑战的关卡（0=未指定，按 stage_progress 走）；仅会话内有效，不写入存档。
+var pending_stage: int = 0
 var team: Array[String] = ["sunwukong"]
 var owned_heroes: Array[String] = ["sunwukong"]
 var hero_levels: Dictionary = {}

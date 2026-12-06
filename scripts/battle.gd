@@ -62,6 +62,8 @@ var energy_per_kill: float = 1.0
 ## 当前关卡段缩放倍率（血量 / 攻击），来自 balance.json 段缩放表。
 var _stage_hp_mult: float = 1.0
 var _stage_atk_mult: float = 1.0
+## 本局实际挑战的关卡号（来自界面选关，缺省回退进度关）。
+var _run_stage: int = 1
 ## 整局共享的三选一刷新次数（开局 2 次）。
 const REROLL_TOTAL: int = 2
 var reroll_left: int = REROLL_TOTAL
@@ -159,7 +161,14 @@ func _debug_close_stats() -> void:
 		_stats_panel = null
 
 func _setup_level() -> void:
+	# 优先用界面选中的关卡；未指定或越级（超过当前进度）时回退到进度关。
+	var pending := GameState.pending_stage
 	var stage := GameState.stage_progress
+	if pending > 0 and pending <= DataRegistry.levels().size():
+		stage = mini(pending, GameState.stage_progress)
+	_run_stage = stage
+	# 读取后清空临时选关，避免残留影响重试 / 下一关 / 重进。
+	GameState.pending_stage = 0
 	level = DataRegistry.level_by_stage(stage)
 	if level.is_empty():
 		level = DataRegistry.levels()[0]
@@ -1198,7 +1207,7 @@ func _show_result(victory: bool, rewards: Dictionary) -> void:
 		vb.add_child(mat)
 
 	var stats := Label.new()
-	var stage_no := int(level.get("stage", GameState.stage_progress))
+	var stage_no := int(level.get("stage", _run_stage))
 	stats.text = "第 %d 关 · 击杀 %d · 剩余防线 %d/%d" % [stage_no, kills, wall_hp, wall_max]
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats.add_theme_font_size_override("font_size", 18)
@@ -1213,7 +1222,7 @@ func _show_result(victory: bool, rewards: Dictionary) -> void:
 	var max_stage := DataRegistry.levels().size()
 	var is_last_stage: bool = GameState.stage_progress >= max_stage
 
-	if victory and not is_last_stage:
+	if victory and _run_stage >= GameState.stage_progress and not is_last_stage:
 		var next := Button.new()
 		next.text = "下一关"
 		next.custom_minimum_size = Vector2(200, 72)
@@ -1241,7 +1250,7 @@ func _settle(victory: bool, rewards: Dictionary, advance: bool) -> void:
 	GameState.add_resource("coin", int(rewards.get("coin", 0)))
 	GameState.add_resource("essence", int(rewards.get("essence", 0)))
 	GameState.add_resource("ore", int(rewards.get("ore", 0)))
-	if victory and advance:
+	if victory and advance and _run_stage >= GameState.stage_progress:
 		var max_stage := DataRegistry.levels().size()
 		if GameState.stage_progress < max_stage:
 			GameState.stage_progress += 1
@@ -1250,14 +1259,20 @@ func _settle(victory: bool, rewards: Dictionary, advance: bool) -> void:
 ## 下一关：结算本局胜利奖励并推进进度，重开战斗进入下一关。
 func _on_next(rewards: Dictionary) -> void:
 	_settle(true, rewards, true)
+	# 进度已推进，下一关按新进度关进入，不再沿用旧选关。
+	GameState.pending_stage = 0
 	get_tree().call_deferred("change_scene_to_file", BATTLE_SCENE)
 
 ## 原地重试：不发奖励、不推进度，直接重开本关，避免刷币。
 func _on_retry() -> void:
+	# 重开仍打本局同一关，把关卡号再带给新战斗场景。
+	GameState.pending_stage = _run_stage
 	get_tree().call_deferred("change_scene_to_file", BATTLE_SCENE)
 
 func _on_exit(victory: bool, rewards: Dictionary) -> void:
 	_settle(victory, rewards, victory)
+	# 回主城后由主界面按进度关重置选关，清空临时选关。
+	GameState.pending_stage = 0
 	get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
 
 # ---------- HUD ----------
@@ -1331,7 +1346,7 @@ func _update_hud() -> void:
 		return
 	var shield_text := ("  🛡%d" % wall_shield) if wall_shield > 0 else ""
 	_wall_label.text = "防线 %d/%d%s" % [wall_hp, wall_max, shield_text]
-	_wave_label.text = "第 %d 关 · 妖 %d/%d" % [int(level.get("stage", 1)), kills, _total_mobs]
+	_wave_label.text = "第 %d 关 · 妖 %d/%d" % [int(level.get("stage", _run_stage)), kills, _total_mobs]
 	_gold_label.text = "🪙 %d" % gold
 	if is_instance_valid(_wall_bar):
 		var ratio := clampf(float(wall_hp) / float(wall_max), 0.0, 1.0)

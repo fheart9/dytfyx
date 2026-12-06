@@ -575,7 +575,8 @@ func _stage_enemy_emoji(level: Dictionary) -> String:
 	return "👾"
 
 func _on_stage_delta(d: int) -> void:
-	var total := maxi(1, DataRegistry.levels().size())
+	# 可选范围：1 .. 当前进度关（已解锁关可回刷；未解锁关不可选）。
+	var total := maxi(1, mini(DataRegistry.levels().size(), GameState.stage_progress))
 	_cur_stage = clampi(_cur_stage + d, 1, total)
 	_refresh_stage()
 
@@ -588,6 +589,8 @@ func _on_start() -> void:
 		return
 	if not OS.is_debug_build():
 		GameState.spend_resource("stamina", STAMINA_COST)
+	# 把界面选中的关卡带给战斗场景；0 占位由战斗回退到进度关。
+	GameState.pending_stage = _cur_stage
 	_goto_scene(BATTLE_SCENE)
 
 func _show_toast(msg: String) -> void:
