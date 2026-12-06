@@ -171,6 +171,7 @@ func _build_turrets() -> void:
 			"atk_stack": 0,
 			"style_stack": 0,
 			"deal_damage": 0.0,
+			"idle_phase": randf() * TAU,
 			# 技能：一次性解锁，独立固定冷却循环自动释放
 			"skill_unlocked": false,
 			"skill_cd": 0.0,
@@ -196,26 +197,11 @@ func _turret_slot(index: int, count: int) -> Vector2:
 		x = VIEW_W * (0.15 if index == 0 else (0.325 if index == 1 else (0.5 if index == 2 else (0.675 if index == 3 else 0.85))))
 	return Vector2(x, TURRET_Y)
 
-## 在场上绘制炮台标识：样片英雄走程序化国风底板，其余保留色块 + 表情兜底。
+## 在场上绘制炮台标识：全部上阵英雄走程序化国风底板（稀有度 + 职业配色）。
 func _spawn_turret_node(turret: Dictionary) -> void:
 	var size := Vector2(64, 64)
-	var hero_id := String(turret.get("id", ""))
 	var data: Dictionary = turret.get("data", {})
-	var node: Control
-	if AvatarArt.is_sample_hero(hero_id):
-		node = AvatarArt.build_avatar(size, String(turret["emoji"]), int(data.get("rarity", 1)), String(data.get("class", "")), false)
-	else:
-		var cr := ColorRect.new()
-		cr.size = size
-		cr.color = Color(0.35, 0.55, 0.95, 0.9)
-		var label := Label.new()
-		label.text = String(turret["emoji"])
-		label.set_anchors_preset(Control.PRESET_FULL_RECT)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 30)
-		cr.add_child(label)
-		node = cr
+	var node: Control = AvatarArt.build_hero_avatar(data, size)
 	node.position = Vector2(turret["pos"].x - 32.0, turret["pos"].y - 32.0)
 	world.add_child(node)
 	turret["node"] = node
@@ -249,6 +235,7 @@ func _process(delta: float) -> void:
 	var d := delta * speed_mult
 	_process_spawn(d)
 	_process_enemies(d)
+	_process_idle(_now_sec())
 	_process_fire(d)
 	_process_skills(d)
 	_process_projectiles(d)
@@ -270,22 +257,8 @@ func _spawn_enemy(enemy_id: String) -> void:
 		return
 	var sz := float(data.get("size", 44))
 	var boss: bool = bool(data.get("boss", false))
-	var node: Control
-	var label: Label = null
-	if AvatarArt.is_sample_boss(enemy_id):
-		node = AvatarArt.build_avatar(Vector2(sz, sz), String(data.get("emoji", "👾")), 5, "", true)
-	else:
-		var cr := ColorRect.new()
-		cr.size = Vector2(sz, sz)
-		cr.color = Color(0.85, 0.45, 0.45)
-		label = Label.new()
-		label.text = String(data.get("emoji", "👾"))
-		label.set_anchors_preset(Control.PRESET_FULL_RECT)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 26)
-		cr.add_child(label)
-		node = cr
+	var elite: bool = bool(data.get("elite", false))
+	var node: Control = AvatarArt.build_enemy_avatar(data, Vector2(sz, sz))
 	node.position = Vector2(randf_range(170.0, 550.0), -60.0)
 	world.add_child(node)
 
@@ -300,12 +273,13 @@ func _spawn_enemy(enemy_id: String) -> void:
 
 	var hp := float(data.get("hp", 40)) * GameState.test_hp_mult
 	enemies.append({
-		"node": node, "label": label, "data": data, "boss": boss,
+		"node": node, "data": data, "boss": boss, "elite": elite,
 		"hp": hp, "max_hp": hp,
 		"speed": float(data.get("speed", 50)),
 		"slow_pct": 0.0, "slow_until": 0.0,
 		"stun_until": 0.0,
 		"burn_until": 0.0, "burn_dps": 0.0,
+		"bob_phase": randf() * TAU, "spawn_at": _now_sec(),
 		"dead": false
 	})
 
@@ -316,6 +290,13 @@ func _process_enemies(delta: float) -> void:
 			continue
 		if now < float(e["burn_until"]):
 			_apply_damage(e, float(e["burn_dps"]) * delta, true)
+		# 呼吸脉动：入场 0.45s 后接管（避免与 BOSS 入场缩放 tween 竞争）；精英/BOSS 幅度更小、节奏更稳。
+		if now - float(e["spawn_at"]) > 0.45:
+			var heavy: bool = bool(e["boss"]) or bool(e["elite"])
+			var amp := 0.02 if heavy else 0.04
+			var freq := 2.2 if heavy else 3.0
+			var bob := sin(now * freq + float(e["bob_phase"]))
+			e["node"].scale = Vector2.ONE * (1.0 + amp * bob)
 		if now < float(e["stun_until"]):
 			continue  # 被停顿，本帧不移动
 		var spd: float = e["speed"]
@@ -325,6 +306,15 @@ func _process_enemies(delta: float) -> void:
 		if e["node"].position.y > VIEW_H - 60.0:
 			_wall_hit(int(e["data"].get("atk", 6)))
 			_kill_enemy(e, false)
+
+## 炮台待机呼吸：轻微缩放脉动，相位错开避免齐步；不影响站位与开火逻辑。
+func _process_idle(now: float) -> void:
+	for t in turrets:
+		var node = t.get("node")
+		if node == null or not is_instance_valid(node):
+			continue
+		var bob := sin(now * 1.6 + float(t.get("idle_phase", 0.0)))
+		node.scale = Vector2.ONE * (1.0 + 0.03 * bob)
 
 func _wall_hit(damage: int) -> void:
 	var remain := damage
@@ -453,13 +443,19 @@ func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: fl
 	var crit := force_crit or (randf() < float(mods.get("crit_rate", 0.05)))
 	if crit:
 		damage *= (1.5 + float(mods.get("crit_dmg_mult", 0.0)))
+	var style_tag := String(t["data"].get("style_tag", ""))
+	var eff_type := String(t["data"].get("skill", {}).get("effect", {}).get("type", ""))
+	var proj_color := AvatarArt.projectile_color(style_tag, eff_type)
+	var proj_size := _projectile_size(style_tag)
+	_raise_muzzle(t, 6.0, 0.15)
 	var node := ColorRect.new()
-	node.size = Vector2(12, 12)
-	node.position = t["pos"]
-	node.color = Color(1, 0.9, 0.3)
+	node.size = proj_size
+	node.position = t["pos"] - proj_size * 0.5
+	node.color = proj_color
 	world.add_child(node)
 	projectiles.append({
 		"node": node, "target": target, "damage": damage,
+		"proj_color": proj_color,
 		"shooter_id": String(t.get("id", "")),
 		"shooter_class": String(t["data"].get("class", "")),
 		"crit": crit, "pierce": int(mods.get("pierce", 0)),
@@ -500,7 +496,10 @@ func _hit_projectile(p: Dictionary, target: Dictionary) -> void:
 		hit_pos = target["node"].position + target["node"].size * 0.5
 	else:
 		hit_pos = p["node"].position
-	_hit_flash(hit_pos, Color(1.0, 0.95, 0.6) if bool(p.get("crit", false)) else Color(1.0, 0.9, 0.5))
+	var flash_col: Color = p.get("proj_color", Color(1.0, 0.9, 0.5))
+	if bool(p.get("crit", false)):
+		flash_col = Color(1.0, 0.95, 0.6)
+	_hit_flash(hit_pos, flash_col)
 	if target != null and not target["dead"]:
 		_apply_damage(target, float(p["damage"]), false, String(p.get("shooter_id", "")), String(p.get("shooter_class", "")), bool(p.get("crit", false)))
 		_apply_debuff(target, p)
@@ -720,14 +719,29 @@ func _hit_flash(pos: Vector2, color: Color) -> void:
 	tw.chain().tween_callback(f.queue_free)
 
 ## 技能起手→收招：炮台小幅上抬后回落（释放弹道紧随其后，构成三段表现）。
-func _skill_raise(t: Dictionary) -> void:
-	var node: Control = t["node"]
-	if not is_instance_valid(node):
+## 出手前摇：炮台小幅上抬后回落（普攻 / 技能共用）。
+func _raise_muzzle(t: Dictionary, depth: float, dur: float) -> void:
+	var node = t.get("node")
+	if node == null or not is_instance_valid(node):
 		return
 	var base_y: float = node.position.y
 	var tw := create_tween()
-	tw.tween_property(node, "position:y", base_y - 10.0, 0.12)
-	tw.tween_property(node, "position:y", base_y, 0.15)
+	tw.tween_property(node, "position:y", base_y - depth, dur * 0.5)
+	tw.tween_property(node, "position:y", base_y, dur * 0.5)
+
+## 技能起手→收招：幅度更大的上抬回落（释放弹道紧随其后，构成三段表现）。
+func _skill_raise(t: Dictionary) -> void:
+	_raise_muzzle(t, 10.0, 0.27)
+
+## 按普攻流派定投射物形状尺寸：穿透细长、爆炸偏大、暴击稍大、连击偏小。
+func _projectile_size(style_tag: String) -> Vector2:
+	match style_tag:
+		"pierce": return Vector2(16, 6)
+		"explode": return Vector2(16, 16)
+		"crit": return Vector2(13, 13)
+		"multishot": return Vector2(10, 10)
+		"chain": return Vector2(11, 11)
+		_: return Vector2(12, 12)
 
 # ---------- 技能：独立固定冷却循环自动释放 ----------
 
