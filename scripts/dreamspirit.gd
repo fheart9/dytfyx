@@ -197,7 +197,14 @@ func _make_entry(hero_data: Dictionary) -> Button:
 	btn.custom_minimum_size = Vector2(128, 56)
 	btn.text = "%s %s" % [String(hero_data.get("emoji", "?")), String(hero_data.get("name", "?"))]
 	btn.add_theme_font_size_override("font_size", 16)
-	btn.modulate = RARITY_COLORS[rarity_idx] if owned else Color(0.5, 0.5, 0.5)
+	var rarity_col := RARITY_COLORS[rarity_idx] if owned else Color(0.5, 0.5, 0.5)
+	btn.modulate = Color(1, 1, 1) if owned else Color(0.5, 0.5, 0.5)
+	var btn_sb := StyleBoxFlat.new()
+	btn_sb.bg_color = rarity_col.darkened(0.55)
+	btn_sb.border_color = rarity_col
+	btn_sb.set_border_width_all(2)
+	btn_sb.set_corner_radius_all(8)
+	btn.add_theme_stylebox_override("panel", btn_sb)
 	btn.pressed.connect(_on_entry_picked.bind(hero_id))
 	return btn
 

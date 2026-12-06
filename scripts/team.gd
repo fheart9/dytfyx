@@ -179,7 +179,19 @@ func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	var rarity_idx := clampi(int(hero_data.get("rarity", 1)) - 1, 0, RARITY_COLORS.size() - 1)
 
 	var card := PanelContainer.new()
-	card.modulate = RARITY_COLORS[rarity_idx]
+	# 品级色作为卡片底色，立绘与文字保持原色不被染色；未解锁整体置灰兜底。
+	var rarity_col := RARITY_COLORS[rarity_idx] if unlocked else Color(0.5, 0.5, 0.5)
+	card.modulate = Color(1, 1, 1) if unlocked else Color(0.5, 0.5, 0.5)
+	var card_sb := StyleBoxFlat.new()
+	card_sb.bg_color = rarity_col.darkened(0.55)
+	card_sb.border_color = rarity_col
+	card_sb.set_border_width_all(2)
+	card_sb.set_corner_radius_all(10)
+	card_sb.content_margin_left = 10
+	card_sb.content_margin_right = 10
+	card_sb.content_margin_top = 8
+	card_sb.content_margin_bottom = 8
+	card.add_theme_stylebox_override("panel", card_sb)
 
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 14)

@@ -2,96 +2,294 @@
   "note": "关卡配置表 · 虚构占位 · waves 按顺序出怪；gap 为同波怪物出场间隔（秒）。节奏：每 5 关一组，前 4 关无 BOSS、第 5 关有 BOSS；每关 6 名精英，同关只取 1-2 个克制组，不杂糅五职业。",
   "levels": [
     {
-      "id": "lv01", "stage": 1, "name": "南天门·一", "wall_hp": 100,
-      "reward_coin": 30, "reward_exp": 5, "boss_id": "",
+      "id": "lv01",
+      "stage": 1,
+      "name": "南天门·一",
+      "wall_hp": 100,
+      "reward_coin": 30,
+      "reward_exp": 5,
+      "boss_id": "",
       "waves": [
-        { "enemy": "nian_shou", "count": 5, "gap": 1.2 },
-        { "enemy": "chimei", "count": 5, "gap": 1.1 },
-        { "enemy": "yecha", "count": 6, "gap": 1.4 }
-      ]
+        {
+          "enemy": "nian_shou",
+          "count": 5,
+          "gap": 1.2
+        },
+        {
+          "enemy": "chimei",
+          "count": 5,
+          "gap": 1.1
+        },
+        {
+          "enemy": "yecha",
+          "count": 6,
+          "gap": 1.4
+        }
+      ],
+      "reward_essence": 1,
+      "reward_ore": 1
     },
     {
-      "id": "lv02", "stage": 2, "name": "南天门·二", "wall_hp": 110,
-      "reward_coin": 36, "reward_exp": 6, "boss_id": "",
+      "id": "lv02",
+      "stage": 2,
+      "name": "南天门·二",
+      "wall_hp": 110,
+      "reward_coin": 36,
+      "reward_exp": 6,
+      "boss_id": "",
       "waves": [
-        { "enemy": "nian_shou", "count": 6, "gap": 1.0 },
-        { "enemy": "huyao", "count": 5, "gap": 0.9 },
-        { "enemy": "yecha", "count": 3, "gap": 1.3 },
-        { "enemy": "gorgon", "count": 3, "gap": 1.3 }
-      ]
+        {
+          "enemy": "nian_shou",
+          "count": 6,
+          "gap": 1.0
+        },
+        {
+          "enemy": "huyao",
+          "count": 5,
+          "gap": 0.9
+        },
+        {
+          "enemy": "yecha",
+          "count": 3,
+          "gap": 1.3
+        },
+        {
+          "enemy": "gorgon",
+          "count": 3,
+          "gap": 1.3
+        }
+      ],
+      "reward_essence": 1,
+      "reward_ore": 1
     },
     {
-      "id": "lv03", "stage": 3, "name": "云栈道·一", "wall_hp": 120,
-      "reward_coin": 42, "reward_exp": 7, "boss_id": "",
+      "id": "lv03",
+      "stage": 3,
+      "name": "云栈道·一",
+      "wall_hp": 120,
+      "reward_coin": 42,
+      "reward_exp": 7,
+      "boss_id": "",
       "waves": [
-        { "enemy": "chimei", "count": 6, "gap": 1.0 },
-        { "enemy": "wangliang", "count": 5, "gap": 1.1 },
-        { "enemy": "gorgon", "count": 6, "gap": 1.4 }
-      ]
+        {
+          "enemy": "chimei",
+          "count": 5,
+          "gap": 1.0
+        },
+        {
+          "enemy": "wangliang",
+          "count": 4,
+          "gap": 1.1
+        },
+        {
+          "enemy": "gorgon",
+          "count": 4,
+          "gap": 1.4
+        }
+      ],
+      "reward_essence": 1,
+      "reward_ore": 1
     },
     {
-      "id": "lv04", "stage": 4, "name": "云栈道·二", "wall_hp": 130,
-      "reward_coin": 48, "reward_exp": 8, "boss_id": "",
+      "id": "lv04",
+      "stage": 4,
+      "name": "云栈道·二",
+      "wall_hp": 130,
+      "reward_coin": 48,
+      "reward_exp": 8,
+      "boss_id": "",
       "waves": [
-        { "enemy": "huyao", "count": 8, "gap": 0.8 },
-        { "enemy": "jiaogui", "count": 5, "gap": 1.1 },
-        { "enemy": "draugr", "count": 3, "gap": 1.3 },
-        { "enemy": "luocha", "count": 3, "gap": 1.3 }
-      ]
+        {
+          "enemy": "huyao",
+          "count": 8,
+          "gap": 0.8
+        },
+        {
+          "enemy": "jiaogui",
+          "count": 5,
+          "gap": 1.1
+        },
+        {
+          "enemy": "draugr",
+          "count": 3,
+          "gap": 1.3
+        },
+        {
+          "enemy": "luocha",
+          "count": 3,
+          "gap": 1.3
+        }
+      ],
+      "reward_essence": 1,
+      "reward_ore": 1
     },
     {
-      "id": "lv05", "stage": 5, "name": "波月洞·守关", "wall_hp": 150,
-      "reward_coin": 80, "reward_exp": 14, "boss_id": "niu_mowang",
+      "id": "lv05",
+      "stage": 5,
+      "name": "波月洞·守关",
+      "wall_hp": 150,
+      "reward_coin": 80,
+      "reward_exp": 14,
+      "boss_id": "niu_mowang",
       "waves": [
-        { "enemy": "chimei", "count": 6, "gap": 0.9 },
-        { "enemy": "luocha", "count": 6, "gap": 1.4 }
-      ]
+        {
+          "enemy": "chimei",
+          "count": 6,
+          "gap": 0.9
+        },
+        {
+          "enemy": "luocha",
+          "count": 6,
+          "gap": 1.4
+        }
+      ],
+      "reward_essence": 2,
+      "reward_ore": 2
     },
     {
-      "id": "lv06", "stage": 6, "name": "流沙河·一", "wall_hp": 160,
-      "reward_coin": 56, "reward_exp": 9, "boss_id": "",
+      "id": "lv06",
+      "stage": 6,
+      "name": "流沙河·一",
+      "wall_hp": 160,
+      "reward_coin": 56,
+      "reward_exp": 9,
+      "boss_id": "",
       "waves": [
-        { "enemy": "jiaogui", "count": 7, "gap": 1.0 },
-        { "enemy": "mahoraga", "count": 3, "gap": 1.3 },
-        { "enemy": "ligui", "count": 3, "gap": 1.3 }
-      ]
+        {
+          "enemy": "jiaogui",
+          "count": 5,
+          "gap": 1.0
+        },
+        {
+          "enemy": "mahoraga",
+          "count": 3,
+          "gap": 1.3
+        },
+        {
+          "enemy": "ligui",
+          "count": 3,
+          "gap": 1.3
+        }
+      ],
+      "reward_essence": 2,
+      "reward_ore": 1
     },
     {
-      "id": "lv07", "stage": 7, "name": "流沙河·二", "wall_hp": 170,
-      "reward_coin": 62, "reward_exp": 10, "boss_id": "",
+      "id": "lv07",
+      "stage": 7,
+      "name": "流沙河·二",
+      "wall_hp": 170,
+      "reward_coin": 62,
+      "reward_exp": 10,
+      "boss_id": "",
       "waves": [
-        { "enemy": "wangliang", "count": 8, "gap": 0.9 },
-        { "enemy": "huyao", "count": 8, "gap": 0.7 },
-        { "enemy": "ligui", "count": 6, "gap": 1.4 }
-      ]
+        {
+          "enemy": "wangliang",
+          "count": 5,
+          "gap": 0.9
+        },
+        {
+          "enemy": "huyao",
+          "count": 6,
+          "gap": 0.7
+        },
+        {
+          "enemy": "ligui",
+          "count": 4,
+          "gap": 1.4
+        }
+      ],
+      "reward_essence": 2,
+      "reward_ore": 1
     },
     {
-      "id": "lv08", "stage": 8, "name": "白骨岭·一", "wall_hp": 180,
-      "reward_coin": 70, "reward_exp": 11, "boss_id": "",
+      "id": "lv08",
+      "stage": 8,
+      "name": "白骨岭·一",
+      "wall_hp": 180,
+      "reward_coin": 70,
+      "reward_exp": 11,
+      "boss_id": "",
       "waves": [
-        { "enemy": "huyao", "count": 7, "gap": 1.0 },
-        { "enemy": "jiaogui", "count": 6, "gap": 0.9 },
-        { "enemy": "huapi", "count": 3, "gap": 1.3 },
-        { "enemy": "shujing", "count": 3, "gap": 1.3 }
-      ]
+        {
+          "enemy": "huyao",
+          "count": 7,
+          "gap": 1.0
+        },
+        {
+          "enemy": "jiaogui",
+          "count": 6,
+          "gap": 0.9
+        },
+        {
+          "enemy": "huapi",
+          "count": 3,
+          "gap": 1.3
+        },
+        {
+          "enemy": "shujing",
+          "count": 3,
+          "gap": 1.3
+        }
+      ],
+      "reward_essence": 2,
+      "reward_ore": 2
     },
     {
-      "id": "lv09", "stage": 9, "name": "白骨岭·二", "wall_hp": 190,
-      "reward_coin": 78, "reward_exp": 12, "boss_id": "",
+      "id": "lv09",
+      "stage": 9,
+      "name": "白骨岭·二",
+      "wall_hp": 190,
+      "reward_coin": 78,
+      "reward_exp": 12,
+      "boss_id": "",
       "waves": [
-        { "enemy": "wangliang", "count": 10, "gap": 0.8 },
-        { "enemy": "shujing", "count": 6, "gap": 1.4 }
-      ]
+        {
+          "enemy": "wangliang",
+          "count": 7,
+          "gap": 0.8
+        },
+        {
+          "enemy": "shujing",
+          "count": 6,
+          "gap": 1.4
+        }
+      ],
+      "reward_essence": 2,
+      "reward_ore": 2
     },
     {
-      "id": "lv10", "stage": 10, "name": "乱石山·大王", "wall_hp": 220,
-      "reward_coin": 130, "reward_exp": 22, "boss_id": "jiutong_chong",
+      "id": "lv10",
+      "stage": 10,
+      "name": "乱石山·大王",
+      "wall_hp": 220,
+      "reward_coin": 130,
+      "reward_exp": 22,
+      "boss_id": "jiutong_chong",
       "waves": [
-        { "enemy": "nian_shou", "count": 6, "gap": 1.0 },
-        { "enemy": "chimei", "count": 8, "gap": 0.8 },
-        { "enemy": "sandspirit", "count": 3, "gap": 1.3 },
-        { "enemy": "huangfeng", "count": 3, "gap": 1.3 }
-      ]
+        {
+          "enemy": "nian_shou",
+          "count": 6,
+          "gap": 1.0
+        },
+        {
+          "enemy": "chimei",
+          "count": 8,
+          "gap": 0.8
+        },
+        {
+          "enemy": "sandspirit",
+          "count": 3,
+          "gap": 1.3
+        },
+        {
+          "enemy": "huangfeng",
+          "count": 3,
+          "gap": 1.3
+        }
+      ],
+      "reward_essence": 3,
+      "reward_ore": 3
     }
   ]
 }

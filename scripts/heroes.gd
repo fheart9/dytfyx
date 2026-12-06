@@ -437,12 +437,26 @@ func _refresh_grid() -> void:
 
 func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	var hero_id := String(hero_data.get("id", ""))
+	if hero_id == "sunwukong":
+		return _make_preview_card(hero_data)
 	var unlocked := GameState.is_hero_unlocked(hero_data)
 	var on_team := GameState.team.has(hero_id)
 	var rarity_idx := clampi(int(hero_data.get("rarity", 1)) - 1, 0, RARITY_COLORS.size() - 1)
 
 	var card := PanelContainer.new()
-	card.modulate = RARITY_COLORS[rarity_idx] if unlocked else Color(0.45, 0.45, 0.45)
+	# 品级色作为卡片底色，立绘与文字保持原色不被染色；未解锁整体置灰兜底。
+	var rarity_col := RARITY_COLORS[rarity_idx] if unlocked else Color(0.45, 0.45, 0.45)
+	card.modulate = Color(1, 1, 1) if unlocked else Color(0.45, 0.45, 0.45)
+	var card_sb := StyleBoxFlat.new()
+	card_sb.bg_color = rarity_col.darkened(0.55)
+	card_sb.border_color = rarity_col
+	card_sb.set_border_width_all(2)
+	card_sb.set_corner_radius_all(10)
+	card_sb.content_margin_left = 8
+	card_sb.content_margin_right = 8
+	card_sb.content_margin_top = 6
+	card_sb.content_margin_bottom = 6
+	card.add_theme_stylebox_override("panel", card_sb)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 4)
@@ -498,6 +512,184 @@ func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	vbox.add_child(btn)
 
 	# 卡片主体点击：详情页占位
+	card.gui_input.connect(_on_card_input.bind(hero_id, unlocked))
+	return card
+
+## 试点参考版式卡片（仅孙悟空）：立绘铺满上半区 + 品级色块衬底 + 左上职业徽章 + 出战角标 + 底部等级/占位进度条 + 居底角色名。
+## 其余英雄暂走旧版式；版式验收后再推广。
+func _make_preview_card(hero_data: Dictionary) -> PanelContainer:
+	var hero_id := String(hero_data.get("id", ""))
+	var unlocked := GameState.is_hero_unlocked(hero_data)
+	var on_team := GameState.team.has(hero_id)
+	var rarity_idx := clampi(int(hero_data.get("rarity", 1)) - 1, 0, RARITY_COLORS.size() - 1)
+	var cls := String(hero_data.get("class", ""))
+	var rarity_col := RARITY_COLORS[rarity_idx] if unlocked else Color(0.45, 0.45, 0.45)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(150, 210)
+	card.modulate = Color(1, 1, 1) if unlocked else Color(0.45, 0.45, 0.45)
+	var card_sb := StyleBoxFlat.new()
+	card_sb.bg_color = rarity_col.darkened(0.35)
+	card_sb.border_color = rarity_col
+	card_sb.set_border_width_all(2)
+	card_sb.set_corner_radius_all(10)
+	card_sb.content_margin_left = 6
+	card_sb.content_margin_right = 6
+	card_sb.content_margin_top = 6
+	card_sb.content_margin_bottom = 6
+	card.add_theme_stylebox_override("panel", card_sb)
+
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.add_child(root)
+
+	# 上半立绘区：透明底立绘铺满，无立绘回退 emoji。
+	var portrait_path := String(hero_data.get("portrait", ""))
+	if portrait_path != "" and ResourceLoader.exists(portrait_path):
+		var portrait := TextureRect.new()
+		portrait.texture = load(portrait_path)
+		portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
+		portrait.anchor_bottom = 0.70
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = 5 # KEEP_ASPECT_CENTERED
+		root.add_child(portrait)
+	else:
+		var emoji := Label.new()
+		emoji.text = String(hero_data.get("emoji", "?"))
+		emoji.set_anchors_preset(Control.PRESET_FULL_RECT)
+		emoji.anchor_bottom = 0.70
+		emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		emoji.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		emoji.add_theme_font_size_override("font_size", 40)
+		root.add_child(emoji)
+
+	# 左上圆形职业徽章。
+	var badge := Panel.new()
+	badge.position = Vector2(6, 6)
+	badge.size = Vector2(26, 26)
+	var badge_sb := StyleBoxFlat.new()
+	badge_sb.bg_color = Color(0.08, 0.09, 0.14, 0.85)
+	badge_sb.set_corner_radius_all(13)
+	badge.add_theme_stylebox_override("panel", badge_sb)
+	var badge_lbl := Label.new()
+	badge_lbl.text = String(CLASS_EMOJI.get(cls, ""))
+	badge_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge_lbl.add_theme_font_size_override("font_size", 13)
+	badge.add_child(badge_lbl)
+	root.add_child(badge)
+
+	# 右上品级角标（蓝/紫/橙/红/金）。
+	var RARITY_NAMES := ["蓝", "紫", "橙", "红", "金"]
+	var rank := Panel.new()
+	rank.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	rank.offset_left = -42
+	rank.offset_right = -6
+	rank.offset_top = 6
+	rank.offset_bottom = 24
+	var rank_sb := StyleBoxFlat.new()
+	rank_sb.bg_color = rarity_col
+	rank_sb.set_corner_radius_all(6)
+	rank.add_theme_stylebox_override("panel", rank_sb)
+	var rank_lbl := Label.new()
+	rank_lbl.text = RARITY_NAMES[rarity_idx]
+	rank_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rank_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rank_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rank_lbl.add_theme_font_size_override("font_size", 12)
+	rank_lbl.modulate = Color(0.12, 0.10, 0.08)
+	rank.add_child(rank_lbl)
+	root.add_child(rank)
+
+	# 立绘下部居中「出战中」标签（仅上阵中）。
+	if on_team:
+		var tag := Panel.new()
+		tag.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		tag.offset_left = -36
+		tag.offset_right = 36
+		tag.offset_top = -88
+		tag.offset_bottom = -66
+		var tag_sb := StyleBoxFlat.new()
+		tag_sb.bg_color = Color(1.0, 0.84, 0.20)
+		tag_sb.set_corner_radius_all(6)
+		tag.add_theme_stylebox_override("panel", tag_sb)
+		var tag_lbl := Label.new()
+		tag_lbl.text = "出战中"
+		tag_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tag_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tag_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tag_lbl.add_theme_font_size_override("font_size", 12)
+		tag_lbl.modulate = Color(0.15, 0.12, 0.05)
+		tag.add_child(tag_lbl)
+		root.add_child(tag)
+
+	# 底部信息区：角色名 + 等级/攻击 + 占位进度条。
+	var info := VBoxContainer.new()
+	info.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	info.offset_top = -78
+	info.add_theme_constant_override("separation", 3)
+	root.add_child(info)
+
+	# 等级/经验行：左等级圆标 + 经验进度条（占位）+ 右升级箭头。
+	var level_row := HBoxContainer.new()
+	level_row.add_theme_constant_override("separation", 6)
+	info.add_child(level_row)
+
+	var lvl_badge := Panel.new()
+	lvl_badge.custom_minimum_size = Vector2(24, 24)
+	var lb_sb := StyleBoxFlat.new()
+	lb_sb.bg_color = Color(0.12, 0.12, 0.16, 0.95)
+	lb_sb.set_corner_radius_all(12)
+	lvl_badge.add_theme_stylebox_override("panel", lb_sb)
+	var lvl_lbl := Label.new()
+	lvl_lbl.text = str(GameState.hero_level(hero_id))
+	lvl_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lvl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lvl_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lvl_lbl.add_theme_font_size_override("font_size", 13)
+	lvl_lbl.modulate = Color.WHITE
+	lvl_badge.add_child(lvl_lbl)
+	level_row.add_child(lvl_badge)
+
+	# 占位经验条：成长/经验数据二期接入，当前为示意条。
+	var bar := ProgressBar.new()
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.custom_minimum_size = Vector2(0, 10)
+	bar.max_value = 100
+	bar.value = 50
+	bar.show_percentage = false
+	level_row.add_child(bar)
+
+	var arrow := Label.new()
+	arrow.text = "↑"
+	arrow.custom_minimum_size = Vector2(20, 24)
+	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	arrow.add_theme_font_size_override("font_size", 18)
+	arrow.modulate = Color(0.45, 0.90, 0.45)
+	level_row.add_child(arrow)
+
+	var name_lbl := Label.new()
+	name_lbl.text = String(hero_data.get("name", "?"))
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl.add_theme_font_size_override("font_size", 15)
+	info.add_child(name_lbl)
+
+	# 试点期保留上阵/下阵入口；版式验收后再决定是否收成角标交互。
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(0, 24)
+	btn.add_theme_font_size_override("font_size", 12)
+	if on_team:
+		btn.text = "下阵"
+	elif unlocked:
+		btn.text = "上阵"
+	else:
+		btn.text = "未解锁"
+		btn.disabled = true
+	btn.pressed.connect(_on_toggle.bind(hero_id))
+	info.add_child(btn)
+
 	card.gui_input.connect(_on_card_input.bind(hero_id, unlocked))
 	return card
 

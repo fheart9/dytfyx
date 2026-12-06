@@ -197,10 +197,13 @@ func hero_atk(id: String) -> float:
 
 func hero_atk_at(id: String, lvl: int) -> float:
 	var base: float = float(DataRegistry.hero(id).get("base_atk", 10))
-	return base * (1.0 + 0.12 * (lvl - 1)) * (1.0 + 0.08 * (weapon_level - 1))
+	var hero_g: float = float(DataRegistry.balance_at("growth.hero_atk_per_level", 0.12))
+	var wpn_g: float = float(DataRegistry.balance_at("growth.weapon_atk_per_level", 0.08))
+	return base * (1.0 + hero_g * (lvl - 1)) * (1.0 + wpn_g * (weapon_level - 1))
 
 func wall_max_hp() -> int:
-	return int(100 * (1.0 + 0.15 * (wall_level - 1)))
+	var wall_g: float = float(DataRegistry.balance_at("growth.wall_hp_per_level", 0.15))
+	return int(100 * (1.0 + wall_g * (wall_level - 1)))
 
 func upgrade_hero_level(id: String) -> void:
 	hero_levels[id] = hero_level(id) + 1
@@ -340,15 +343,26 @@ const HERO_LEVEL_CAP: int = 10
 const WALL_LEVEL_CAP: int = 10
 const WEAPON_LEVEL_CAP: int = 10
 
+func hero_level_cap() -> int:
+	return int(DataRegistry.balance_at("level_cap.hero", HERO_LEVEL_CAP))
+
+func wall_level_cap() -> int:
+	return int(DataRegistry.balance_at("level_cap.wall", WALL_LEVEL_CAP))
+
+func weapon_level_cap() -> int:
+	return int(DataRegistry.balance_at("level_cap.weapon", WEAPON_LEVEL_CAP))
+
 ## 英雄升级费用：金币随等级增长，3 级起消耗仙元。
 func hero_upgrade_cost(id: String) -> Dictionary:
 	var lvl := hero_level(id)
-	var coin := 12 * lvl
-	var essence := maxi(0, lvl - 2)
+	var coin_per := int(DataRegistry.balance_at("economy.hero_coin_per_level", 12))
+	var essence_off := int(DataRegistry.balance_at("economy.hero_essence_offset", 2))
+	var coin := coin_per * lvl
+	var essence := maxi(0, lvl - essence_off)
 	return { "coin": coin, "essence": essence }
 
 func try_upgrade_hero(id: String) -> Dictionary:
-	if hero_level(id) >= HERO_LEVEL_CAP:
+	if hero_level(id) >= hero_level_cap():
 		return { "ok": false, "reason": "已达等级上限" }
 	var cost := hero_upgrade_cost(id)
 	if not spend_resource("coin", int(cost["coin"])):
@@ -361,12 +375,13 @@ func try_upgrade_hero(id: String) -> Dictionary:
 
 ## 城墙升级费用：金币 + 陨铁，提升防线血量。
 func wall_upgrade_cost() -> Dictionary:
-	var coin := 18 * wall_level
+	var coin_per := int(DataRegistry.balance_at("economy.wall_weapon_coin_per_level", 18))
+	var coin := coin_per * wall_level
 	var ore := wall_level
 	return { "coin": coin, "ore": ore }
 
 func try_upgrade_wall() -> Dictionary:
-	if wall_level >= WALL_LEVEL_CAP:
+	if wall_level >= wall_level_cap():
 		return { "ok": false, "reason": "已达等级上限" }
 	var cost := wall_upgrade_cost()
 	if not spend_resource("coin", int(cost["coin"])):
@@ -380,12 +395,13 @@ func try_upgrade_wall() -> Dictionary:
 
 ## 武器升级费用：金币 + 陨铁，提升全队攻击。
 func weapon_upgrade_cost() -> Dictionary:
-	var coin := 18 * weapon_level
+	var coin_per := int(DataRegistry.balance_at("economy.wall_weapon_coin_per_level", 18))
+	var coin := coin_per * weapon_level
 	var ore := weapon_level
 	return { "coin": coin, "ore": ore }
 
 func try_upgrade_weapon() -> Dictionary:
-	if weapon_level >= WEAPON_LEVEL_CAP:
+	if weapon_level >= weapon_level_cap():
 		return { "ok": false, "reason": "已达等级上限" }
 	var cost := weapon_upgrade_cost()
 	if not spend_resource("coin", int(cost["coin"])):

@@ -8,6 +8,7 @@ var _heroes: Dictionary = {}
 var _enemies: Dictionary = {}
 var _levels: Array = []
 var _items: Dictionary = {}
+var _balance: Dictionary = {}
 
 func _ready() -> void:
 	load_all()
@@ -18,6 +19,21 @@ func load_all() -> void:
 	var lv: Dictionary = _load_file("levels.json")
 	_levels = lv.get("levels", [])
 	_items = _load_file("items.json")
+	_balance = _load_file("balance.json")
+
+## 集中平衡常量表（成长 / 上限 / 能量 / 经济 / 关卡缩放 / 克制系数）。
+func balance() -> Dictionary:
+	return _balance
+
+## 按点路径取平衡常量，如 balance_at("growth.hero_atk_per_level", 0.12)；缺省回退 default。
+func balance_at(path: String, default: Variant = null) -> Variant:
+	var node: Variant = _balance
+	for key in path.split("."):
+		if node is Dictionary and node.has(key):
+			node = node[key]
+		else:
+			return default
+	return node
 
 func _load_file(file: String) -> Dictionary:
 	var path := DATA_DIR + file

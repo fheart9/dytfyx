@@ -48,14 +48,20 @@ var gold: int = 0
 ## 本局累计统计：总伤害、击杀数（玩家击杀）。
 var total_damage: float = 0.0
 var kills: int = 0
+var _total_mobs: int = 0
+var _battle_time: float = 0.0
 ## 仅调试构建：自动选牌、定时弹/关统计面板、延长飘字停留，便于自动化复验；正式包不生效。
 var _debug: bool = OS.is_debug_build()
 
 ## 30 级能量条：击杀怪物掉能量汇入；每升 1 级弹一次三选一。
 const ENERGY_LEVEL_CAP: int = 30
+var _energy_level_cap: int = ENERGY_LEVEL_CAP
 var energy_level: int = 0
 var energy_exp: float = 0.0
 var energy_per_kill: float = 1.0
+## 当前关卡段缩放倍率（血量 / 攻击），来自 balance.json 段缩放表。
+var _stage_hp_mult: float = 1.0
+var _stage_atk_mult: float = 1.0
 ## 整局共享的三选一刷新次数（开局 2 次）。
 const REROLL_TOTAL: int = 2
 var reroll_left: int = REROLL_TOTAL
@@ -70,6 +76,8 @@ var _team_speed_mult: float = 0.0
 var speed_mult: float = 1.0
 ## 表现层开关（暂停面板切换）。
 var show_floats: bool = true
+## 压测静默钩子：无头批量压测时跳过纯表现 Tween / 临时节点，不影响数值与结算；默认 false。
+var perf_silent: bool = false
 
 var _spawn_timer: float = 0.0
 var _running: bool = true
@@ -80,6 +88,7 @@ var _running: bool = true
 var _wall_bar: ColorRect
 var _wall_label: Label
 var _wave_label: Label
+var _time_label: Label
 var _gold_label: Label
 var _energy_label: Label
 var _energy_bar: ColorRect
@@ -88,6 +97,7 @@ var _stats_panel: Control = null
 var _pause_panel: Control = null
 
 func _ready() -> void:
+	_build_background()
 	_setup_level()
 	_build_hud()
 	_build_spawn_queue()
@@ -97,6 +107,35 @@ func _ready() -> void:
 		get_tree().create_timer(8.0).timeout.connect(_debug_close_stats)
 		get_tree().create_timer(2.5).timeout.connect(_debug_toggle_speed)
 		get_tree().create_timer(3.5).timeout.connect(_debug_open_pause)
+
+## 战场背景：程序化上下底色渐变 + 中央路径条与地砖分隔线（占位主题背景，后续可替换正式场景素材）。
+func _build_background() -> void:
+	var bg := Node2D.new()
+	bg.z_index = -10
+	world.add_child(bg)
+	var top := ColorRect.new()
+	top.size = Vector2(VIEW_W, VIEW_H * 0.5)
+	top.position = Vector2.ZERO
+	top.color = Color(0.10, 0.13, 0.22)
+	bg.add_child(top)
+	var bottom := ColorRect.new()
+	bottom.size = Vector2(VIEW_W, VIEW_H * 0.5)
+	bottom.position = Vector2(0, VIEW_H * 0.5)
+	bottom.color = Color(0.13, 0.16, 0.26)
+	bg.add_child(bottom)
+	var path_w := 260.0
+	var path_x := VIEW_W * 0.5 - path_w * 0.5
+	var path := ColorRect.new()
+	path.size = Vector2(path_w, VIEW_H)
+	path.position = Vector2(path_x, 0)
+	path.color = Color(1, 1, 1, 0.05)
+	bg.add_child(path)
+	for y in range(120, int(VIEW_H), 90):
+		var line := ColorRect.new()
+		line.size = Vector2(path_w, 2)
+		line.position = Vector2(path_x, y)
+		line.color = Color(1, 1, 1, 0.06)
+		bg.add_child(line)
 
 func _debug_open_pause() -> void:
 	_open_pause()
@@ -124,16 +163,24 @@ func _setup_level() -> void:
 	level = DataRegistry.level_by_stage(stage)
 	if level.is_empty():
 		level = DataRegistry.levels()[0]
+	# 关卡段缩放倍率（balance.json 六段表）；缺省回退 ×1.0。
+	var scale: Variant = DataRegistry.balance_at("stage_scale.%d" % stage, {})
+	_stage_hp_mult = float(scale.get("hp", 1.0)) if scale is Dictionary else 1.0
+	_stage_atk_mult = float(scale.get("atk", 1.0)) if scale is Dictionary else 1.0
 	wall_max = GameState.wall_max_hp()
 	wall_hp = wall_max
-	# 能量标定：前 2/3 怪物贡献升满 30 级所需总能量（阈值线性 1..30，累计 465）。
+	# 能量标定：前 early_ratio 怪物贡献升满等级上限所需总能量（阈值线性 1..N，累计 465）。
+	_energy_level_cap = int(DataRegistry.balance_at("energy.level_cap", ENERGY_LEVEL_CAP))
+	var threshold: float = float(DataRegistry.balance_at("energy.total_threshold", 465.0))
+	var early_ratio: float = float(DataRegistry.balance_at("energy.early_ratio", 0.667))
 	var total_mobs := 0
 	for wave in level.get("waves", []):
 		total_mobs += int(wave.get("count", 1))
 	if String(level.get("boss_id", "")) != "":
 		total_mobs += 1
-	var early: int = maxi(1, int(ceil(total_mobs * 2.0 / 3.0)))
-	energy_per_kill = 465.0 / float(early)
+	_total_mobs = total_mobs
+	var early: int = maxi(1, int(ceil(total_mobs * early_ratio)))
+	energy_per_kill = threshold / float(early)
 	_build_turrets()
 
 ## 为编队中全部上阵英雄各建一座独立炮台（最多 MAX_TURRETS 座）。
@@ -201,6 +248,16 @@ func _turret_slot(index: int, count: int) -> Vector2:
 func _spawn_turret_node(turret: Dictionary) -> void:
 	var size := Vector2(64, 64)
 	var data: Dictionary = turret.get("data", {})
+	# 脚下职业色半透明底座光环（先加入，置于炮台底板下层）。
+	var cls_col := AvatarArt.class_color(String(data.get("class", "")))
+	var ring := Panel.new()
+	ring.custom_minimum_size = Vector2(52, 14)
+	var ring_sb := StyleBoxFlat.new()
+	ring_sb.bg_color = Color(cls_col.r, cls_col.g, cls_col.b, 0.30)
+	ring_sb.set_corner_radius_all(7)
+	ring.add_theme_stylebox_override("panel", ring_sb)
+	ring.position = Vector2(turret["pos"].x - 26.0, turret["pos"].y + 24.0)
+	world.add_child(ring)
 	var node: Control = AvatarArt.build_hero_avatar(data, size)
 	node.position = Vector2(turret["pos"].x - 32.0, turret["pos"].y - 32.0)
 	world.add_child(node)
@@ -233,6 +290,10 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	var d := delta * speed_mult
+	_battle_time += d
+	if is_instance_valid(_time_label):
+		var sec := int(_battle_time)
+		_time_label.text = "%02d:%02d" % [sec / 60, sec % 60]
 	_process_spawn(d)
 	_process_enemies(d)
 	_process_idle(_now_sec())
@@ -262,7 +323,20 @@ func _spawn_enemy(enemy_id: String) -> void:
 	node.position = Vector2(randf_range(170.0, 550.0), -60.0)
 	world.add_child(node)
 
-	if boss:
+	# 头顶血条：普通怪窄条，精英/BOSS 加宽（体积分级对齐参考做法）。
+	var hp_w := sz * (1.0 if (boss or elite) else 0.8)
+	var hp_bar := Control.new()
+	var bar_slot := ColorRect.new()
+	bar_slot.size = Vector2(hp_w, 5)
+	bar_slot.color = Color(0, 0, 0, 0.55)
+	var bar_fill := ColorRect.new()
+	bar_fill.size = Vector2(hp_w, 5)
+	bar_fill.color = Color(0.90, 0.30, 0.30)
+	hp_bar.add_child(bar_slot)
+	hp_bar.add_child(bar_fill)
+	world.add_child(hp_bar)
+
+	if boss and not perf_silent:
 		# BOSS 入场：淡入 + 缩放登场（8.5：BOSS 出场样片）。
 		node.modulate = Color(1, 1, 1, 0)
 		node.scale = Vector2(0.6, 0.6)
@@ -271,15 +345,18 @@ func _spawn_enemy(enemy_id: String) -> void:
 		tw.tween_property(node, "modulate:a", 1.0, 0.4)
 		tw.tween_property(node, "scale", Vector2.ONE, 0.4)
 
-	var hp := float(data.get("hp", 40)) * GameState.test_hp_mult
+	var hp := float(data.get("hp", 40)) * _stage_hp_mult * GameState.test_hp_mult
+	var atk := float(data.get("atk", 6)) * _stage_atk_mult
 	enemies.append({
 		"node": node, "data": data, "boss": boss, "elite": elite,
 		"hp": hp, "max_hp": hp,
+		"atk": atk,
 		"speed": float(data.get("speed", 50)),
 		"slow_pct": 0.0, "slow_until": 0.0,
 		"stun_until": 0.0,
 		"burn_until": 0.0, "burn_dps": 0.0,
 		"bob_phase": randf() * TAU, "spawn_at": _now_sec(),
+		"hp_bar": hp_bar, "hp_fill": bar_fill, "hp_w": hp_w,
 		"dead": false
 	})
 
@@ -303,8 +380,15 @@ func _process_enemies(delta: float) -> void:
 		if now < float(e["slow_until"]):
 			spd *= (1.0 - float(e["slow_pct"]))
 		e["node"].position.y += spd * delta
+		# 头顶血条跟随怪物体位并按剩余血量收窄。
+		if is_instance_valid(e["hp_bar"]):
+			var esz := float(e["data"].get("size", 44))
+			var npos: Vector2 = e["node"].position
+			e["hp_bar"].position = Vector2(npos.x + esz * 0.5 - float(e["hp_w"]) * 0.5, npos.y - 10.0)
+			var ratio := clampf(float(e["hp"]) / float(e["max_hp"]), 0.0, 1.0)
+			e["hp_fill"].size.x = float(e["hp_w"]) * ratio
 		if e["node"].position.y > VIEW_H - 60.0:
-			_wall_hit(int(e["data"].get("atk", 6)))
+			_wall_hit(int(round(float(e.get("atk", float(e["data"].get("atk", 6)))))))
 			_kill_enemy(e, false)
 
 ## 炮台待机呼吸：轻微缩放脉动，相位错开避免齐步；不影响站位与开火逻辑。
@@ -448,10 +532,8 @@ func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: fl
 	var proj_color := AvatarArt.projectile_color(style_tag, eff_type)
 	var proj_size := _projectile_size(style_tag)
 	_raise_muzzle(t, 6.0, 0.15)
-	var node := ColorRect.new()
-	node.size = proj_size
+	var node := _make_projectile(String(t["data"].get("class", "")), style_tag, proj_color, proj_size)
 	node.position = t["pos"] - proj_size * 0.5
-	node.color = proj_color
 	world.add_child(node)
 	projectiles.append({
 		"node": node, "target": target, "damage": damage,
@@ -489,6 +571,7 @@ func _process_projectiles(delta: float) -> void:
 			p["node"].queue_free()
 			continue
 		p["node"].position += dir.normalized() * speed * delta
+		p["node"].rotation = dir.angle() + PI / 2.0
 
 func _hit_projectile(p: Dictionary, target: Dictionary) -> void:
 	var hit_pos: Vector2
@@ -564,26 +647,28 @@ func _class_mult(attacker_class: String, data: Dictionary) -> float:
 	elif weak.has(attacker_class):
 		mult *= float(weak[attacker_class])
 	else:
+		var resist_m := float(DataRegistry.balance_at("combat.resist_mult", 0.60))
+		var weak_m := float(DataRegistry.balance_at("combat.weak_mult", 1.30))
 		var tag := String(data.get("passive", {}).get("tag", ""))
 		match tag:
 			"御射甲":
-				if attacker_class == "ranger": mult *= 0.6
-				elif attacker_class == "mage": mult *= 1.3
+				if attacker_class == "ranger": mult *= resist_m
+				elif attacker_class == "mage": mult *= weak_m
 			"御法障":
-				if attacker_class == "mage": mult *= 0.6
-				elif attacker_class == "warrior": mult *= 1.3
+				if attacker_class == "mage": mult *= resist_m
+				elif attacker_class == "warrior": mult *= weak_m
 			"御战韧":
-				if attacker_class == "warrior": mult *= 0.6
-				elif attacker_class == "ranger": mult *= 1.3
+				if attacker_class == "warrior": mult *= resist_m
+				elif attacker_class == "ranger": mult *= weak_m
 			"御控咒":
-				if attacker_class == "control": mult *= 0.6
-				elif attacker_class == "support": mult *= 1.3
+				if attacker_class == "control": mult *= resist_m
+				elif attacker_class == "support": mult *= weak_m
 			"御召斥":
-				if attacker_class == "warrior": mult *= 0.6
-				elif attacker_class == "control": mult *= 1.3
+				if attacker_class == "warrior": mult *= resist_m
+				elif attacker_class == "control": mult *= weak_m
 			"御辅盾":
-				if attacker_class == "support": mult *= 0.6
-				elif attacker_class == "ranger": mult *= 1.3
+				if attacker_class == "support": mult *= resist_m
+				elif attacker_class == "ranger": mult *= weak_m
 	return mult
 
 ## 格挡：仅对指定职业按概率完全格挡。
@@ -615,6 +700,7 @@ func _apply_damage(e: Dictionary, amount: float, is_dot: bool, shooter_id: Strin
 	if not is_dot:
 		if final > 0.0:
 			_hit_shake(e)
+			_hit_flash_white(e)
 		var pos: Vector2 = e["node"].position + e["node"].size * 0.5
 		if blocked:
 			_spawn_float(pos, "格挡", Color(0.72, 0.72, 0.72), 20)
@@ -677,15 +763,20 @@ func _kill_enemy(e: Dictionary, killed_by_player: bool) -> void:
 	if e["dead"]:
 		return
 	e["dead"] = true
+	if e.has("hp_bar") and is_instance_valid(e["hp_bar"]):
+		e["hp_bar"].queue_free()
 	var node: Control = e["node"]
 	if is_instance_valid(node):
-		# 击杀淡出消散：上浮 + 缩小 + 透明，0.35s 后释放（对齐 8.5 击杀淡出消散）。
-		var tw := create_tween()
-		tw.set_parallel(true)
-		tw.tween_property(node, "modulate:a", 0.0, 0.35)
-		tw.tween_property(node, "position:y", node.position.y - 24.0, 0.35)
-		tw.tween_property(node, "scale", Vector2(0.7, 0.7), 0.35)
-		tw.chain().tween_callback(node.queue_free)
+		if perf_silent:
+			node.queue_free()
+		else:
+			# 击杀消散分层：先收缩停顿 0.12s，再上浮 + 透明 + 缩小，0.28s 后释放。
+			var tw := create_tween()
+			tw.tween_property(node, "scale", Vector2(0.85, 0.85), 0.12)
+			tw.tween_property(node, "modulate:a", 0.0, 0.28)
+			tw.parallel().tween_property(node, "position:y", node.position.y - 24.0, 0.28)
+			tw.parallel().tween_property(node, "scale", Vector2(0.6, 0.6), 0.28)
+			tw.chain().tween_callback(node.queue_free)
 	if killed_by_player:
 		kills += 1
 		gold += int(e["data"].get("coin", 8))
@@ -698,6 +789,8 @@ func _kill_enemy(e: Dictionary, killed_by_player: bool) -> void:
 
 ## 受击小幅左右抖动（8.5：受击小幅抖动并配飘字）。
 func _hit_shake(e: Dictionary) -> void:
+	if perf_silent:
+		return
 	var node: Control = e["node"]
 	if not is_instance_valid(node):
 		return
@@ -707,8 +800,21 @@ func _hit_shake(e: Dictionary) -> void:
 	tw.tween_property(node, "position:x", base_x + 4.0, 0.05)
 	tw.tween_property(node, "position:x", base_x, 0.05)
 
+## 受击瞬间闪白一帧（提亮后恢复原色），与抖动并行叠加。
+func _hit_flash_white(e: Dictionary) -> void:
+	if perf_silent:
+		return
+	var node: Control = e["node"]
+	if not is_instance_valid(node):
+		return
+	var tw := create_tween()
+	tw.tween_property(node, "modulate", Color(1, 1, 1, 1), 0.06)
+	tw.tween_property(node, "modulate", Color.WHITE, 0.08)
+
 ## 命中点扁平闪光（8.5：扁平国风符光，半透明叠加，不堆写实粒子）。
 func _hit_flash(pos: Vector2, color: Color) -> void:
+	if perf_silent:
+		return
 	var f := ColorRect.new()
 	f.size = Vector2(20, 20)
 	f.position = pos - Vector2(10, 10)
@@ -721,6 +827,8 @@ func _hit_flash(pos: Vector2, color: Color) -> void:
 ## 技能起手→收招：炮台小幅上抬后回落（释放弹道紧随其后，构成三段表现）。
 ## 出手前摇：炮台小幅上抬后回落（普攻 / 技能共用）。
 func _raise_muzzle(t: Dictionary, depth: float, dur: float) -> void:
+	if perf_silent:
+		return
 	var node = t.get("node")
 	if node == null or not is_instance_valid(node):
 		return
@@ -742,6 +850,34 @@ func _projectile_size(style_tag: String) -> Vector2:
 		"multishot": return Vector2(10, 10)
 		"chain": return Vector2(11, 11)
 		_: return Vector2(12, 12)
+
+## 投射物外形：按职业/流派程序化区分箭矢 / 法球 / 菱形飞镖 / 方块，配色沿用流派色板。
+func _make_projectile(class_id: String, style_tag: String, color: Color, size: Vector2) -> Control:
+	if class_id == "ranger" or style_tag == "pierce":
+		var arrow := ColorRect.new()
+		arrow.size = Vector2(4, maxf(size.y, 14.0))
+		arrow.color = color
+		return arrow
+	if class_id == "mage" or style_tag in ["burn", "chain", "slow"]:
+		var orb := Panel.new()
+		var d := minf(size.x, 14.0)
+		orb.size = Vector2(d, d)
+		orb.custom_minimum_size = Vector2(d, d)
+		var orb_sb := StyleBoxFlat.new()
+		orb_sb.bg_color = color
+		orb_sb.set_corner_radius_all(int(d / 2.0))
+		orb.add_theme_stylebox_override("panel", orb_sb)
+		return orb
+	if class_id == "warrior":
+		var dart := ColorRect.new()
+		dart.size = Vector2(10, 10)
+		dart.color = color
+		dart.rotation = PI / 4.0
+		return dart
+	var box := ColorRect.new()
+	box.size = size
+	box.color = color
+	return box
 
 # ---------- 技能：独立固定冷却循环自动释放 ----------
 
@@ -835,7 +971,7 @@ func _check_level_up() -> void:
 	# 面板已弹出（战斗暂停）时，同帧后续击杀不再叠加弹窗；残余能量留待恢复后结算。
 	if not _running:
 		return
-	while energy_level < ENERGY_LEVEL_CAP:
+	while energy_level < _energy_level_cap:
 		var need := energy_level + 1  # 线性递增阈值：第 level+1 级需 (level+1) 点能量
 		if energy_exp < need:
 			break
@@ -1148,6 +1284,11 @@ func _build_hud() -> void:
 	_gold_label.add_theme_font_size_override("font_size", 18)
 	hud.add_child(_gold_label)
 
+	_time_label = Label.new()
+	_time_label.position = Vector2(560, 46)
+	_time_label.add_theme_font_size_override("font_size", 15)
+	hud.add_child(_time_label)
+
 	var pause_btn := Button.new()
 	pause_btn.text = "⏸"
 	pause_btn.position = Vector2(16, 74)
@@ -1190,16 +1331,16 @@ func _update_hud() -> void:
 		return
 	var shield_text := ("  🛡%d" % wall_shield) if wall_shield > 0 else ""
 	_wall_label.text = "防线 %d/%d%s" % [wall_hp, wall_max, shield_text]
-	_wave_label.text = "第 %d 关" % int(level.get("stage", 1))
+	_wave_label.text = "第 %d 关 · 妖 %d/%d" % [int(level.get("stage", 1)), kills, _total_mobs]
 	_gold_label.text = "🪙 %d" % gold
 	if is_instance_valid(_wall_bar):
 		var ratio := clampf(float(wall_hp) / float(wall_max), 0.0, 1.0)
 		_wall_bar.size.x = 240.0 * ratio
 		_wall_bar.color = Color(0.3, 0.85, 0.4) if ratio > 0.4 else Color(0.9, 0.3, 0.3)
 	if is_instance_valid(_energy_label):
-		_energy_label.text = "能量 Lv.%d/%d" % [energy_level, ENERGY_LEVEL_CAP]
+		_energy_label.text = "能量 Lv.%d/%d" % [energy_level, _energy_level_cap]
 	if is_instance_valid(_energy_bar):
-		var full := energy_level >= ENERGY_LEVEL_CAP
+		var full := energy_level >= _energy_level_cap
 		var need := float(energy_level + 1)
 		var eratio := 1.0 if full else clampf(energy_exp / need, 0.0, 1.0)
 		_energy_bar.size.x = 200.0 * eratio

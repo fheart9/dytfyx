@@ -253,7 +253,8 @@ func _refresh_global() -> void:
 
 	# 武器
 	_weapon["level"].text = "Lv.%d / %d" % [GameState.weapon_level, GameState.WEAPON_LEVEL_CAP]
-	_weapon["stat"].text = "全队攻击 +%d%%" % (8 * (GameState.weapon_level - 1))
+	var wpn_g: float = float(DataRegistry.balance_at("growth.weapon_atk_per_level", 0.08))
+	_weapon["stat"].text = "全队攻击 +%d%%" % int(round(wpn_g * 100 * (GameState.weapon_level - 1)))
 	if GameState.weapon_level >= GameState.WEAPON_LEVEL_CAP:
 		_weapon["btn"].text = "满级"
 		_weapon["btn"].disabled = true

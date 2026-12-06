@@ -1,6 +1,12 @@
 {
   "note": "萌仙镇妖塔 萌仙（护卫）配置表 · 虚构创作 · 数值为占位初值，后续在编辑器内调平衡。rarity: 1=蓝 2=紫 3=橙 4=红 5=金。英雄不承伤、无生命属性；synergy 为金档单人独立附加协同。class 为羁绊职业枚举：warrior 战士 / ranger 射手 / mage 法师 / control 控场 / support 辅助；召唤不单列职业，仅作为技能表现（计入战士大类）。style_tag 为普攻流派方向；energy 为普攻能量（上限/单次消耗/每秒恢复）；skill.effect.type 为技能机制，cooldown 为固定冷却秒数；deferred 为第二批预留，本期战斗不接入。",
-  "rarity_names": ["蓝", "紫", "橙", "红", "金"],
+  "rarity_names": [
+    "蓝",
+    "紫",
+    "橙",
+    "红",
+    "金"
+  ],
   "class_names": {
     "warrior": "战士",
     "ranger": "射手",
@@ -10,232 +16,816 @@
   },
   "heroes": [
     {
-      "id": "bastet", "name": "巴斯泰特", "title": "猫女神", "faction": "埃及",
-      "rarity": 1, "role": "灵巧突袭", "class": "warrior", "emoji": "🐈", "portrait": "res://assets/portraits/bastet.png",
-      "base_atk": 11, "attack_interval": 0.75, "style_tag": "crit",
-      "energy": { "max": 100, "cost": 12, "regen": 16 },
+      "id": "bastet",
+      "name": "巴斯泰特",
+      "title": "猫女神",
+      "faction": "埃及",
+      "rarity": 1,
+      "role": "灵巧突袭",
+      "class": "warrior",
+      "emoji": "🐈",
+      "base_atk": 11,
+      "attack_interval": 0.75,
+      "style_tag": "crit",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 16
+      },
       "attack": "扑出两道弧形爪风，近身撕裂敌人。",
-      "skill": { "name": "猫影突袭", "tag": "暴击", "desc": "扑向敌人弱点，造成暴击伤害。", "cooldown": 8.0, "effect": { "type": "crit", "crit_rate": 0.25, "crit_dmg_mult": 0.5 } },
-      "unlock": "抽卡", "desc": "身手轻盈的猫灵，专攻侧翼薄弱处。"
+      "skill": {
+        "name": "猫影突袭",
+        "tag": "暴击",
+        "desc": "扑向敌人弱点，造成暴击伤害。",
+        "cooldown": 8.0,
+        "effect": {
+          "type": "crit",
+          "crit_rate": 0.25,
+          "crit_dmg_mult": 0.5
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "身手轻盈的猫灵，专攻侧翼薄弱处。"
     },
     {
-      "id": "hermes", "name": "赫尔墨斯", "title": "众神使者", "faction": "希腊",
-      "rarity": 1, "role": "先手游走", "class": "ranger", "emoji": "🪽", "portrait": "res://assets/portraits/hermes.png",
-      "base_atk": 12, "attack_interval": 0.70, "style_tag": "atk_speed",
-      "energy": { "max": 100, "cost": 12, "regen": 18 },
+      "id": "hermes",
+      "name": "赫尔墨斯",
+      "title": "众神使者",
+      "faction": "希腊",
+      "rarity": 1,
+      "role": "先手游走",
+      "class": "ranger",
+      "emoji": "🪽",
+      "base_atk": 10,
+      "attack_interval": 0.7,
+      "style_tag": "atk_speed",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 18
+      },
       "attack": "飞鞋踢出三枚小光镖，扇形快速连射。",
-      "skill": { "name": "神行传令", "tag": "攻速光环", "desc": "提升全队出手速度，优先袭扰敌人。", "cooldown": 10.0, "effect": { "type": "aura_speed", "speed_mult": 0.12 } },
-      "unlock": "抽卡", "desc": "脚步轻快的神使，闪电般穿梭战场。"
+      "skill": {
+        "name": "神行传令",
+        "tag": "攻速光环",
+        "desc": "提升全队出手速度，优先袭扰敌人。",
+        "cooldown": 10.0,
+        "effect": {
+          "type": "aura_speed",
+          "speed_mult": 0.12
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "脚步轻快的神使，闪电般穿梭战场。"
     },
     {
-      "id": "zhurong", "name": "祝融", "title": "南方火神", "faction": "中国",
-      "rarity": 1, "role": "烈焰法师", "class": "mage", "emoji": "🌋", "portrait": "res://assets/portraits/zhurong.png",
-      "base_atk": 11, "attack_interval": 0.90, "style_tag": "burn",
-      "energy": { "max": 100, "cost": 13, "regen": 15 },
+      "id": "zhurong",
+      "name": "祝融",
+      "title": "南方火神",
+      "faction": "中国",
+      "rarity": 1,
+      "role": "烈焰法师",
+      "class": "mage",
+      "emoji": "🌋",
+      "portrait": "res://assets/portraits/zhurong.png",
+      "base_atk": 13,
+      "attack_interval": 0.9,
+      "style_tag": "burn",
+      "energy": {
+        "max": 100,
+        "cost": 13,
+        "regen": 15
+      },
       "attack": "掷出一团离明火球，砸向前排敌人爆开。",
-      "skill": { "name": "祝融燎原", "tag": "灼烧", "desc": "召出火舌席卷小范围，持续灼烧敌人。", "cooldown": 9.0, "effect": { "type": "burn", "burn_dps": 6, "burn_duration": 2.5 } },
-      "unlock": "抽卡", "desc": "掌南方之火的火神，以烈焰焚尽妖邪。"
+      "skill": {
+        "name": "祝融燎原",
+        "tag": "灼烧",
+        "desc": "召出火舌席卷小范围，持续灼烧敌人。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "burn",
+          "burn_dps": 4,
+          "burn_duration": 2.0
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "掌南方之火的火神，以烈焰焚尽妖邪。"
     },
     {
-      "id": "loki", "name": "洛基", "title": "诡术之神", "faction": "北欧",
-      "rarity": 1, "role": "诡术控场", "class": "control", "emoji": "🎭", "portrait": "res://assets/portraits/loki.png",
-      "base_atk": 12, "attack_interval": 0.80, "style_tag": "control",
-      "energy": { "max": 100, "cost": 12, "regen": 16 },
+      "id": "loki",
+      "name": "洛基",
+      "title": "诡术之神",
+      "faction": "北欧",
+      "rarity": 1,
+      "role": "诡术控场",
+      "class": "control",
+      "emoji": "🎭",
+      "base_atk": 10,
+      "attack_interval": 0.8,
+      "style_tag": "control",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 16
+      },
       "attack": "掷出暗影幻象弹，落点散开迷惑虚影。",
-      "skill": { "name": "幻术欺诈", "tag": "控制", "desc": "制造幻象迷惑敌人，使其短暂停顿。", "cooldown": 9.0, "effect": { "type": "stun", "stun_chance": 0.35, "stun_duration": 1.2 } },
-      "unlock": "抽卡", "desc": "狡黠多变，以诡计打乱妖魔阵脚。"
+      "skill": {
+        "name": "幻术欺诈",
+        "tag": "控制",
+        "desc": "制造幻象迷惑敌人，使其短暂停顿。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "stun",
+          "stun_chance": 0.28,
+          "stun_duration": 1.2
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "狡黠多变，以诡计打乱妖魔阵脚。"
     },
     {
-      "id": "jiangziya", "name": "姜子牙", "title": "渭水军师", "faction": "周营",
-      "rarity": 1, "role": "谋略辅助", "class": "support", "emoji": "🎣", "portrait": "res://assets/portraits/jiangziya.png",
-      "base_atk": 11, "attack_interval": 0.95, "style_tag": "control",
-      "energy": { "max": 100, "cost": 12, "regen": 15 },
+      "id": "jiangziya",
+      "name": "姜子牙",
+      "title": "渭水军师",
+      "faction": "周营",
+      "rarity": 1,
+      "role": "谋略辅助",
+      "class": "support",
+      "emoji": "🎣",
+      "base_atk": 10,
+      "attack_interval": 0.95,
+      "style_tag": "control",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 15
+      },
       "attack": "甩出法索黄光弹，定点牵引重击单体敌人。",
-      "skill": { "name": "打神鞭", "tag": "控制", "desc": "概率重击，眩晕单体敌人。", "cooldown": 9.0, "effect": { "type": "stun", "stun_chance": 0.3, "stun_duration": 1.4 } },
-      "unlock": "抽卡", "desc": "稳扎稳打的军师，以谋略削弱敌阵。"
+      "skill": {
+        "name": "打神鞭",
+        "tag": "控制",
+        "desc": "概率重击，眩晕单体敌人。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "stun",
+          "stun_chance": 0.3,
+          "stun_duration": 1.1
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "稳扎稳打的军师，以谋略削弱敌阵。"
     },
     {
-      "id": "hercules", "name": "海格力斯", "title": "大力神", "faction": "希腊",
-      "rarity": 2, "role": "重击前排", "class": "warrior", "emoji": "🦁",
-      "base_atk": 17, "attack_interval": 0.85, "style_tag": "explode",
-      "energy": { "max": 110, "cost": 14, "regen": 15 },
+      "id": "hercules",
+      "name": "海格力斯",
+      "title": "大力神",
+      "faction": "希腊",
+      "rarity": 2,
+      "role": "重击前排",
+      "class": "warrior",
+      "emoji": "🦁",
+      "base_atk": 16,
+      "attack_interval": 0.85,
+      "style_tag": "explode",
+      "energy": {
+        "max": 110,
+        "cost": 14,
+        "regen": 15
+      },
       "attack": "掷出巨锤，抛物线砸向地面。",
-      "skill": { "name": "裂地重击", "tag": "爆炸", "desc": "重锤砸地，震荡周围敌人并向后击退。", "cooldown": 9.0, "effect": { "type": "explode", "radius": 80, "damage_mult": 0.8 } },
-      "unlock": "抽卡", "desc": "力挽狂澜的猛士，正面击溃重甲。"
+      "skill": {
+        "name": "裂地重击",
+        "tag": "爆炸",
+        "desc": "重锤砸地，震荡周围敌人并向后击退。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "explode",
+          "radius": 80,
+          "damage_mult": 0.8
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "力挽狂澜的猛士，正面击溃重甲。"
     },
     {
-      "id": "horus", "name": "荷鲁斯", "title": "鹰头太阳神", "faction": "埃及",
-      "rarity": 2, "role": "隼瞳狙击", "class": "ranger", "emoji": "🦅",
-      "base_atk": 15, "attack_interval": 0.80, "style_tag": "pierce",
-      "energy": { "max": 100, "cost": 12, "regen": 16 },
+      "id": "horus",
+      "name": "荷鲁斯",
+      "title": "鹰头太阳神",
+      "faction": "埃及",
+      "rarity": 2,
+      "role": "隼瞳狙击",
+      "class": "ranger",
+      "emoji": "🦅",
+      "base_atk": 14,
+      "attack_interval": 0.8,
+      "style_tag": "pierce",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 16
+      },
       "attack": "鹰眼锁定目标，长弓射出贯穿光箭。",
-      "skill": { "name": "隼瞳狙击", "tag": "穿透", "desc": "箭矢贯穿前排一列敌人。", "cooldown": 8.0, "effect": { "type": "pierce", "pierce_count": 1, "damage_mult": 1.15 } },
-      "unlock": "抽卡", "desc": "自高空俯击，一箭贯串敌阵。"
+      "skill": {
+        "name": "隼瞳狙击",
+        "tag": "穿透",
+        "desc": "箭矢贯穿前排一列敌人。",
+        "cooldown": 8.0,
+        "effect": {
+          "type": "pierce",
+          "pierce_count": 1,
+          "damage_mult": 1.15
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "自高空俯击，一箭贯串敌阵。"
     },
     {
-      "id": "prometheus", "name": "普罗米修斯", "title": "盗火者", "faction": "希腊",
-      "rarity": 2, "role": "火种灼烧", "class": "mage", "emoji": "🔥",
-      "base_atk": 14, "attack_interval": 0.85, "style_tag": "burn",
-      "energy": { "max": 100, "cost": 13, "regen": 15 },
+      "id": "prometheus",
+      "name": "普罗米修斯",
+      "title": "盗火者",
+      "faction": "希腊",
+      "rarity": 2,
+      "role": "火种灼烧",
+      "class": "mage",
+      "emoji": "🔥",
+      "base_atk": 15,
+      "attack_interval": 0.85,
+      "style_tag": "burn",
+      "energy": {
+        "max": 100,
+        "cost": 13,
+        "regen": 15
+      },
       "attack": "投掷火种弹，落地留下一小片火点。",
-      "skill": { "name": "盗火燎原", "tag": "灼烧", "desc": "将火种种入敌身，造成持续灼烧。", "cooldown": 9.0, "effect": { "type": "burn", "burn_dps": 5, "burn_duration": 3.0 } },
-      "unlock": "抽卡", "desc": "为人间盗来天火，以烈焰焚妖。"
+      "skill": {
+        "name": "盗火燎原",
+        "tag": "灼烧",
+        "desc": "将火种种入敌身，造成持续灼烧。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "burn",
+          "burn_dps": 5,
+          "burn_duration": 2.0
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "为人间盗来天火，以烈焰焚妖。"
     },
     {
-      "id": "change", "name": "嫦娥", "title": "月宫仙子", "faction": "中国",
-      "rarity": 2, "role": "月华减速", "class": "control", "emoji": "🌙",
-      "base_atk": 14, "attack_interval": 0.85, "style_tag": "slow",
-      "energy": { "max": 100, "cost": 12, "regen": 16 },
+      "id": "change",
+      "name": "嫦娥",
+      "title": "月宫仙子",
+      "faction": "中国",
+      "rarity": 2,
+      "role": "月华减速",
+      "class": "control",
+      "emoji": "🌙",
+      "base_atk": 13,
+      "attack_interval": 0.85,
+      "style_tag": "slow",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 16
+      },
       "attack": "投射月华弹，命中后小范围泛光。",
-      "skill": { "name": "月华清辉", "tag": "减速", "desc": "洒落月光，减速范围内敌人。", "cooldown": 9.0, "effect": { "type": "slow", "slow_pct": 0.3, "slow_duration": 2.0 } },
-      "unlock": "抽卡", "desc": "清冷月辉笼罩战场，拖慢妖魔脚步。"
+      "skill": {
+        "name": "月华清辉",
+        "tag": "减速",
+        "desc": "洒落月光，减速范围内敌人。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "slow",
+          "slow_pct": 0.3,
+          "slow_duration": 2.0
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "清冷月辉笼罩战场，拖慢妖魔脚步。"
     },
     {
-      "id": "kaguya", "name": "辉夜姬", "title": "月之公主", "faction": "日本",
-      "rarity": 2, "role": "护塔辅助", "class": "support", "emoji": "🌕",
-      "base_atk": 14, "attack_interval": 0.90, "style_tag": "shield",
-      "energy": { "max": 100, "cost": 11, "regen": 16 },
+      "id": "kaguya",
+      "name": "辉夜姬",
+      "title": "月之公主",
+      "faction": "日本",
+      "rarity": 2,
+      "role": "护塔辅助",
+      "class": "support",
+      "emoji": "🌕",
+      "base_atk": 12,
+      "attack_interval": 0.9,
+      "style_tag": "shield",
+      "energy": {
+        "max": 100,
+        "cost": 11,
+        "regen": 16
+      },
       "attack": "悬浮月轮投射月辉光球，附带轻微减速。",
-      "skill": { "name": "月结界护塔", "tag": "护塔", "desc": "塔掉血时为塔回血；塔满血时不再回血，溢出修护量转为护塔护盾（有上限），盾先于塔血吸收怪物攻塔伤害。", "cooldown": 10.0, "effect": { "type": "shield", "regen_pct": 0.08, "shield_cap": 30 } },
-      "unlock": "抽卡", "desc": "来自月宫的公主，以月结界护佑镇妖塔。"
+      "skill": {
+        "name": "月结界护塔",
+        "tag": "护塔",
+        "desc": "塔掉血时为塔回血；塔满血时不再回血，溢出修护量转为护塔护盾（有上限），盾先于塔血吸收怪物攻塔伤害。",
+        "cooldown": 10.0,
+        "effect": {
+          "type": "shield",
+          "regen_pct": 0.08,
+          "shield_cap": 30
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "来自月宫的公主，以月结界护佑镇妖塔。"
     },
     {
-      "id": "lijing", "name": "李靖", "title": "托塔天王", "faction": "中国",
-      "rarity": 3, "role": "宝塔肉盾", "class": "warrior", "emoji": "🗼",
-      "base_atk": 15, "attack_interval": 0.95, "style_tag": "deferred",
-      "energy": { "max": 110, "cost": 13, "regen": 15 },
+      "id": "lijing",
+      "name": "李靖",
+      "title": "托塔天王",
+      "faction": "中国",
+      "rarity": 3,
+      "role": "宝塔肉盾",
+      "class": "warrior",
+      "emoji": "🗼",
+      "base_atk": 21,
+      "attack_interval": 0.9,
+      "style_tag": "deferred",
+      "energy": {
+        "max": 110,
+        "cost": 13,
+        "regen": 15
+      },
       "attack": "抛起玲珑塔影，砸向敌方前排。",
-      "skill": { "name": "玲珑宝塔", "tag": "承伤", "desc": "【二批预留】在前方召唤厚血宝塔承伤嘲讽、吸引仇恨，可被击毁，按血量与同时存在数限制。", "cooldown": 0.0, "effect": { "type": "deferred" } },
-      "unlock": "抽卡", "desc": "手托玲珑宝塔的天王，以塔为壁镇挡群妖。"
+      "skill": {
+        "name": "玲珑宝塔",
+        "tag": "承伤",
+        "desc": "【二批预留】在前方召唤厚血宝塔承伤嘲讽、吸引仇恨，可被击毁，按血量与同时存在数限制。",
+        "cooldown": 0.0,
+        "effect": {
+          "type": "deferred"
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "手托玲珑宝塔的天王，以塔为壁镇挡群妖。"
     },
     {
-      "id": "jingwei", "name": "精卫", "title": "填海神鸟", "faction": "山海经",
-      "rarity": 3, "role": "持续啄击", "class": "ranger", "emoji": "🐦",
-      "base_atk": 10, "attack_interval": 0.90, "style_tag": "deferred",
-      "energy": { "max": 100, "cost": 10, "regen": 18 },
+      "id": "jingwei",
+      "name": "精卫",
+      "title": "填海神鸟",
+      "faction": "山海经",
+      "rarity": 3,
+      "role": "持续啄击",
+      "class": "ranger",
+      "emoji": "🐦",
+      "base_atk": 17,
+      "attack_interval": 0.75,
+      "style_tag": "deferred",
+      "energy": {
+        "max": 100,
+        "cost": 10,
+        "regen": 18
+      },
       "attack": "衔石高频啄射单颗石子，出手快而密。",
-      "skill": { "name": "衔石不绝", "tag": "持续", "desc": "【二批预留】连续啄击叠层，持续消耗敌人。", "cooldown": 0.0, "effect": { "type": "deferred" } },
-      "unlock": "抽卡", "desc": "衔石不止的神鸟，韧性极强。"
+      "skill": {
+        "name": "衔石不绝",
+        "tag": "持续",
+        "desc": "【二批预留】连续啄击叠层，持续消耗敌人。",
+        "cooldown": 0.0,
+        "effect": {
+          "type": "deferred"
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "衔石不止的神鸟，韧性极强。"
     },
     {
-      "id": "apollo", "name": "阿波罗", "title": "太阳神", "faction": "希腊",
-      "rarity": 3, "role": "日轮灼烧", "class": "mage", "emoji": "☀️",
-      "base_atk": 18, "attack_interval": 0.80, "style_tag": "burn",
-      "energy": { "max": 100, "cost": 13, "regen": 15 },
+      "id": "apollo",
+      "name": "阿波罗",
+      "title": "太阳神",
+      "faction": "希腊",
+      "rarity": 3,
+      "role": "日轮灼烧",
+      "class": "mage",
+      "emoji": "☀️",
+      "base_atk": 18,
+      "attack_interval": 0.8,
+      "style_tag": "burn",
+      "energy": {
+        "max": 100,
+        "cost": 13,
+        "regen": 15
+      },
       "attack": "日轮射出直射炽光束。",
-      "skill": { "name": "日轮炙烤", "tag": "灼烧", "desc": "普照日光，对范围内敌人造成灼烧。", "cooldown": 9.0, "effect": { "type": "burn", "burn_dps": 7, "burn_duration": 2.5 } },
-      "unlock": "抽卡", "desc": "驾驭日轮，以炽光净化妖群。"
+      "skill": {
+        "name": "日轮炙烤",
+        "tag": "灼烧",
+        "desc": "普照日光，对范围内敌人造成灼烧。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "burn",
+          "burn_dps": 6,
+          "burn_duration": 2.5
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "驾驭日轮，以炽光净化妖群。"
     },
     {
-      "id": "skadi", "name": "斯卡蒂", "title": "寒冬巨人", "faction": "北欧",
-      "rarity": 3, "role": "冰霜控场", "class": "control", "emoji": "❄️",
-      "base_atk": 17, "attack_interval": 0.85, "style_tag": "control",
-      "energy": { "max": 100, "cost": 12, "regen": 16 },
+      "id": "skadi",
+      "name": "斯卡蒂",
+      "title": "寒冬巨人",
+      "faction": "北欧",
+      "rarity": 3,
+      "role": "冰霜控场",
+      "class": "control",
+      "emoji": "❄️",
+      "base_atk": 16,
+      "attack_interval": 0.85,
+      "style_tag": "control",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 16
+      },
       "attack": "掷出冰棘，定点冻结小范围敌人。",
-      "skill": { "name": "严冬禁锢", "tag": "减速", "desc": "召来寒霜笼罩区域，减速并概率冻结敌人。", "cooldown": 9.0, "effect": { "type": "stun", "stun_chance": 0.25, "stun_duration": 1.0, "slow_pct": 0.25, "slow_duration": 2.0 } },
-      "unlock": "抽卡", "desc": "驾驭极寒的冬神，所过之处冰霜封路。"
+      "skill": {
+        "name": "严冬禁锢",
+        "tag": "减速",
+        "desc": "召来寒霜笼罩区域，减速并概率冻结敌人。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "stun",
+          "stun_chance": 0.28,
+          "stun_duration": 1.1,
+          "slow_pct": 0.28,
+          "slow_duration": 2.0
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "驾驭极寒的冬神，所过之处冰霜封路。"
     },
     {
-      "id": "amaterasu", "name": "天照", "title": "高原神皇", "faction": "日本",
-      "rarity": 3, "role": "光辉护佑", "class": "support", "emoji": "✨",
-      "base_atk": 16, "attack_interval": 0.90, "style_tag": "aura_atk",
-      "energy": { "max": 100, "cost": 11, "regen": 16 },
+      "id": "amaterasu",
+      "name": "天照",
+      "title": "高原神皇",
+      "faction": "日本",
+      "rarity": 3,
+      "role": "光辉护佑",
+      "class": "support",
+      "emoji": "✨",
+      "base_atk": 15,
+      "attack_interval": 0.9,
+      "style_tag": "aura_atk",
+      "energy": {
+        "max": 100,
+        "cost": 11,
+        "regen": 16
+      },
       "attack": "洒落金色辉光，化为光羽轻击敌人。",
-      "skill": { "name": "天照护佑", "tag": "增益", "desc": "普照光辉笼罩全队，提升全队攻击与防御。", "cooldown": 10.0, "effect": { "type": "aura_atk", "atk_mult": 0.10 } },
-      "unlock": "抽卡", "desc": "高天原的太阳神，以光辉护佑麾下仙灵。"
+      "skill": {
+        "name": "天照护佑",
+        "tag": "增益",
+        "desc": "普照光辉笼罩全队，提升全队攻击与防御。",
+        "cooldown": 10.0,
+        "effect": {
+          "type": "aura_atk",
+          "atk_mult": 0.1
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "高天原的太阳神，以光辉护佑麾下仙灵。"
     },
     {
-      "id": "sunwukong", "name": "孙悟空", "title": "齐天大圣", "faction": "妖圣",
-      "rarity": 4, "role": "连击主C", "class": "warrior", "emoji": "🐒",
-      "base_atk": 23, "attack_interval": 0.55, "style_tag": "multishot",
-      "energy": { "max": 100, "cost": 11, "regen": 18 },
+      "id": "sunwukong",
+      "name": "孙悟空",
+      "title": "齐天大圣",
+      "faction": "妖圣",
+      "rarity": 4,
+      "role": "连击主C",
+      "class": "warrior",
+      "emoji": "🐒",
+      "portrait": "res://assets/portraits/sunwukong.png",
+      "base_atk": 18,
+      "attack_interval": 0.55,
+      "style_tag": "multishot",
+      "energy": {
+        "max": 100,
+        "cost": 11,
+        "regen": 18
+      },
       "attack": "金箍棒挥出棒影，分身各补一棒（多段）。",
-      "skill": { "name": "分身连击", "tag": "攻速", "desc": "高攻速连击，幻化分身补伤。", "cooldown": 8.0, "effect": { "type": "multishot", "extra_projectiles": 1, "split_mult": 0.6 } },
-      "unlock": "初始", "desc": "大闹天宫的猴王，前期清场核心。"
+      "skill": {
+        "name": "分身连击",
+        "tag": "攻速",
+        "desc": "高攻速连击，幻化分身补伤。",
+        "cooldown": 8.0,
+        "effect": {
+          "type": "multishot",
+          "extra_projectiles": 1,
+          "split_mult": 0.6
+        }
+      },
+      "unlock": "初始",
+      "desc": "大闹天宫的猴王，前期清场核心。"
     },
     {
-      "id": "houyi", "name": "后羿", "title": "射日英雄", "faction": "中国",
-      "rarity": 4, "role": "重箭狙击", "class": "ranger", "emoji": "🏹",
-      "base_atk": 22, "attack_interval": 0.70, "style_tag": "pierce",
-      "energy": { "max": 100, "cost": 13, "regen": 16 },
+      "id": "houyi",
+      "name": "后羿",
+      "title": "射日英雄",
+      "faction": "中国",
+      "rarity": 4,
+      "role": "重箭狙击",
+      "class": "ranger",
+      "emoji": "🏹",
+      "portrait": "res://assets/portraits/houyi.png",
+      "base_atk": 21,
+      "attack_interval": 0.7,
+      "style_tag": "pierce",
+      "energy": {
+        "max": 100,
+        "cost": 13,
+        "regen": 16
+      },
       "attack": "挽神弓射出重型箭矢，贯穿前排目标。",
-      "skill": { "name": "落日神箭", "tag": "穿透", "desc": "蓄力射出穿云重箭，贯穿一列敌人并造成高额伤害。", "cooldown": 8.0, "effect": { "type": "pierce", "pierce_count": 2, "damage_mult": 1.3 } },
-      "unlock": "抽卡", "desc": "挽弓射落九日的神箭手，箭无虚发。"
+      "skill": {
+        "name": "落日神箭",
+        "tag": "穿透",
+        "desc": "蓄力射出穿云重箭，贯穿一列敌人并造成高额伤害。",
+        "cooldown": 8.0,
+        "effect": {
+          "type": "pierce",
+          "pierce_count": 2,
+          "damage_mult": 1.3
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "挽弓射落九日的神箭手，箭无虚发。"
     },
     {
-      "id": "shiva", "name": "湿婆", "title": "毁灭之神", "faction": "印度",
-      "rarity": 4, "role": "范围清场", "class": "mage", "emoji": "☁️",
-      "base_atk": 24, "attack_interval": 0.75, "style_tag": "explode",
-      "energy": { "max": 100, "cost": 14, "regen": 15 },
+      "id": "shiva",
+      "name": "湿婆",
+      "title": "毁灭之神",
+      "faction": "印度",
+      "rarity": 4,
+      "role": "范围清场",
+      "class": "mage",
+      "emoji": "☁️",
+      "base_atk": 23,
+      "attack_interval": 0.75,
+      "style_tag": "explode",
+      "energy": {
+        "max": 100,
+        "cost": 14,
+        "regen": 15
+      },
       "attack": "舞步旋出环形毁灭波纹，向外扩散。",
-      "skill": { "name": "毁灭律动", "tag": "爆炸", "desc": "以毁灭律动震荡全场，大范围清妖。", "cooldown": 10.0, "effect": { "type": "explode", "radius": 130, "damage_mult": 0.9 } },
-      "unlock": "抽卡", "desc": "创毁轮回之神，舞步所及尽化尘土。"
+      "skill": {
+        "name": "毁灭律动",
+        "tag": "爆炸",
+        "desc": "以毁灭律动震荡全场，大范围清妖。",
+        "cooldown": 10.0,
+        "effect": {
+          "type": "explode",
+          "radius": 130,
+          "damage_mult": 0.9
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "创毁轮回之神，舞步所及尽化尘土。"
     },
     {
-      "id": "thor", "name": "托尔", "title": "雷神", "faction": "北欧",
-      "rarity": 4, "role": "雷霆控场", "class": "control", "emoji": "🔨",
-      "base_atk": 23, "attack_interval": 0.70, "style_tag": "chain",
-      "energy": { "max": 100, "cost": 12, "regen": 16 },
+      "id": "thor",
+      "name": "托尔",
+      "title": "雷神",
+      "faction": "北欧",
+      "rarity": 4,
+      "role": "雷霆控场",
+      "class": "control",
+      "emoji": "🔨",
+      "base_atk": 18,
+      "attack_interval": 0.7,
+      "style_tag": "chain",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 16
+      },
       "attack": "掷出雷神锤，链锤回旋返回。",
-      "skill": { "name": "雷神之锤", "tag": "连锁", "desc": "掷出神锤，雷霆连锁并震晕敌人。", "cooldown": 9.0, "effect": { "type": "chain", "jump": 2, "radius": 90, "chain_mult": 0.55, "stun_chance": 0.25, "stun_duration": 0.8 } },
-      "unlock": "抽卡", "desc": "挥舞雷神之锤，万雷随行。"
+      "skill": {
+        "name": "雷神之锤",
+        "tag": "连锁",
+        "desc": "掷出神锤，雷霆连锁并震晕敌人。",
+        "cooldown": 9.0,
+        "effect": {
+          "type": "chain",
+          "jump": 3,
+          "radius": 90,
+          "chain_mult": 0.6,
+          "stun_chance": 0.3,
+          "stun_duration": 1.2
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "挥舞雷神之锤，万雷随行。"
     },
     {
-      "id": "athena", "name": "雅典娜", "title": "智慧战神", "faction": "希腊",
-      "rarity": 4, "role": "战阵增幅", "class": "support", "emoji": "🛡️",
-      "base_atk": 21, "attack_interval": 0.80, "style_tag": "aura_atk",
-      "energy": { "max": 100, "cost": 11, "regen": 16 },
+      "id": "athena",
+      "name": "雅典娜",
+      "title": "智慧战神",
+      "faction": "希腊",
+      "rarity": 4,
+      "role": "战阵增幅",
+      "class": "support",
+      "emoji": "🛡️",
+      "base_atk": 18,
+      "attack_interval": 0.8,
+      "style_tag": "aura_atk",
+      "energy": {
+        "max": 100,
+        "cost": 11,
+        "regen": 16
+      },
       "attack": "投出圣光盾光弹，阵型辉光扩散。",
-      "skill": { "name": "神盾战阵", "tag": "增益", "desc": "布下战阵，增幅全队攻击与技能效果。", "cooldown": 10.0, "effect": { "type": "aura_atk", "atk_mult": 0.12 } },
-      "unlock": "抽卡", "desc": "谋略与勇武兼备的女神，统率己方战阵。"
+      "skill": {
+        "name": "神盾战阵",
+        "tag": "增益",
+        "desc": "布下战阵，增幅全队攻击与技能效果。",
+        "cooldown": 10.0,
+        "effect": {
+          "type": "aura_atk",
+          "atk_mult": 0.12
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "谋略与勇武兼备的女神，统率己方战阵。"
     },
     {
-      "id": "ares", "name": "阿瑞斯", "title": "嗜血战神", "faction": "希腊",
-      "rarity": 5, "role": "近战猛攻", "class": "warrior", "emoji": "⚔️",
-      "base_atk": 28, "attack_interval": 0.65, "style_tag": "burst",
-      "energy": { "max": 110, "cost": 13, "regen": 16 },
+      "id": "ares",
+      "name": "阿瑞斯",
+      "title": "嗜血战神",
+      "faction": "希腊",
+      "rarity": 5,
+      "role": "近战猛攻",
+      "class": "warrior",
+      "emoji": "⚔️",
+      "base_atk": 27,
+      "attack_interval": 0.65,
+      "style_tag": "burst",
+      "energy": {
+        "max": 110,
+        "cost": 13,
+        "regen": 16
+      },
       "attack": "持战矛与利盾，正面劈砍逼近的敌人。",
-      "skill": { "name": "战狂冲锋", "tag": "爆发", "desc": "进入战狂状态，短时间提升攻速与攻击，正面击溃强敌。", "cooldown": 12.0, "effect": { "type": "burst", "duration": 4.0, "atk_mult": 0.3, "speed_mult": 0.2 } },
-      "unlock": "抽卡", "desc": "司职战争的战神，所向披靡的近战猛将。"
+      "skill": {
+        "name": "战狂冲锋",
+        "tag": "爆发",
+        "desc": "进入战狂状态，短时间提升攻速与攻击，正面击溃强敌。",
+        "cooldown": 12.0,
+        "effect": {
+          "type": "burst",
+          "duration": 4.0,
+          "atk_mult": 0.3,
+          "speed_mult": 0.2
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "司职战争的战神，所向披靡的近战猛将。"
     },
     {
-      "id": "indra", "name": "因陀罗", "title": "雷神神王", "faction": "印度",
-      "rarity": 5, "role": "雷霆穿阵", "class": "ranger", "emoji": "🔱",
-      "base_atk": 29, "attack_interval": 0.60, "style_tag": "pierce",
-      "energy": { "max": 100, "cost": 12, "regen": 17 },
+      "id": "indra",
+      "name": "因陀罗",
+      "title": "雷神神王",
+      "faction": "印度",
+      "rarity": 5,
+      "role": "雷霆穿阵",
+      "class": "ranger",
+      "emoji": "🔱",
+      "base_atk": 24,
+      "attack_interval": 0.6,
+      "style_tag": "pierce",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 17
+      },
       "attack": "金刚雷杵贯出直线雷杵。",
-      "skill": { "name": "金刚雷杵", "tag": "穿透", "desc": "雷杵贯阵，雷霆穿透一列敌人。", "cooldown": 8.0, "effect": { "type": "pierce", "pierce_count": 2, "damage_mult": 1.25 } },
-      "synergy": { "name": "雷贯联动", "desc": "穿透后残余闪电在相邻敌人间跳跃。" },
-      "unlock": "抽卡", "desc": "驾驭雷电的神王，百战百胜。"
+      "skill": {
+        "name": "金刚雷杵",
+        "tag": "穿透",
+        "desc": "雷杵贯阵，雷霆穿透一列敌人。",
+        "cooldown": 8.0,
+        "effect": {
+          "type": "pierce",
+          "pierce_count": 2,
+          "damage_mult": 1.25
+        }
+      },
+      "synergy": {
+        "name": "雷贯联动",
+        "desc": "穿透后残余闪电在相邻敌人间跳跃。"
+      },
+      "unlock": "抽卡",
+      "desc": "驾驭雷电的神王，百战百胜。"
     },
     {
-      "id": "zeus", "name": "宙斯", "title": "众神之王", "faction": "希腊",
-      "rarity": 5, "role": "全屏天罚", "class": "mage", "emoji": "⚡",
-      "base_atk": 29, "attack_interval": 0.65, "style_tag": "chain",
-      "energy": { "max": 100, "cost": 13, "regen": 16 },
+      "id": "zeus",
+      "name": "宙斯",
+      "title": "众神之王",
+      "faction": "希腊",
+      "rarity": 5,
+      "role": "全屏天罚",
+      "class": "mage",
+      "emoji": "⚡",
+      "base_atk": 26,
+      "attack_interval": 0.65,
+      "style_tag": "chain",
+      "energy": {
+        "max": 100,
+        "cost": 13,
+        "regen": 16
+      },
       "attack": "天降雷柱，定点落雷轰击。",
-      "skill": { "name": "雷霆天罚", "tag": "连锁", "desc": "召唤雷霆天罚，轰击全屏妖魔。", "cooldown": 11.0, "effect": { "type": "chain", "jump": 3, "radius": 120, "chain_mult": 0.6 } },
-      "synergy": { "name": "雷水共鸣", "desc": "对被减速或冻结的敌人，连锁闪电额外跳跃一次。" },
-      "unlock": "抽卡", "desc": "执掌雷霆的神王，威严不可逆犯。"
+      "skill": {
+        "name": "雷霆天罚",
+        "tag": "连锁",
+        "desc": "召唤雷霆天罚，轰击全屏妖魔。",
+        "cooldown": 11.0,
+        "effect": {
+          "type": "chain",
+          "jump": 3,
+          "radius": 120,
+          "chain_mult": 0.6
+        }
+      },
+      "synergy": {
+        "name": "雷水共鸣",
+        "desc": "对被减速或冻结的敌人，连锁闪电额外跳跃一次。"
+      },
+      "unlock": "抽卡",
+      "desc": "执掌雷霆的神王，威严不可逆犯。"
     },
     {
-      "id": "xuanming", "name": "玄冥", "title": "北方冬神", "faction": "中国",
-      "rarity": 5, "role": "寒霜场域", "class": "control", "emoji": "🧊",
-      "base_atk": 27, "attack_interval": 0.75, "style_tag": "deferred",
-      "energy": { "max": 100, "cost": 12, "regen": 16 },
+      "id": "xuanming",
+      "name": "玄冥",
+      "title": "北方冬神",
+      "faction": "中国",
+      "rarity": 5,
+      "role": "寒霜场域",
+      "class": "control",
+      "emoji": "🧊",
+      "base_atk": 26,
+      "attack_interval": 0.75,
+      "style_tag": "deferred",
+      "energy": {
+        "max": 100,
+        "cost": 12,
+        "regen": 16
+      },
       "attack": "挥洒玄冰寒气，凝成冰棱穿刺敌人。",
-      "skill": { "name": "玄冥肃杀", "tag": "场域", "desc": "【二批预留】展开冰霜场域，持续减速范围内敌人。", "cooldown": 0.0, "effect": { "type": "deferred" } },
-      "unlock": "抽卡", "desc": "主掌北方寒冻的上古神祇，寒气凝滞万物。"
+      "skill": {
+        "name": "玄冥肃杀",
+        "tag": "场域",
+        "desc": "【二批预留】展开冰霜场域，持续减速范围内敌人。",
+        "cooldown": 0.0,
+        "effect": {
+          "type": "deferred"
+        }
+      },
+      "unlock": "抽卡",
+      "desc": "主掌北方寒冻的上古神祇，寒气凝滞万物。"
     },
     {
-      "id": "odin", "name": "奥丁", "title": "众神之父", "faction": "北欧",
-      "rarity": 5, "role": "全队光环", "class": "support", "emoji": "🐺",
-      "base_atk": 27, "attack_interval": 0.75, "style_tag": "aura_atk",
-      "energy": { "max": 100, "cost": 11, "regen": 16 },
+      "id": "odin",
+      "name": "奥丁",
+      "title": "众神之父",
+      "faction": "北欧",
+      "rarity": 5,
+      "role": "全队光环",
+      "class": "support",
+      "emoji": "🐺",
+      "base_atk": 23,
+      "attack_interval": 0.75,
+      "style_tag": "aura_atk",
+      "energy": {
+        "max": 100,
+        "cost": 11,
+        "regen": 16
+      },
       "attack": "渡鸦掠过，预言光羽散射。",
-      "skill": { "name": "先知光辉", "tag": "增益", "desc": "全知光辉笼罩全队，提升全队攻击。", "cooldown": 10.0, "effect": { "type": "aura_atk", "atk_mult": 0.12 } },
-      "synergy": { "name": "智武共鸣", "desc": "全队暴击伤害随增益层数提升。" },
-      "unlock": "抽卡", "desc": "独目先知，以智慧护佑麾下英灵。"
+      "skill": {
+        "name": "先知光辉",
+        "tag": "增益",
+        "desc": "全知光辉笼罩全队，提升全队攻击。",
+        "cooldown": 10.0,
+        "effect": {
+          "type": "aura_atk",
+          "atk_mult": 0.12
+        }
+      },
+      "synergy": {
+        "name": "智武共鸣",
+        "desc": "全队暴击伤害随增益层数提升。"
+      },
+      "unlock": "抽卡",
+      "desc": "独目先知，以智慧护佑麾下英灵。"
     }
   ]
 }

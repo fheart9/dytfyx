@@ -1,0 +1,37 @@
+{
+  "note": "集中平衡常量 · 虚构策划占位 · 战斗/成长/经济/关卡缩放统一从此表读取，调平衡只改本表（口径对齐 GDD 6.5 / 6.6 / 6.8）。",
+  "combat": {
+    "weak_mult": 1.30,
+    "resist_mult": 0.60,
+    "safety_margin": 1.15
+  },
+  "growth": {
+    "hero_atk_per_level": 0.12,
+    "weapon_atk_per_level": 0.08,
+    "wall_hp_per_level": 0.15
+  },
+  "level_cap": { "hero": 10, "wall": 10, "weapon": 10 },
+  "energy": {
+    "level_cap": 30,
+    "total_threshold": 465,
+    "early_ratio": 0.667
+  },
+  "economy": {
+    "hero_coin_per_level": 12,
+    "hero_essence_offset": 2,
+    "wall_weapon_coin_per_level": 18,
+    "duplicate_essence": 2
+  },
+  "stage_scale": {
+    "1":  { "hp": 1.00, "atk": 1.00 },
+    "2":  { "hp": 1.00, "atk": 1.00 },
+    "3":  { "hp": 1.15, "atk": 1.08 },
+    "4":  { "hp": 1.15, "atk": 1.08 },
+    "5":  { "hp": 1.30, "atk": 1.10 },
+    "6":  { "hp": 1.40, "atk": 1.15 },
+    "7":  { "hp": 1.40, "atk": 1.15 },
+    "8":  { "hp": 1.60, "atk": 1.20 },
+    "9":  { "hp": 1.60, "atk": 1.20 },
+    "10": { "hp": 1.80, "atk": 1.25 }
+  }
+}

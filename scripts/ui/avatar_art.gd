@@ -57,12 +57,14 @@ static func projectile_color(style_tag: String, eff_type: String = "") -> Color:
 		return PROJECTILE_COLORS[eff_type]
 	return PROJECTILE_DEFAULT
 
-## 英雄底板：深靛蓝半透底 + 稀有度色描边 + 职业色右下角标，中心 emoji。
+## 英雄底板：品级色暗底 + 稀有度色描边 + 职业色右下角标，中心优先立绘、无立绘回退 emoji。
 static func build_hero_avatar(data: Dictionary, size: Vector2) -> PanelContainer:
 	var rarity: int = int(data.get("rarity", 1))
 	var class_id: String = String(data.get("class", ""))
 	var emoji: String = String(data.get("emoji", "⭐"))
-	return _make_panel(size, emoji, rarity_color(rarity), 3, 12, class_color(class_id), true)
+	var portrait: String = String(data.get("portrait", ""))
+	var rarity_col := rarity_color(rarity)
+	return _make_panel(size, emoji, rarity_col, 3, 12, class_color(class_id), true, portrait, rarity_col.darkened(0.55))
 
 ## 怪物底板：按普通/精英/BOSS 分级描边与圆角，中心 emoji；无职业角标。
 static func build_enemy_avatar(data: Dictionary, size: Vector2) -> PanelContainer:
@@ -83,16 +85,18 @@ static func build_enemy_avatar(data: Dictionary, size: Vector2) -> PanelContaine
 	return _make_panel(size, emoji, border, bw, corner, Color.TRANSPARENT, false)
 
 ## 内部统一底板构造。badge_color 为右下角职业色圆点；badge_visible=false 时不画角标。
+## portrait_path 非空且资源存在时中心显示立绘，否则回退 emoji。
 static func _make_panel(
 	size: Vector2, emoji: String, border: Color, border_w: int,
-	corner: int, badge_color: Color, badge_visible: bool
+	corner: int, badge_color: Color, badge_visible: bool, portrait_path: String = "",
+	bg_color: Color = Color(0.10, 0.12, 0.20, 0.92)
 ) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = size
 	panel.size = size
 
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.10, 0.12, 0.20, 0.92)
+	sb.bg_color = bg_color
 	sb.border_color = border
 	sb.set_border_width_all(border_w)
 	sb.set_corner_radius_all(corner)
@@ -106,13 +110,25 @@ static func _make_panel(
 	inner.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.add_child(inner)
 
-	var lbl := Label.new()
-	lbl.text = emoji
-	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", clampi(int(size.x * 0.52), 20, 48))
-	inner.add_child(lbl)
+	var tex: Texture2D = null
+	if portrait_path != "" and ResourceLoader.exists(portrait_path):
+		tex = load(portrait_path) as Texture2D
+
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = 5 # STRETCH_MODE_KEEP_ASPECT_CENTERED
+		inner.add_child(tr)
+	else:
+		var lbl := Label.new()
+		lbl.text = emoji
+		lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", clampi(int(size.x * 0.52), 20, 48))
+		inner.add_child(lbl)
 
 	if badge_visible:
 		var badge := Panel.new()
