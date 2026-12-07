@@ -518,12 +518,13 @@ func _process_fire(delta: float) -> void:
 			t["exhausted"] = true
 
 func _nearest_enemy():
+	# 优先打最逼近墙的怪：敌人沿 y 递增向下压墙，y 越大越靠前，故取 y 最大者。
 	var best = null
-	var best_y := INF
+	var best_y := -INF
 	for e in enemies:
 		if e["dead"]:
 			continue
-		if e["node"].position.y < best_y:
+		if e["node"].position.y > best_y:
 			best_y = e["node"].position.y
 			best = e
 	return best
