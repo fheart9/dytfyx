@@ -1080,10 +1080,13 @@ func _on_skill_picked(card: Dictionary) -> void:
 		_apply_card(card)
 	get_tree().paused = false
 	_running = true
-	# 面板期间积压的精英/BOSS 额外触发，恢复后接着弹。
+	# 面板期间积压的精英/BOSS 额外触发，恢复后接着弹；额外牌选完回到本函数再续接能量升级。
 	if _extra_choice_pending:
 		_extra_choice_pending = false
 		_open_skill_choice()
+		return
+	# 续接结算打断前积攒的残余能量：够下一级就接着弹升级牌，避免等级被节流成每杀一只一级、残余经验不兑现。
+	_check_level_up()
 
 func _apply_card(card: Dictionary) -> void:
 	var t = _turret_by_id(String(card.get("hero_id", "")))
