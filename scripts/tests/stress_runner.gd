@@ -99,6 +99,7 @@ func _run_preset(cfg: Dictionary) -> void:
 		# 关闭主循环自动驱动，改由下方循环手动步进一帧；静默表现层避免 Tween 跨关悬空。
 		battle.set_process(false)
 		battle.perf_silent = true
+		battle.auto_replay = true
 		battle.show_floats = false
 
 		var outcome := { "victory": false, "finished": false }

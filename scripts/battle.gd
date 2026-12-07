@@ -80,6 +80,8 @@ var speed_mult: float = 1.0
 var show_floats: bool = true
 ## 压测静默钩子：无头批量压测时跳过纯表现 Tween / 临时节点，不影响数值与结算；默认 false。
 var perf_silent: bool = false
+## 自动化复验探针：仅无头压测 / 诊断脚本显式开启。开启后三选一自动选首张、并注册定时复验钩子（自动弹/关统计、自动切倍速、自动开暂停）；普通局默认关闭，绝不自动弹窗或切倍速。
+var auto_replay: bool = false
 
 var _spawn_timer: float = 0.0
 var _running: bool = true
@@ -103,8 +105,8 @@ func _ready() -> void:
 	_setup_level()
 	_build_hud()
 	_build_spawn_queue()
-	if _debug:
-		print("[debug] battle ready, is_debug_build=", OS.is_debug_build())
+	if auto_replay:
+		print("[auto-replay] hooks armed, is_debug_build=", OS.is_debug_build())
 		get_tree().create_timer(1.0).timeout.connect(_debug_open_stats)
 		get_tree().create_timer(8.0).timeout.connect(_debug_close_stats)
 		get_tree().create_timer(2.5).timeout.connect(_debug_toggle_speed)
@@ -1052,8 +1054,8 @@ func _open_skill_choice() -> void:
 	if options.is_empty():
 		_on_skill_picked({})
 		return
-	if _debug:
-		# 调试复验：自动选第一张，不弹出选牌面板，避免遮挡战斗画面。
+	if auto_replay:
+		# 自动化复验：自动选第一张，不弹出选牌面板（仅无头压测/诊断开启，普通局正常弹三选一）。
 		_on_skill_picked(options[0])
 		return
 	var scene := load("res://scenes/battle/skill_choice.tscn")

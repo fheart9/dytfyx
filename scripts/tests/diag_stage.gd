@@ -61,6 +61,7 @@ func _diag(preset: String, stage: int) -> void:
 	add_child(battle)
 	battle.set_process(false)
 	battle.perf_silent = true
+	battle.auto_replay = true
 	battle.show_floats = false
 
 	var outcome := { "victory": false, "finished": false }
