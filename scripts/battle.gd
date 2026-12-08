@@ -10,6 +10,9 @@ const MAX_TURRETS: int = 5
 const TURRET_Y := 1180.0
 
 const AvatarArt = preload("res://scripts/ui/avatar_art.gd")
+const HeroRig = preload("res://scripts/ui/hero_rig.gd")
+## 已接入 GDD 8.7 剪纸拆件战斗小人的英雄（试点：孙悟空）；其余英雄仍走程序化底板。
+const RIG_HEROES: Array[String] = ["sunwukong"]
 
 const STYLE_LABEL := {
 	"crit": "暴击流", "atk_speed": "迅疾流", "burn": "灼烧流", "control": "控场流",
@@ -85,6 +88,8 @@ var auto_replay: bool = false
 
 var _spawn_timer: float = 0.0
 var _running: bool = true
+## 镜头微震占用标记：避免技能帧连续触发时叠加位移把战场推歪。
+var _shake_busy: bool = false
 
 @onready var world: Node2D = $World
 @onready var hud: Control = $Hud
@@ -269,6 +274,18 @@ func _spawn_turret_node(turret: Dictionary) -> void:
 	ring.add_theme_stylebox_override("panel", ring_sb)
 	ring.position = Vector2(turret["pos"].x - 26.0, turret["pos"].y + 24.0)
 	world.add_child(ring)
+	# 已接入 8.7 拆件小人的英雄：走 Sprite2D + AnimationPlayer 立绘骨架，替换 64×64 程序化底板。
+	if RIG_HEROES.has(String(turret.get("id", ""))):
+		var rig = HeroRig.new()
+		rig.position = Vector2(turret["pos"].x, turret["pos"].y + 30.0)
+		world.add_child(rig)
+		if rig.is_available():
+			turret["node"] = rig
+			turret["rig"] = rig
+			rig.skill_frame.connect(_on_rig_skill_frame.bind(turret))
+			return
+		push_warning("[battle] 拆件小人不可用，回退程序化底板：" + String(turret.get("id", "")))
+		rig.queue_free()
 	var node: Control = AvatarArt.build_hero_avatar(data, size)
 	node.position = Vector2(turret["pos"].x - 32.0, turret["pos"].y - 32.0)
 	world.add_child(node)
@@ -408,6 +425,9 @@ func _process_idle(now: float) -> void:
 		var node = t.get("node")
 		if node == null or not is_instance_valid(node):
 			continue
+		# 拆件小人由 AnimationPlayer 的 idle 负责呼吸，不能再用整体缩放（会覆盖 0.36 装配比例）。
+		if _rig_of(t) != null:
+			continue
 		var bob := sin(now * 1.6 + float(t.get("idle_phase", 0.0)))
 		node.scale = Vector2.ONE * (1.0 + 0.03 * bob)
 
@@ -545,7 +565,11 @@ func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: fl
 	var proj_size := _projectile_size(style_tag)
 	_raise_muzzle(t, 6.0, 0.15)
 	var node := _make_projectile(String(t["data"].get("class", "")), style_tag, proj_color, proj_size)
-	node.position = t["pos"] - proj_size * 0.5
+	var spawn_pos: Vector2 = t["pos"]
+	var rig = _rig_of(t)
+	if rig != null:
+		spawn_pos = rig.fire_point_global()
+	node.position = spawn_pos - proj_size * 0.5
 	world.add_child(node)
 	projectiles.append({
 		"node": node, "target": target, "damage": damage,
@@ -837,9 +861,13 @@ func _hit_flash(pos: Vector2, color: Color) -> void:
 	tw.chain().tween_callback(f.queue_free)
 
 ## 技能起手→收招：炮台小幅上抬后回落（释放弹道紧随其后，构成三段表现）。
-## 出手前摇：炮台小幅上抬后回落（普攻 / 技能共用）。
+## 出手前摇：炮台小幅上抬后回落（普攻 / 技能共用）；拆件小人改由 AnimationPlayer 播 attack。
 func _raise_muzzle(t: Dictionary, depth: float, dur: float) -> void:
 	if perf_silent:
+		return
+	var rig = _rig_of(t)
+	if rig != null:
+		rig.play_attack()
 		return
 	var node = t.get("node")
 	if node == null or not is_instance_valid(node):
@@ -851,7 +879,32 @@ func _raise_muzzle(t: Dictionary, depth: float, dur: float) -> void:
 
 ## 技能起手→收招：幅度更大的上抬回落（释放弹道紧随其后，构成三段表现）。
 func _skill_raise(t: Dictionary) -> void:
+	if perf_silent:
+		return
+	var rig = _rig_of(t)
+	if rig != null:
+		rig.play_skill()
+		return
 	_raise_muzzle(t, 10.0, 0.27)
+
+## 取该炮台的拆件小人；未接入或已释放则返回 null，调用方回退到旧表现。
+func _rig_of(t: Dictionary):
+	var rig = t.get("rig", null)
+	if rig != null and is_instance_valid(rig) and rig.is_available():
+		return rig
+	return null
+
+## 技能释放帧的镜头微震（GDD 8.7.5，1~2px，仅表现层，不参与数值）。
+func _on_rig_skill_frame(_t: Dictionary) -> void:
+	if perf_silent or _shake_busy:
+		return
+	_shake_busy = true
+	var base: Vector2 = world.position
+	var tw := create_tween()
+	tw.tween_property(world, "position", base + Vector2(1.5, -1.0), 0.05)
+	tw.tween_property(world, "position", base + Vector2(-1.5, 1.0), 0.05)
+	tw.tween_property(world, "position", base, 0.05)
+	tw.chain().tween_callback(func(): _shake_busy = false)
 
 ## 按普攻流派定投射物形状尺寸：穿透细长、爆炸偏大、暴击稍大、连击偏小。
 func _projectile_size(style_tag: String) -> Vector2:
