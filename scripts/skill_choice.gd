@@ -33,6 +33,11 @@ func setup(options: Array, on_picked: Callable, battle: Node = null) -> void:
 	_build_ui()
 
 func _build_ui() -> void:
+	# 根节点是 Node2D 时锚点无效，必须显式撑满视口，否则面板只按最小尺寸贴在左上角。
+	position = Vector2.ZERO
+	size = get_viewport_rect().size
+	pivot_offset = size * 0.5
+
 	var mask := ColorRect.new()
 	mask.color = Color(0.05, 0.05, 0.15, 0.55)
 	mask.set_anchors_preset(Control.PRESET_FULL_RECT)

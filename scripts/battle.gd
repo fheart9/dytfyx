@@ -573,6 +573,7 @@ func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: fl
 	world.add_child(node)
 	projectiles.append({
 		"node": node, "target": target, "damage": damage,
+		"spawn": spawn_pos,
 		"proj_color": proj_color,
 		"shooter_id": String(t.get("id", "")),
 		"shooter_class": String(t["data"].get("class", "")),

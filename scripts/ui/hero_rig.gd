@@ -10,13 +10,14 @@ signal attack_frame
 signal skill_frame
 
 const ART_DIR := "res://assets/heroes/sunwukong/"
-## 设计稿 182 单位高 → 战场约 66px（炮台底板 64px 同尺寸）。
-const RIG_SCALE := 0.36
+## 设计稿 122 单位高（脚底到头顶，不含翎子）→ 按 GDD 12.1「屏高 8%」：1280×0.08/122 ≈ 0.84。
+const RIG_SCALE := 0.84
 ## 部件轴心（图像素坐标，与生成脚本一致）。
 const PIVOT_BODY := Vector2(42, 98)
 const PIVOT_HEAD := Vector2(46, 84)
 const PIVOT_ARM := Vector2(6, 13)
 const PIVOT_WEAPON := Vector2(34, 9)
+const PIVOT_FIST := Vector2(13, 13)
 ## 装配锚点（身体节点局部坐标 = 图像素 − 身体轴心(42,98)，y 向上为负）。
 const NECK := Vector2(0, -68)
 const SHOULDER := Vector2(21, -60)
@@ -31,6 +32,7 @@ var body: Sprite2D
 var head: Sprite2D
 var arm: Sprite2D
 var weapon: Sprite2D
+var fist: Sprite2D
 var fire_point: Node2D
 var anim: AnimationPlayer
 
@@ -65,6 +67,11 @@ func _build() -> void:
 	weapon = _sprite(tex_weapon, PIVOT_WEAPON, GRIP_IN_ARM, "Weapon")
 	weapon.rotation = 0.0
 	arm.add_child(weapon)
+	# 握拳压在棒上：先画棒再画拳，拳心落在握点，遮住棒身做出"手握"的层次（缺失不阻塞，作可选件）。
+	var tex_fist := _tex("fist.png")
+	if tex_fist != null:
+		fist = _sprite(tex_fist, PIVOT_FIST, GRIP_IN_ARM, "Fist")
+		arm.add_child(fist)
 	fire_point = Node2D.new()
 	fire_point.name = "FirePoint"
 	fire_point.position = TIP_IN_WEAPON

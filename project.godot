@@ -22,7 +22,7 @@ SaveManager="*res://scripts/save_manager.gd"
 [gui]
 
 ; 全局默认中文字体（Noto Sans SC / 思源黑体，SIL OFL 可商用）；各界面未单独覆盖字体，继承此默认
-theme/custom_font="res://fonts/NotoSansSC-Regular.ttf"
+theme/custom_font="res://fonts/MainFont.tres"
 
 [display]
 
@@ -43,3 +43,4 @@ shader_compiler/shader_cache/enabled=false
 [editor_plugins]
 
 enabled=PackedStringArray("ttsdk", "ttsdk.editor")
+

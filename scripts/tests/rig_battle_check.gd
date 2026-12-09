@@ -51,10 +51,15 @@ func _ready() -> void:
 	if shot_frame > 0:
 		var p: Dictionary = battle.projectiles[0]
 		var fp: Vector2 = rig.fire_point_global()
-		# 弹体按中心对齐、且本帧已按 620px/s 前进一帧（约 10px），故用中心点 + 24px 容差判定。
+		# 弹体按中心对齐、且出弹后已按 620px/s 前进，故用中心点 + 24px 容差判定。
 		var center: Vector2 = p["node"].position + p["node"].size * 0.5
-		var delta: float = center.distance_to(fp)
-		_check(delta <= 24.0, "弹道从棒尖 FirePoint 发出", "delta=%.1f" % delta)
+		var spawn: Vector2 = p.get("spawn", fp)
+		var delta: float = center.distance_to(spawn)
+		_check(delta <= 24.0, "弹道从出弹点直线飞出", "delta=%.1f" % delta)
+		# 出弹点应落在棒尖区域（而非炮台中心）：离脚下原点约 1 个身高的量级。
+		var tip_dist: float = spawn.distance_to(rig.global_position)
+		_check(tip_dist > 60.0 and tip_dist < 200.0, "出弹点在棒尖一侧（非炮台中心）",
+			"tip_dist=%.1f fp_now=%.1f" % [tip_dist, fp.distance_to(rig.global_position)])
 
 	# 技能走 skill_cast，且同帧多发子弹不会顶掉技能动画
 	t["skill_unlocked"] = true
