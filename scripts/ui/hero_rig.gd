@@ -22,7 +22,7 @@ const PIVOT_FIST := Vector2(13, 13)
 const PIVOT_ARM_B := Vector2(34, 13)
 ## 装配锚点（身体节点局部坐标 = 图像素 − 身体轴心(42,98)，y 向上为负）。
 const NECK := Vector2(0, -68)
-const SHOULDER := Vector2(21, -60)
+const SHOULDER := Vector2(30, -56)
 const GRIP_IN_ARM := Vector2(50, 0)
 ## 棒尖相对握点（武器图 96 宽、轴心 26 → 棒尖 +70）。
 const TIP_IN_WEAPON := Vector2(70, 0)
@@ -30,9 +30,10 @@ const TIP_IN_WEAPON := Vector2(70, 0)
 const GRIP_B_IN_WEAPON := Vector2(13, 0)
 const GRIP_B_ROT := 0.62
 
-## 待机基姿：手臂上抬约 43°，棒再抬 31.5° → 合计约 −74°，即「短棍竖握指上」。
-const ARM_BASE := -0.75
-const WEAPON_BASE := -0.55
+## 待机基姿：手臂上抬约 58°，棒再抬 30° → 合计约 −88°，棒身近乎竖直、贴身前举，
+## 不再斜向右侧伸出（避免"长杆戟"观感，也避免与相邻炮台打架）。
+const ARM_BASE := -1.02
+const WEAPON_BASE := -0.52
 
 var body: Sprite2D
 var head: Sprite2D
