@@ -156,7 +156,7 @@ GLOW = (120, 226, 238, 55)
 GLOW_LINE = (86, 208, 216, 165)
 SHADOW = (40, 26, 46, 60)
 
-LINE = 1.9       # 描边宽（设计单位；角色身高约 122，占 1.6%，4 倍超采样下按 2% 视觉厚度）
+LINE = 2.45      # 描边宽（设计单位；0.84 缩放下约 2px，对齐 GDD 12.1「描边 2% 屏高」）
 JIT = 0.22
 
 
@@ -415,24 +415,48 @@ def make_arm():
     return c, (6, 13)
 
 
-# ---------------- 金箍棒 ----------------
+# ---------------- 金箍棒（短棍：设计 96 长 22 粗，竖握指上） ----------------
 def make_weapon():
-    W, H = 132, 18
+    W, H = 96, 22
     c = Canvas(W, H)
-    paper_rrect(c, 2.0, 5.6, 130.0, 12.4, 3.2, GOLD, LINE, seed=81)
-    c.rrect(4.0, 6.6, 128.0, 8.6, 1.2, GOLD_L)
-    c.rrect(4.0, 10.2, 128.0, 11.4, 1.0, GOLD_D)
-    for x0, s in ((1.4, 6), (114.6, 9)):
-        paper_rrect(c, x0, 4.0, x0 + 15.6, 14.0, 3.4, RED, LINE, seed=s)
-        c.rrect(x0 + 2.2, 5.4, x0 + 13.2, 8.2, 1.4, (255, 138, 124, 255))
-        c.cut([(x0 + 5.8, 9.4), (x0 + 9.6, 9.4), (x0 + 9.6, 12.0), (x0 + 5.8, 12.0)])
-    c.cut([(58, 7.0), (59.6, 7.0), (59.6, 11.0), (58, 11.0)])
-    c.cut([(72, 7.0), (73.6, 7.0), (73.6, 11.0), (72, 11.0)])
-    # 握把
-    c.rrect(28.4, 4.4, 38.6, 13.6, 2.2, INK)
-    c.rrect(29.2, 5.2, 37.8, 12.8, 1.8, GOLD_L)
-    c.rrect(30.4, 6.4, 36.6, 11.6, 1.2, GOLD_D)
-    return c, (34, 9)
+    paper_rrect(c, 1.8, 6.4, 94.2, 16.6, 4.0, GOLD, LINE, seed=81)
+    c.rrect(4.2, 8.0, 91.8, 10.6, 1.4, GOLD_L)
+    c.rrect(4.2, 12.6, 91.8, 14.4, 1.2, GOLD_D)
+    # 两端红箍
+    for x0, s in ((0.8, 6), (82.6, 9)):
+        paper_rrect(c, x0, 4.4, x0 + 12.6, 18.6, 4.0, RED, LINE, seed=s)
+        c.rrect(x0 + 2.0, 6.2, x0 + 10.6, 9.6, 1.6, (255, 138, 124, 255))
+        c.cut([(x0 + 5.0, 11.6), (x0 + 8.2, 11.6), (x0 + 8.2, 15.4), (x0 + 5.0, 15.4)])
+    # 镂空刻孔
+    for xx in (40.0, 56.0, 70.0):
+        c.cut([(xx, 8.6), (xx + 2.0, 8.6), (xx + 2.0, 14.4), (xx, 14.4)])
+    # 握把（落在拳心处）
+    c.rrect(20.4, 5.2, 32.2, 17.8, 2.6, INK)
+    c.rrect(21.6, 6.4, 31.0, 16.6, 2.2, GOLD_L)
+    c.rrect(23.2, 8.0, 29.4, 15.0, 1.4, GOLD_D)
+    return c, (26, 11)
+
+
+# ---------------- 远侧手（左手：短前臂 + 拳，攥在棒身上） ----------------
+def make_arm_b():
+    W, H = 42, 26
+    c = Canvas(W, H)
+    # 袖子（与近侧手同款红衣，短一截：远侧手只露袖口与拳，避免远看像多出一根木棍）
+    paper_rrect(c, 2.0, 7.4, 24.0, 18.6, 5.0, RED, LINE, seed=91)
+    c.rrect(3.2, 8.4, 23.0, 11.6, 2.4, (255, 138, 124, 255))
+    c.cut([(9.0, 13.2), (13.6, 12.4), (14.2, 14.8), (9.4, 15.6)])
+    # 护腕
+    paper_rrect(c, 22.4, 5.4, 31.4, 20.6, 4.0, GOLD, LINE, seed=93)
+    c.rrect(23.4, 6.6, 30.4, 10.2, 2.0, GOLD_L)
+    # 拳
+    c.ellipse(34.6, 13.0, 7.6, 7.6, INK)
+    c.ellipse(34.6, 13.0, 6.5, 6.5, WHITE)
+    c.ellipse(34.6, 13.0, 5.8, 5.8, SKIN)
+    for xx in (31.8, 34.6, 37.4):
+        c.ellipse(xx, 10.0, 1.5, 1.3, INK)
+        c.ellipse(xx, 10.2, 1.1, 0.9, SKIN)
+    c.poly([(31.8, 16.0), (37.6, 15.6), (37.2, 17.2), (32.2, 17.6)], SKIN_D)
+    return c, (34, 13)
 
 
 # ---------------- 握拳（盖在棒上，做出「手握住」的层次） ----------------
@@ -472,6 +496,7 @@ build("head", make_head)
 build("arm", make_arm)
 build("weapon", make_weapon)
 build("fist", make_fist)
+build("arm_b", make_arm_b)
 
 
 class Img:
@@ -515,24 +540,28 @@ class Img:
 
 
 def composite(scale=4, bg=(214, 236, 246, 255), out="_preview.png"):
-    W, H = 4 * 118, 4 * 162
+    W, H = 4 * 150, 4 * 208
     img = Img(W, H, bg)
-    feet = (4 * 46, 4 * 152)
+    feet = (4 * 52, 4 * 190)
     img.paste(PARTS["body"], feet, 0.0, scale)
     img.paste(PARTS["head"], (feet[0], feet[1] - 68 * scale), 0.0, scale)
     shoulder = (feet[0] + 21 * scale, feet[1] - 60 * scale)
-    arm_rot = -0.42
+    arm_rot = -0.75
     img.paste(PARTS["arm"], shoulder, arm_rot, scale)
     hx = shoulder[0] + 50 * scale * math.cos(arm_rot)
     hy = shoulder[1] + 50 * scale * math.sin(arm_rot)
-    img.paste(PARTS["weapon"], (hx, hy), arm_rot, scale)
-    img.paste(PARTS["fist"], (hx, hy), arm_rot, scale)
+    wpn_rot = arm_rot - 0.55
+    img.paste(PARTS["weapon"], (hx, hy), wpn_rot, scale)
+    img.paste(PARTS["fist"], (hx, hy), wpn_rot, scale)
+    bx = hx - 13 * scale * math.cos(wpn_rot)
+    by = hy - 13 * scale * math.sin(wpn_rot)
+    img.paste(PARTS["arm_b"], (bx, by), wpn_rot + 0.62, scale)
     write_png(os.path.join(OUTPUT_DIR, out), W, H, img.px)
     print("preview", out, "ok")
 
 
 def sheet(scale=4, out="_sheet.png"):
-    order = ["body", "head", "arm", "weapon"]
+    order = ["body", "head", "arm", "weapon", "arm_b"]
     pad = 12
     total_w = sum(PARTS[n]["w"] * scale + pad for n in order) + pad
     total_h = max(PARTS[n]["h"] for n in order) * scale + pad * 2

@@ -8,8 +8,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	GameState.debug_reset_to_default()
 	GameState.debug_unlock_all()
-	GameState.set_team(["sunwukong", "houyi", "zhurong"])
-	GameState.hero_levels = { "sunwukong": 5, "houyi": 5, "zhurong": 5 }
+	GameState.set_team(["sunwukong", "houyi", "zhurong", "bastet", "loki"])
+	GameState.hero_levels = { "sunwukong": 5, "houyi": 5, "zhurong": 5, "bastet": 5, "loki": 5 }
 	GameState.stage_progress = 1
 	GameState.test_count_mult = 1
 	GameState.test_hp_mult = 1.0

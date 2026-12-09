@@ -29,6 +29,12 @@ func _ready() -> void:
 	battle.set_process(false)
 	battle.auto_replay = true
 	battle.show_floats = false
+	# 清掉实例化到 set_process(false) 之间（真实 dt 下）已经飞出去的在途弹体，
+	# 否则「首弹」可能是旧弹，位移早就超过一帧行程，delta 断言会假失败。
+	for p in battle.projectiles:
+		if p["node"] != null and is_instance_valid(p["node"]):
+			p["node"].queue_free()
+	battle.projectiles.clear()
 
 	var t: Dictionary = battle.turrets[0]
 	var rig = t.get("rig", null)
@@ -55,7 +61,7 @@ func _ready() -> void:
 		var center: Vector2 = p["node"].position + p["node"].size * 0.5
 		var spawn: Vector2 = p.get("spawn", fp)
 		var delta: float = center.distance_to(spawn)
-		_check(delta <= 24.0, "弹道从出弹点直线飞出", "delta=%.1f" % delta)
+		_check(delta <= 24.0, "弹道从出弹点直线飞出", "delta=%.1f frames=%d" % [delta, frames])
 		# 出弹点应落在棒尖区域（而非炮台中心）：离脚下原点约 1 个身高的量级。
 		var tip_dist: float = spawn.distance_to(rig.global_position)
 		_check(tip_dist > 60.0 and tip_dist < 200.0, "出弹点在棒尖一侧（非炮台中心）",

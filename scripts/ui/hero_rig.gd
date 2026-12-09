@@ -16,23 +16,30 @@ const RIG_SCALE := 0.84
 const PIVOT_BODY := Vector2(42, 98)
 const PIVOT_HEAD := Vector2(46, 84)
 const PIVOT_ARM := Vector2(6, 13)
-const PIVOT_WEAPON := Vector2(34, 9)
+const PIVOT_WEAPON := Vector2(26, 11)
 const PIVOT_FIST := Vector2(13, 13)
+## 远侧手（左手）轴心：拳心落在图内 (34,13)。
+const PIVOT_ARM_B := Vector2(34, 13)
 ## 装配锚点（身体节点局部坐标 = 图像素 − 身体轴心(42,98)，y 向上为负）。
 const NECK := Vector2(0, -68)
 const SHOULDER := Vector2(21, -60)
 const GRIP_IN_ARM := Vector2(50, 0)
-## 棒尖相对握点（武器图 132 宽、轴心 34）。
-const TIP_IN_WEAPON := Vector2(96, 0)
+## 棒尖相对握点（武器图 96 宽、轴心 26 → 棒尖 +70）。
+const TIP_IN_WEAPON := Vector2(70, 0)
+## 远侧手握点：沿棒身向棒尾方向偏 13 设计单位（双手叠握在下半段）。
+const GRIP_B_IN_WEAPON := Vector2(13, 0)
+const GRIP_B_ROT := 0.62
 
-## 待机基姿：手臂上抬约 24°（扛棒），动画在此基姿上摆动。
-const ARM_BASE := -0.42
+## 待机基姿：手臂上抬约 43°，棒再抬 31.5° → 合计约 −74°，即「短棍竖握指上」。
+const ARM_BASE := -0.75
+const WEAPON_BASE := -0.55
 
 var body: Sprite2D
 var head: Sprite2D
 var arm: Sprite2D
 var weapon: Sprite2D
 var fist: Sprite2D
+var arm_b: Sprite2D
 var fire_point: Node2D
 var anim: AnimationPlayer
 
@@ -65,13 +72,19 @@ func _build() -> void:
 	arm = _sprite(tex_arm, PIVOT_ARM, SHOULDER, "Arm")
 	body.add_child(arm)
 	weapon = _sprite(tex_weapon, PIVOT_WEAPON, GRIP_IN_ARM, "Weapon")
-	weapon.rotation = 0.0
+	weapon.rotation = WEAPON_BASE
 	arm.add_child(weapon)
 	# 握拳压在棒上：先画棒再画拳，拳心落在握点，遮住棒身做出"手握"的层次（缺失不阻塞，作可选件）。
 	var tex_fist := _tex("fist.png")
 	if tex_fist != null:
 		fist = _sprite(tex_fist, PIVOT_FIST, GRIP_IN_ARM, "Fist")
 		arm.add_child(fist)
+	# 远侧手：挂在武器下，随棒一起挥，双手始终握在棒身上（缺件不阻塞）。
+	var tex_arm_b := _tex("arm_b.png")
+	if tex_arm_b != null:
+		arm_b = _sprite(tex_arm_b, PIVOT_ARM_B, GRIP_B_IN_WEAPON, "ArmB")
+		arm_b.rotation = GRIP_B_ROT
+		weapon.add_child(arm_b)
 	fire_point = Node2D.new()
 	fire_point.name = "FirePoint"
 	fire_point.position = TIP_IN_WEAPON
@@ -128,21 +141,31 @@ func _make_idle() -> Animation:
 		[1.0, ARM_BASE - deg_to_rad(3.0) * _idle_amp],
 		[2.0, ARM_BASE + deg_to_rad(3.0) * _idle_amp],
 	])
+	# 竖握时棒随呼吸微摆 ±2°，避免整根棒僵成一根棍子。
+	_add_track(a, "Body/Arm/Weapon:rotation", [
+		[0.0, WEAPON_BASE + deg_to_rad(2.0) * _idle_amp],
+		[1.0, WEAPON_BASE - deg_to_rad(2.0) * _idle_amp],
+		[2.0, WEAPON_BASE + deg_to_rad(2.0) * _idle_amp],
+	])
 	return a
 
-## 普攻 0.3s：起手抬棒 → 0.08s 劈出（与弹道同帧，不延迟出弹）→ 收势。
+## 普攻 0.3s：起手回抽 → 0.08s 竖向劈下（与弹道同帧，不延迟出弹）→ 收势。
 func _make_attack() -> Animation:
 	var a := Animation.new()
 	a.length = 0.3
 	a.loop_mode = Animation.LOOP_NONE
 	_add_track(a, "Body/Arm:rotation", [
-		[0.0, ARM_BASE - deg_to_rad(18.0)],
-		[0.08, ARM_BASE + deg_to_rad(32.0)],
-		[0.18, ARM_BASE + deg_to_rad(14.0)],
+		[0.0, ARM_BASE - deg_to_rad(15.0)],
+		[0.08, ARM_BASE + deg_to_rad(26.0)],
+		[0.18, ARM_BASE + deg_to_rad(12.0)],
 		[0.3, ARM_BASE],
 	])
+	# 棒：竖直基姿 ±，先向后仰 14°，劈到 +48°（棒身横扫过顶）。
 	_add_track(a, "Body/Arm/Weapon:rotation", [
-		[0.0, deg_to_rad(-14.0)], [0.08, deg_to_rad(12.0)], [0.3, 0.0],
+		[0.0, WEAPON_BASE - deg_to_rad(14.0)],
+		[0.08, WEAPON_BASE + deg_to_rad(22.0)],
+		[0.18, WEAPON_BASE + deg_to_rad(8.0)],
+		[0.3, WEAPON_BASE],
 	])
 	_add_track(a, "Body:rotation", [
 		[0.0, 0.0], [0.08, deg_to_rad(-3.0)], [0.16, deg_to_rad(3.0)], [0.3, 0.0],
@@ -158,13 +181,15 @@ func _make_skill() -> Animation:
 	a.loop_mode = Animation.LOOP_NONE
 	_add_track(a, "Body/Arm:rotation", [
 		[0.0, ARM_BASE],
-		[0.2, ARM_BASE - deg_to_rad(45.0)],
-		[0.3, ARM_BASE + deg_to_rad(34.0)],
-		[0.45, ARM_BASE + deg_to_rad(22.0)],
+		[0.2, ARM_BASE - deg_to_rad(22.0)],
+		[0.3, ARM_BASE + deg_to_rad(26.0)],
+		[0.45, ARM_BASE + deg_to_rad(14.0)],
 		[0.6, ARM_BASE],
 	])
 	_add_track(a, "Body/Arm/Weapon:rotation", [
-		[0.0, 0.0], [0.2, deg_to_rad(-72.0)], [0.3, deg_to_rad(6.0)], [0.6, 0.0],
+		[0.0, WEAPON_BASE], [0.2, WEAPON_BASE - deg_to_rad(45.0)],
+		[0.3, WEAPON_BASE + deg_to_rad(28.0)], [0.45, WEAPON_BASE + deg_to_rad(10.0)],
+		[0.6, WEAPON_BASE],
 	])
 	_add_track(a, "Body:rotation", [
 		[0.0, 0.0], [0.2, deg_to_rad(-6.0)], [0.3, deg_to_rad(5.0)], [0.6, 0.0],

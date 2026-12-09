@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; 萌仙镇妖塔 — Godot 4.x 工程骨架（阶段1 占位，后续在编辑器内继续配置）
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -19,28 +24,24 @@ PaymentManager="*res://scripts/payment_manager.gd"
 AudioManager="*res://scripts/audio_manager.gd"
 SaveManager="*res://scripts/save_manager.gd"
 
-[gui]
-
-; 全局默认中文字体（Noto Sans SC / 思源黑体，SIL OFL 可商用）；各界面未单独覆盖字体，继承此默认
-theme/custom_font="res://fonts/MainFont.tres"
-
 [display]
 
 window/size/viewport_width=720
 window/size/viewport_height=1280
-window/handheld/orientation=1
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
-
-[rendering]
-
-; 抖音小游戏兼容要求：Compatibility 渲染器、WebGL2、ASTC/ETC2 纹理
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
-textures/vram_compression/import_etc2_astc=true
-shader_compiler/shader_cache/enabled=false
+window/handheld/orientation=1
 
 [editor_plugins]
 
 enabled=PackedStringArray("ttsdk", "ttsdk.editor")
 
+[gui]
+
+theme/custom_font="res://fonts/MainFont.tres"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+shader_compiler/shader_cache/enabled=false

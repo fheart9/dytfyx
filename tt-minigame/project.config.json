@@ -1,0 +1,26 @@
+{
+  "appid": "ttd48ca2314aff854002",
+  "engineInfos": [
+    {
+      "name": "godot",
+      "version": "4.5.2"
+    }
+  ],
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "__MACOSX"
+      },
+      {
+        "type": "file",
+        "value": ".gdignore"
+      }
+    ],
+    "include": []
+  },
+  "projectname": "萌仙镇妖塔",
+  "setting": {
+    "urlCheck": false
+  }
+}
