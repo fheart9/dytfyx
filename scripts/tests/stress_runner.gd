@@ -9,8 +9,9 @@ const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const DT: float = 1.0 / 60.0
 ## 新手基线队伍：3 名蓝色（rarity 1）基础进攻英雄。
 const WEAK_TEAM: Array[String] = ["bastet", "hermes", "zhurong"]
-## 单关兜底帧数（60fps × 120 秒游戏时间），防止卡死关卡无限循环。
-const MAX_FRAMES: int = 60 * 120
+## 单关兜底帧数（60fps × 420 秒游戏时间）。每关 200 只小怪、gap 约 1.2s，纯出怪约 240s，
+## 帧数必须覆盖整段出怪 + 清场，否则会误报 TIMEOUT。
+const MAX_FRAMES: int = 60 * 420
 
 ## 成型度档位（对齐 GDD 6.6 分段队伍成型度）：
 ## weak=初始 Lv1（新手段 1-2）；g3=Lv3/法宝2（成长段 3-4）；g5=Lv5/法宝3（中段 6-7）；
@@ -56,13 +57,14 @@ func _setup_loadout(cfg: Dictionary) -> void:
 ## 静态估算本关缩放后怪物理论总血量（用于和实际总伤害对比，判断勉强 / 碾压）。
 func _theory_hp(stage: int, hp_mult: float) -> int:
 	var lvl: Dictionary = DataRegistry.level_by_stage(stage)
+	var lvl_mult: float = float(lvl.get("hp_scale", 1.0))
 	var total: float = 0.0
 	for wave in lvl.get("waves", []):
 		var data: Dictionary = DataRegistry.enemy(String(wave.get("enemy", "")))
-		total += float(data.get("hp", 40)) * hp_mult * int(wave.get("count", 1))
+		total += float(data.get("hp", 40)) * hp_mult * lvl_mult * int(wave.get("count", 1))
 	var boss_id := String(lvl.get("boss_id", ""))
 	if boss_id != "":
-		total += float(DataRegistry.enemy(boss_id).get("hp", 40)) * hp_mult
+		total += float(DataRegistry.enemy(boss_id).get("hp", 40)) * hp_mult * lvl_mult
 	return int(total)
 
 ## 汇总编队面板稳态 DPS（基础攻击 / 基础间隔；不含局内攻速牌、暴击、burn、技能爆发与能量断档）。

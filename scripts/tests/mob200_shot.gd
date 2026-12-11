@@ -6,7 +6,7 @@ extends Node
 
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const OUT_DIR := "res://_shots/mob200/"
-const CHECKPOINTS: Array = [2.0, 20.0, 60.0, 120.0, 200.0]
+const CHECKPOINTS: Array = [3.0, 30.0, 90.0, 150.0, 230.0]
 
 var battle: Node
 

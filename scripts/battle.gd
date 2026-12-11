@@ -69,11 +69,15 @@ var energy_per_kill: float = 1.0
 ## 当前关卡段缩放倍率（血量 / 攻击），来自 balance.json 段缩放表。
 var _stage_hp_mult: float = 1.0
 var _stage_atk_mult: float = 1.0
-## 本关 hp_scale（levels.json）：怪量放大到 200 只后，用它把单只血量与金币等比压回去，
-## 保证本关总血量 / 总掉落与放大前一致。
+## 本关 hp_scale（levels.json）：直接作为单只小怪血量倍率，用来控制「普攻几发打死一只」。
+## 与金币脱钩——金币另用 gold_scale（默认回退 hp_scale），避免 200 只刷钱膨胀。
 var _level_hp_mult: float = 1.0
-## 金币累加器：单只金币已带小数（coin × hp_scale），累计后再向下取整，避免 200 只都取整成 0。
+## 本关金币倍率（levels.json gold_scale），缺省回退 hp_scale。
+var _level_gold_mult: float = 1.0
+## 金币累加器：单只金币已带小数（coin × gold_scale），累计后再向下取整，避免 200 只都取整成 0。
 var _gold_acc: float = 0.0
+## 本局累计的普攻/子弹命中次数（不含持续伤害），用于自检「平均几发打死一只」。
+var stat_hits: int = 0
 ## 本局实际挑战的关卡号（来自界面选关，缺省回退进度关）。
 var _run_stage: int = 1
 ## 整局共享的三选一刷新次数（开局 2 次）。
@@ -192,9 +196,12 @@ func _setup_level() -> void:
 	var scale: Variant = DataRegistry.balance_at("stage_scale.%d" % stage, {})
 	_stage_hp_mult = float(scale.get("hp", 1.0)) if scale is Dictionary else 1.0
 	_stage_atk_mult = float(scale.get("atk", 1.0)) if scale is Dictionary else 1.0
-	# 本关怪量缩放补偿（levels.json hp_scale）；缺省回退 ×1.0。
+	# 本关单只血量倍率（levels.json hp_scale）；缺省回退 ×1.0。
 	_level_hp_mult = maxf(0.0001, float(level.get("hp_scale", 1.0)))
+	# 金币倍率与血量解耦：优先 gold_scale，缺省回退 hp_scale（兼容旧数据）。
+	_level_gold_mult = maxf(0.0001, float(level.get("gold_scale", _level_hp_mult)))
 	_gold_acc = 0.0
+	stat_hits = 0
 	wall_max = GameState.wall_max_hp()
 	wall_hp = wall_max
 	# 能量标定：前 early_ratio 怪物贡献升满等级上限所需总能量（阈值线性 1..N，累计 465）。
@@ -768,6 +775,7 @@ func _apply_damage(e: Dictionary, amount: float, is_dot: bool, shooter_id: Strin
 		total_damage += final
 
 	if not is_dot:
+		stat_hits += 1
 		if final > 0.0:
 			_hit_shake(e)
 			_hit_flash_white(e)
@@ -849,8 +857,8 @@ func _kill_enemy(e: Dictionary, killed_by_player: bool) -> void:
 			tw.chain().tween_callback(node.queue_free)
 	if killed_by_player:
 		kills += 1
-		# 单只金币按本关 hp_scale 等比压缩（怪量 200 只），累计后取整，保证总掉落不膨胀。
-		_gold_acc += float(e["data"].get("coin", 8)) * _level_hp_mult
+		# 单只金币按本关 gold_scale 等比压缩（怪量 200 只），累计后取整，保证总掉落不膨胀。
+		_gold_acc += float(e["data"].get("coin", 8)) * _level_gold_mult
 		gold = int(_gold_acc)
 		energy_exp += energy_per_kill
 		_update_hud()
