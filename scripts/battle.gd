@@ -11,7 +11,11 @@ const TURRET_Y := 1180.0
 
 const AvatarArt = preload("res://scripts/ui/avatar_art.gd")
 const HeroRig = preload("res://scripts/ui/hero_rig.gd")
-## 已接入 GDD 8.7 剪纸拆件战斗小人的英雄（试点：孙悟空）；其余英雄仍走程序化底板。
+## 序列帧战斗小人（悟空 7 帧普攻序列图，6fps）；优先于拆件小人使用。
+const WkFramesRig = preload("res://scripts/ui/wk_frames_rig.gd")
+## 已接入序列帧小人的英雄。
+const FRAME_HEROES: Array[String] = ["sunwukong"]
+## 已接入 GDD 8.7 剪纸拆件战斗小人的英雄；其余英雄仍走程序化底板。
 const RIG_HEROES: Array[String] = ["sunwukong"]
 
 const STYLE_LABEL := {
@@ -264,16 +268,31 @@ func _turret_slot(index: int, count: int) -> Vector2:
 func _spawn_turret_node(turret: Dictionary) -> void:
 	var size := Vector2(64, 64)
 	var data: Dictionary = turret.get("data", {})
-	# 脚下职业色半透明底座光环（先加入，置于炮台底板下层）。
-	var cls_col := AvatarArt.class_color(String(data.get("class", "")))
-	var ring := Panel.new()
-	ring.custom_minimum_size = Vector2(52, 14)
-	var ring_sb := StyleBoxFlat.new()
-	ring_sb.bg_color = Color(cls_col.r, cls_col.g, cls_col.b, 0.30)
-	ring_sb.set_corner_radius_all(7)
-	ring.add_theme_stylebox_override("panel", ring_sb)
-	ring.position = Vector2(turret["pos"].x - 26.0, turret["pos"].y + 24.0)
-	world.add_child(ring)
+	var tid := String(turret.get("id", ""))
+	# 序列帧小人的法阵光环直接画在图里，再叠职业色底座会糊成一块脏红/脏蓝，故这类英雄不画底座。
+	if not FRAME_HEROES.has(tid):
+		# 脚下职业色半透明底座光环（先加入，置于炮台底板下层）。
+		var cls_col := AvatarArt.class_color(String(data.get("class", "")))
+		var ring := Panel.new()
+		ring.custom_minimum_size = Vector2(52, 14)
+		var ring_sb := StyleBoxFlat.new()
+		ring_sb.bg_color = Color(cls_col.r, cls_col.g, cls_col.b, 0.30)
+		ring_sb.set_corner_radius_all(7)
+		ring.add_theme_stylebox_override("panel", ring_sb)
+		ring.position = Vector2(turret["pos"].x - 26.0, turret["pos"].y + 24.0)
+		world.add_child(ring)
+	# 已接入 7 帧序列图（普攻动作）的英雄：直接贴图换帧，优先于拆件小人。
+	if FRAME_HEROES.has(String(turret.get("id", ""))):
+		var fr = WkFramesRig.new()
+		fr.position = Vector2(turret["pos"].x, turret["pos"].y + 30.0)
+		world.add_child(fr)
+		if fr.is_available():
+			turret["node"] = fr
+			turret["rig"] = fr
+			fr.skill_frame.connect(_on_rig_skill_frame.bind(turret))
+			return
+		push_warning("[battle] 序列帧小人不可用，回退拆件小人：" + String(turret.get("id", "")))
+		fr.queue_free()
 	# 已接入 8.7 拆件小人的英雄：走 Sprite2D + AnimationPlayer 立绘骨架，替换 64×64 程序化底板。
 	if RIG_HEROES.has(String(turret.get("id", ""))):
 		var rig = HeroRig.new()

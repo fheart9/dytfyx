@@ -70,7 +70,11 @@ func _ready() -> void:
 	# 技能走 skill_cast，且同帧多发子弹不会顶掉技能动画
 	t["skill_unlocked"] = true
 	battle._trigger_skill(t, { "type": "multishot", "extra_projectiles": 1 })
-	_check(rig.anim.current_animation == "skill_cast", "技能触发播放 skill_cast", rig.anim.current_animation)
+	# 悟空已换成 7 帧序列帧小人（无 AnimationPlayer），拆件小人仍有 anim；两种都要认
+	if rig.get("anim") != null:
+		_check(rig.anim.current_animation == "skill_cast", "技能触发播放 skill_cast", rig.anim.current_animation)
+	else:
+		_check(String(rig.get("_mode")) == "skill", "技能触发播放 skill 模式", String(rig.get("_mode")))
 	_check(battle.projectiles.size() >= 2, "连击技能同帧发出多发弹体", "n=%d" % battle.projectiles.size())
 
 	# 数值链路：普攻伤害仍按 atk/间隔走
