@@ -1,5 +1,5 @@
 {
-  "note": "每关小怪 200 只（waves.count 之和恒 200）。hp_scale=0.75：单只小怪血量 = 原始表血量 × 0.75 × 段缩放，使第 1 关平均单只约 56 血 —— 悟空(单发 18)约 3 发、普通蓝将(单发 10~13)约 4 发打死，不再一枪一个。gold_scale=改造前 hp_scale，仅用于金币摊薄，保证每关总掉落仍与 16 只口径一致，避免 200 只刷钱膨胀。",
+  "note": "每关小怪 200 只（waves.count 之和恒 200）。hp_scale 为该关单只基础倍率：单只血量 = 原始表血量 × hp_scale × 段缩放 × wave.hp_mult。wave.hp_mult 是关内爬坡系数（缺省 1.0），同一关后段波次更肉，抵消局内三选一带来的英雄成长，避免越打越空。第 1 关按开局 3 蓝（巴斯泰特/赫尔墨斯/祝融，合计 DPS 43.4）标定：平均单只约 33 血、每人约 3 发打死，整关 2 分半左右且不破墙。gold_scale 仅用于金币摊薄，与血量解耦，避免 200 只刷钱膨胀。",
   "levels": [
     {
       "id": "lv01",
@@ -12,24 +12,27 @@
       "waves": [
         {
           "enemy": "nian_shou",
-          "count": 63,
-          "gap": 1.2
+          "count": 80,
+          "gap": 0.75,
+          "hp_mult": 0.85
         },
         {
           "enemy": "chimei",
-          "count": 62,
-          "gap": 1.1
+          "count": 70,
+          "gap": 0.75,
+          "hp_mult": 1.0
         },
         {
-          "enemy": "yecha",
-          "count": 75,
-          "gap": 1.4
+          "enemy": "shanxiao",
+          "count": 50,
+          "gap": 0.75,
+          "hp_mult": 1.2
         }
       ],
       "reward_essence": 1,
       "reward_ore": 1,
-      "hp_scale": 0.75,
-      "gold_scale": 0.08004
+      "hp_scale": 0.7,
+      "gold_scale": 0.1
     },
     {
       "id": "lv02",
@@ -42,29 +45,33 @@
       "waves": [
         {
           "enemy": "nian_shou",
-          "count": 71,
-          "gap": 1.0
+          "count": 50,
+          "gap": 0.75,
+          "hp_mult": 0.9
         },
         {
           "enemy": "huyao",
-          "count": 59,
-          "gap": 0.9
+          "count": 60,
+          "gap": 0.72,
+          "hp_mult": 1.0
         },
         {
-          "enemy": "yecha",
-          "count": 35,
-          "gap": 1.3
+          "enemy": "chimei",
+          "count": 50,
+          "gap": 0.78,
+          "hp_mult": 1.15
         },
         {
-          "enemy": "gorgon",
-          "count": 35,
-          "gap": 1.3
+          "enemy": "shanxiao",
+          "count": 40,
+          "gap": 0.8,
+          "hp_mult": 1.3
         }
       ],
       "reward_essence": 1,
       "reward_ore": 1,
-      "hp_scale": 0.75,
-      "gold_scale": 0.08526
+      "hp_scale": 0.85,
+      "gold_scale": 0.1
     },
     {
       "id": "lv03",
@@ -313,3 +320,4 @@
     }
   ]
 }
+

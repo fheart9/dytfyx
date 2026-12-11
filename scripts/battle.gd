@@ -223,7 +223,8 @@ func _build_turrets() -> void:
 	turrets.clear()
 	var ids: Array = GameState.team.duplicate()
 	if ids.is_empty():
-		ids.append("sunwukong")
+		# 兜底也走开局三蓝，不再塞悟空（悟空是中期测试模板，不进首发）。
+		ids.append_array(GameState.STARTER_TEAM)
 	var count: int = mini(ids.size(), MAX_TURRETS)
 	for i in count:
 		var hero_id := String(ids[i])
@@ -334,8 +335,10 @@ func _build_spawn_queue() -> void:
 		var enemy_id: String = wave.get("enemy", "nian_shou")
 		var count: int = int(wave.get("count", 1)) * GameState.test_count_mult
 		var gap: float = float(wave.get("gap", 1.0))
+		# 关内爬坡：同一关的后段波次可以更肉（levels.json 的 wave.hp_mult，缺省 1.0）。
+		var wave_hp: float = float(wave.get("hp_mult", 1.0))
 		for i in count:
-			spawn_queue.append({ "id": enemy_id, "delay": 0.0 if i == 0 else gap })
+			spawn_queue.append({ "id": enemy_id, "hp_mult": wave_hp, "delay": 0.0 if i == 0 else gap })
 	if String(level.get("boss_id", "")) != "":
 		spawn_queue.append({ "id": level["boss_id"], "delay": 1.5 })
 
@@ -375,9 +378,9 @@ func _process_spawn(delta: float) -> void:
 	next["delay"] = float(next["delay"]) - delta
 	if float(next["delay"]) <= 0.0:
 		spawn_queue.pop_front()
-		_spawn_enemy(next["id"])
+		_spawn_enemy(next["id"], float(next.get("hp_mult", 1.0)))
 
-func _spawn_enemy(enemy_id: String) -> void:
+func _spawn_enemy(enemy_id: String, wave_hp_mult: float = 1.0) -> void:
 	var data := DataRegistry.enemy(enemy_id)
 	if data.is_empty():
 		return
@@ -413,7 +416,7 @@ func _spawn_enemy(enemy_id: String) -> void:
 	# BOSS 只有 1 只，不吃「按怪量摊薄」的 hp_scale，否则 BOSS 会变成一刀秒；
 	# 小怪（含波次里的精英）按 hp_scale 摊薄，保证关卡总血量守恒。
 	var mob_hp_mult: float = 1.0 if boss else _level_hp_mult
-	var hp := float(data.get("hp", 40)) * _stage_hp_mult * mob_hp_mult * GameState.test_hp_mult
+	var hp := float(data.get("hp", 40)) * _stage_hp_mult * mob_hp_mult * wave_hp_mult * GameState.test_hp_mult
 	var atk := float(data.get("atk", 6)) * _stage_atk_mult
 	enemies.append({
 		"node": node, "data": data, "boss": boss, "elite": elite,

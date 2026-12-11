@@ -1,27 +1,24 @@
 extends Node
-## 200 只/关 实跑取证：真实 battle.tscn 里跑第 1 关，按游戏时间节点连拍，
-## 记录 HUD（妖 x/200）、能量等级、单只血量等，用于核对「怪多但总血不变」。
+## 开局 3 蓝实跑取证：不改队伍、不拉等级，直接走默认存档状态进第 1 关，
+## 按游戏时间节点连拍，核对「3 个炮台 / 妖 x/200 / 时长 2 分半」。
 ## 注意：必须走真实时间（不能在一帧里连调多次 _process，会让表现层节点在同一帧被反复创建/释放并触发引擎崩溃）。
 ## 运行：Godot --path <proj> res://scenes/tests/mob200_shot.tscn --resolution 720x1280
 
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
-const OUT_DIR := "res://_shots/mob200/"
-const CHECKPOINTS: Array = [3.0, 30.0, 90.0, 150.0, 230.0]
+const OUT_DIR := "res://_shots/start3blue/"
+const CHECKPOINTS: Array = [3.0, 40.0, 100.0, 150.0]
 
 var battle: Node
 
 
 func _ready() -> void:
 	await get_tree().process_frame
+	# 走真实开局：只重置到出厂默认（3 蓝 Lv1），不 debug_unlock_all / 不 fill_team。
 	GameState.debug_reset_to_default()
-	GameState.debug_unlock_all()
-	GameState.debug_fill_team()
-	GameState.hero_levels = {}
-	for h in GameState.team:
-		GameState.hero_levels[String(h)] = 5
 	GameState.stage_progress = 1
 	GameState.test_count_mult = 1
 	GameState.test_hp_mult = 1.0
+	print("[start3blue] team=%s levels=%s" % [str(GameState.team), str(GameState.hero_levels)])
 
 	battle = load(BATTLE_SCENE).instantiate()
 	add_child(battle)
@@ -39,8 +36,8 @@ func _ready() -> void:
 		var first_hp := -1.0
 		if not battle.enemies.is_empty():
 			first_hp = float(battle.enemies[0]["max_hp"])
-		print("[mob200shot] t=%.0fs kills=%d/%d energy=%d wall=%d/%d 首怪max_hp=%.1f alive=%d" % [
+		print("[start3blue] t=%.0fs kills=%d/%d energy=%d wall=%d/%d 首怪max_hp=%.1f turrets=%d" % [
 			float(battle._battle_time), int(battle.kills), int(battle._total_mobs),
 			int(battle.energy_level), int(battle.wall_hp), int(battle.wall_max),
-			first_hp, battle.enemies.size()])
+			first_hp, battle.turrets.size()])
 	get_tree().quit(0)

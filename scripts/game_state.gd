@@ -30,8 +30,13 @@ var test_hp_mult: float = 1.0
 var stage_progress: int = 1
 ## 跨场景临时指定本次要挑战的关卡（0=未指定，按 stage_progress 走）；仅会话内有效，不写入存档。
 var pending_stage: int = 0
-var team: Array[String] = ["sunwukong"]
-var owned_heroes: Array[String] = ["sunwukong"]
+## 开局固定首发三蓝（战/射/法各一）：前两关不抽卡也能打，悟空改为中期测试模板不进首发。
+const STARTER_TEAM: Array[String] = ["bastet", "hermes", "zhurong"]
+## 存档结构版本：v2 起开局队伍为 3 蓝，旧档按迁移规则补齐（见 from_dict）。
+const SAVE_VERSION: int = 2
+var save_version: int = SAVE_VERSION
+var team: Array[String] = ["bastet", "hermes", "zhurong"]
+var owned_heroes: Array[String] = ["bastet", "hermes", "zhurong"]
 var hero_levels: Dictionary = {}
 var wall_level: int = 1
 var weapon_level: int = 1
@@ -144,6 +149,7 @@ func set_team(new_team: Array[String]) -> void:
 
 func to_dict() -> Dictionary:
 	return {
+		"save_version": SAVE_VERSION,
 		"coin": coin, "jade": jade, "stamina": stamina, "ticket": ticket,
 		"essence": essence, "ore": ore, "stage_progress": stage_progress,
 		"team": team, "owned_heroes": owned_heroes, "hero_levels": hero_levels,
@@ -154,6 +160,7 @@ func to_dict() -> Dictionary:
 	}
 
 func from_dict(d: Dictionary) -> void:
+	save_version = int(d.get("save_version", 1))
 	coin = int(d.get("coin", coin))
 	jade = int(d.get("jade", jade))
 	stamina = int(d.get("stamina", stamina))
@@ -174,6 +181,10 @@ func from_dict(d: Dictionary) -> void:
 	active_lineup = clampi(int(d.get("active_lineup", active_lineup)), 0, LINEUP_SLOT_COUNT - 1)
 	pity_counter = int(d.get("pity", pity_counter))
 	stamina_ts = int(d.get("stamina_ts", 0))
+	# v1 旧档开局只有悟空一只，v2 起固定 3 蓝首发，这里做一次性补齐。
+	if save_version < SAVE_VERSION:
+		_migrate_to_starter_team()
+		save_version = SAVE_VERSION
 	# 载入存档后按离线时长结算体力恢复（占位速率）；调试构建随后补满，不影响旁路。
 	apply_stamina_recovery()
 	# 调试构建载入存档后体力补满，避免测试时显示 0/被卡；正式 release 沿用存档值。
@@ -181,6 +192,19 @@ func from_dict(d: Dictionary) -> void:
 		stamina = max_stamina
 	resources_changed.emit()
 	team_changed.emit()
+
+## 旧档迁移：三名首发蓝将补进持有池；若队伍仍是旧的「单悟空/空队」，替换为 3 蓝首发。
+## 悟空不删（老档已持有就留着，方便继续用测试模板），只是不再占开局队伍。
+func _migrate_to_starter_team() -> void:
+	for hid in STARTER_TEAM:
+		if not owned_heroes.has(hid):
+			owned_heroes.append(hid)
+		hero_levels[hid] = int(hero_levels.get(hid, 1))
+	var is_old_default := team.is_empty() or (team.size() == 1 and team[0] == "sunwukong")
+	if is_old_default:
+		team = STARTER_TEAM.duplicate()
+		for hid in team:
+			hero_levels[hid] = int(hero_levels.get(hid, 1))
 
 func _lineup_from_dict(raw: Variant) -> void:
 	lineup_slots = [[], [], [], []]
@@ -480,13 +504,14 @@ func debug_reset_to_default() -> void:
 	essence = 0
 	ore = 0
 	stage_progress = 1
-	team = ["sunwukong"]
-	owned_heroes = ["sunwukong"]
-	hero_levels = { "sunwukong": 1 }
+	team = STARTER_TEAM.duplicate()
+	owned_heroes = STARTER_TEAM.duplicate()
+	hero_levels = { "bastet": 1, "hermes": 1, "zhurong": 1 }
 	wall_level = 1
 	weapon_level = 1
 	lineup_slots = [[], [], [], []]
 	active_lineup = 0
+	save_version = SAVE_VERSION
 	resources_changed.emit()
 	team_changed.emit()
 
