@@ -34,6 +34,15 @@ func setup(options: Array, on_picked: Callable, battle: Node = null) -> void:
 
 func _build_ui() -> void:
 	# 根节点是 Node2D 时锚点无效，必须显式撑满视口，否则面板只按最小尺寸贴在左上角。
+	# 场景里根节点是 full-rect 锚点（左右/上下不相等），此时直接赋值 size 会被引擎在
+	# _ready 之后覆写，并刷 "Nodes with non-equal opposite anchors..." 的 WARNING；
+	# 所以先把四个锚点归零，再显式设尺寸。
+	anchor_left = 0.0
+	anchor_top = 0.0
+	anchor_right = 0.0
+	anchor_bottom = 0.0
+	offset_left = 0.0
+	offset_top = 0.0
 	position = Vector2.ZERO
 	size = get_viewport_rect().size
 	pivot_offset = size * 0.5
