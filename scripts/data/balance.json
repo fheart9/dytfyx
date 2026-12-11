@@ -12,8 +12,8 @@
   },
   "level_cap": { "hero": 10, "wall": 10, "weapon": 10 },
   "energy": {
-    "level_cap": 30,
-    "total_threshold": 465,
+    "level_cap": 20,
+    "total_threshold": 210,
     "early_ratio": 0.667
   },
   "economy": {

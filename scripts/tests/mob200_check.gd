@@ -171,7 +171,11 @@ func _run_battle(stage: int) -> void:
 			"time=%.1fs（下限 %.0fs）" % [battle_time, MIN_SECONDS_STAGE1])
 	_ok(shots_per_kill >= 2.4 and shots_per_kill <= 4.2, "lv%02d 实跑约 3 发/只" % stage,
 		"总命中=%d 击杀=%d 平均 %.2f 发/只 首发怪 max_hp=%.1f" % [hits, kills_n, shots_per_kill, (seen_hp[0] if seen_hp.size() > 0 else -1.0)])
-	_ok(int(battle.energy_level) <= 30, "lv%02d 能量不越界" % stage, "energy=%d/%d 每只=%.2f" % [int(battle.energy_level), battle._energy_level_cap, float(battle.energy_per_kill)])
+	_ok(int(battle.energy_level) <= int(battle._energy_level_cap), "lv%02d 能量不越界" % stage,
+		"energy=%d/%d 每只=%.2f 三选一=%d 次" % [int(battle.energy_level), battle._energy_level_cap,
+			float(battle.energy_per_kill), int(battle.choice_count)])
+	print("[mob200] lv%02d 三选一节奏 弹出 %d 次 @击杀 %s" % [
+		stage, int(battle.choice_count), str(battle.choice_at_kills)])
 	_run[stage] = { "time": battle_time, "hp": lvl_hp_sum, "wall": wall_left, "shots": shots_per_kill, "victory": victory }
 	print("[mob200] lv%02d 明细 wall=%d/%d kills=%d gold=%d time=%.1fs 总血=%.0f 平均发数=%.2f" % [
 		stage, wall_left, int(battle.wall_max), kills_n, int(battle.gold), battle_time, lvl_hp_sum, shots_per_kill])

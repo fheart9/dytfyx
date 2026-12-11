@@ -60,12 +60,15 @@ var _battle_time: float = 0.0
 ## 仅调试构建：自动选牌、定时弹/关统计面板、延长飘字停留，便于自动化复验；正式包不生效。
 var _debug: bool = OS.is_debug_build()
 
-## 30 级能量条：击杀怪物掉能量汇入；每升 1 级弹一次三选一。
-const ENERGY_LEVEL_CAP: int = 30
+## 局内能量条：击杀怪物掉能量汇入；每升 1 级弹一次三选一。等级上限读 balance.json（缺省回退 20）。
+const ENERGY_LEVEL_CAP: int = 20
 var _energy_level_cap: int = ENERGY_LEVEL_CAP
 var energy_level: int = 0
 var energy_exp: float = 0.0
 var energy_per_kill: float = 1.0
+## 三选一弹出次数与各次弹出时的击杀数（供调参与自检复盘）。
+var choice_count: int = 0
+var choice_at_kills: Array[int] = []
 ## 当前关卡段缩放倍率（血量 / 攻击），来自 balance.json 段缩放表。
 var _stage_hp_mult: float = 1.0
 var _stage_atk_mult: float = 1.0
@@ -204,9 +207,10 @@ func _setup_level() -> void:
 	stat_hits = 0
 	wall_max = GameState.wall_max_hp()
 	wall_hp = wall_max
-	# 能量标定：前 early_ratio 怪物贡献升满等级上限所需总能量（阈值线性 1..N，累计 465）。
+	# 能量标定：前 early_ratio 怪物贡献升满等级上限所需总能量（阈值线性 1..N，累计 N(N+1)/2）。
 	_energy_level_cap = int(DataRegistry.balance_at("energy.level_cap", ENERGY_LEVEL_CAP))
-	var threshold: float = float(DataRegistry.balance_at("energy.total_threshold", 465.0))
+	var cap_sum := float(_energy_level_cap * (_energy_level_cap + 1)) * 0.5
+	var threshold: float = float(DataRegistry.balance_at("energy.total_threshold", cap_sum))
 	var early_ratio: float = float(DataRegistry.balance_at("energy.early_ratio", 0.667))
 	var total_mobs := 0
 	for wave in level.get("waves", []):
@@ -1148,6 +1152,8 @@ func _make_card(kind: String, t: Dictionary) -> Dictionary:
 func _open_skill_choice() -> void:
 	if not _running:
 		return
+	choice_count += 1
+	choice_at_kills.append(kills)
 	_running = false
 	get_tree().paused = true
 	var options := _roll_card_options()
