@@ -4,7 +4,7 @@ extends Control
 ## 货币与存档由 GameState / SaveManager 维护；界面与数值均为虚构占位。
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const DREAM_SCENE := "res://scenes/heroes/heroes.tscn"
+const DREAM_SCENE := "res://scenes/dreamspirit/dreamspirit.tscn"
 
 ## 每日精品免费刷新周期（秒，12 小时）；倒计时与金币刷新二期接逻辑
 const DAILY_REFRESH_SECONDS := 12 * 60 * 60

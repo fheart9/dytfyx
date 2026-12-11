@@ -225,10 +225,15 @@ func _refresh_hero_detail() -> void:
 	var atk := int(round(GameState.hero_atk(_selected)))
 	_hero_emoji.text = str(data.get("emoji", "?"))
 	_hero_name.text = "%s · %s（Lv.%d）" % [str(data.get("name", "?")), str(data.get("title", "")), lvl]
-	_hero_role.text = str(data.get("role", ""))
+	var cost_now := GameState.hero_upgrade_cost(_selected)
+	_hero_role.text = "%s　碎片 %d/%d　仙元 %d/%d" % [
+		str(data.get("role", "")),
+		GameState.hero_shards_of(_selected), int(cost_now["shard"]),
+		GameState.essence, int(cost_now["essence"]),
+	]
 	_hero_stat.text = "攻击 %d" % atk
 
-	if lvl >= GameState.HERO_LEVEL_CAP:
+	if lvl >= GameState.hero_level_cap():
 		_hero_next.text = "已达等级上限"
 		_hero_btn.text = "满级"
 		_hero_btn.disabled = true
@@ -236,8 +241,8 @@ func _refresh_hero_detail() -> void:
 		var next_atk := int(round(GameState.hero_atk_at(_selected, lvl + 1)))
 		var cost := GameState.hero_upgrade_cost(_selected)
 		_hero_next.text = "下级：攻击 %d" % next_atk
-		_hero_btn.text = "升级\n🪙%d 🌀%d" % [int(cost["coin"]), int(cost["essence"])]
-		_hero_btn.disabled = false
+		_hero_btn.text = "升级\n碎片%d 🌀%d" % [int(cost["shard"]), int(cost["essence"])]
+		_hero_btn.disabled = not GameState.hero_can_upgrade(_selected)
 
 func _refresh_global() -> void:
 	# 城墙

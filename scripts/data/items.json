@@ -1,11 +1,11 @@
 {
-  "note": "道具 / 资源 / 商品配置 · 虚构占位 · stamina=仙魄(闯关消耗)，essence=仙元(护卫升星材料)；payment_reserved/ad_offers 为预留，资质就绪后再接",
+  "note": "道具 / 资源 / 商品配置 · 虚构占位 · stamina=仙魄(闯关消耗)，essence=仙元(护卫升级材料，卡池产出)；payment_reserved/ad_offers 为预留，资质就绪后再接",
   "resources": [
-    { "id": "coin", "name": "金币", "emoji": "🪙", "desc": "局外养成通用货币" },
+    { "id": "coin", "name": "金币", "emoji": "🪙", "desc": "局外养成通用货币（城墙/法宝）" },
     { "id": "jade", "name": "仙玉", "emoji": "💎", "desc": "稀有货币，用于抽卡与礼包" },
     { "id": "stamina", "name": "仙魄", "emoji": "✨", "desc": "闯关挑战消耗" },
-    { "id": "ticket", "name": "召将券", "emoji": "🎫", "desc": "抽取神话护卫" },
-    { "id": "essence", "name": "仙元", "emoji": "🌀", "desc": "护卫升星材料" },
+    { "id": "ticket", "name": "召将券", "emoji": "🎫", "desc": "仙灵祈福消耗" },
+    { "id": "essence", "name": "仙元", "emoji": "🌀", "desc": "护卫升级材料（卡池产出）" },
     { "id": "ore", "name": "陨铁", "emoji": "🪨", "desc": "法宝强化材料" }
   ],
   "daily_goods": [
