@@ -69,6 +69,11 @@ var energy_per_kill: float = 1.0
 ## 当前关卡段缩放倍率（血量 / 攻击），来自 balance.json 段缩放表。
 var _stage_hp_mult: float = 1.0
 var _stage_atk_mult: float = 1.0
+## 本关 hp_scale（levels.json）：怪量放大到 200 只后，用它把单只血量与金币等比压回去，
+## 保证本关总血量 / 总掉落与放大前一致。
+var _level_hp_mult: float = 1.0
+## 金币累加器：单只金币已带小数（coin × hp_scale），累计后再向下取整，避免 200 只都取整成 0。
+var _gold_acc: float = 0.0
 ## 本局实际挑战的关卡号（来自界面选关，缺省回退进度关）。
 var _run_stage: int = 1
 ## 整局共享的三选一刷新次数（开局 2 次）。
@@ -187,6 +192,9 @@ func _setup_level() -> void:
 	var scale: Variant = DataRegistry.balance_at("stage_scale.%d" % stage, {})
 	_stage_hp_mult = float(scale.get("hp", 1.0)) if scale is Dictionary else 1.0
 	_stage_atk_mult = float(scale.get("atk", 1.0)) if scale is Dictionary else 1.0
+	# 本关怪量缩放补偿（levels.json hp_scale）；缺省回退 ×1.0。
+	_level_hp_mult = maxf(0.0001, float(level.get("hp_scale", 1.0)))
+	_gold_acc = 0.0
 	wall_max = GameState.wall_max_hp()
 	wall_hp = wall_max
 	# 能量标定：前 early_ratio 怪物贡献升满等级上限所需总能量（阈值线性 1..N，累计 465）。
@@ -312,12 +320,15 @@ func _spawn_turret_node(turret: Dictionary) -> void:
 
 func _build_spawn_queue() -> void:
 	spawn_queue.clear()
+	# 注意：_process_spawn 只在队首倒计时，因此 delay 必须是「相对上一只的间隔」，
+	# 不能写 gap * i（那样会累加成等差数列，200 只小怪会被拖成十几个小时）。
+	# 这里统一成相对间隔：波内第一只立即出，其后每只隔 gap 秒。
 	for wave in level.get("waves", []):
 		var enemy_id: String = wave.get("enemy", "nian_shou")
 		var count: int = int(wave.get("count", 1)) * GameState.test_count_mult
 		var gap: float = float(wave.get("gap", 1.0))
 		for i in count:
-			spawn_queue.append({ "id": enemy_id, "delay": gap * i })
+			spawn_queue.append({ "id": enemy_id, "delay": 0.0 if i == 0 else gap })
 	if String(level.get("boss_id", "")) != "":
 		spawn_queue.append({ "id": level["boss_id"], "delay": 1.5 })
 
@@ -392,7 +403,10 @@ func _spawn_enemy(enemy_id: String) -> void:
 		tw.tween_property(node, "modulate:a", 1.0, 0.4)
 		tw.tween_property(node, "scale", Vector2.ONE, 0.4)
 
-	var hp := float(data.get("hp", 40)) * _stage_hp_mult * GameState.test_hp_mult
+	# BOSS 只有 1 只，不吃「按怪量摊薄」的 hp_scale，否则 BOSS 会变成一刀秒；
+	# 小怪（含波次里的精英）按 hp_scale 摊薄，保证关卡总血量守恒。
+	var mob_hp_mult: float = 1.0 if boss else _level_hp_mult
+	var hp := float(data.get("hp", 40)) * _stage_hp_mult * mob_hp_mult * GameState.test_hp_mult
 	var atk := float(data.get("atk", 6)) * _stage_atk_mult
 	enemies.append({
 		"node": node, "data": data, "boss": boss, "elite": elite,
@@ -835,7 +849,9 @@ func _kill_enemy(e: Dictionary, killed_by_player: bool) -> void:
 			tw.chain().tween_callback(node.queue_free)
 	if killed_by_player:
 		kills += 1
-		gold += int(e["data"].get("coin", 8))
+		# 单只金币按本关 hp_scale 等比压缩（怪量 200 只），累计后取整，保证总掉落不膨胀。
+		_gold_acc += float(e["data"].get("coin", 8)) * _level_hp_mult
+		gold = int(_gold_acc)
 		energy_exp += energy_per_kill
 		_update_hud()
 		_check_level_up()

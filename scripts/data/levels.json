@@ -1,5 +1,5 @@
 {
-  "note": "关卡配置表 · 虚构占位 · waves 按顺序出怪；gap 为同波怪物出场间隔（秒）。节奏：每 5 关一组，前 4 关无 BOSS、第 5 关有 BOSS；每关 6 名精英，同关只取 1-2 个克制组，不杂糅五职业。",
+  "note": "关卡配置表 · 虚构占位 · 每关小怪固定 200 只（waves 按顺序出怪，count 之和恒为 200）；gap 为同波怪物出场间隔（秒）。hp_scale 为单只血量/金币缩放系数，用于在怪量放大后保持本关总血量与总掉落与原设计一致。节奏：每 5 关一组，前 4 关无 BOSS、第 5 关有 BOSS；每关 6 名精英，同关只取 1-2 个克制组，不杂糅五职业。",
   "levels": [
     {
       "id": "lv01",
@@ -12,22 +12,23 @@
       "waves": [
         {
           "enemy": "nian_shou",
-          "count": 5,
+          "count": 63,
           "gap": 1.2
         },
         {
           "enemy": "chimei",
-          "count": 5,
+          "count": 62,
           "gap": 1.1
         },
         {
           "enemy": "yecha",
-          "count": 6,
+          "count": 75,
           "gap": 1.4
         }
       ],
       "reward_essence": 1,
-      "reward_ore": 1
+      "reward_ore": 1,
+      "hp_scale": 0.08004
     },
     {
       "id": "lv02",
@@ -40,27 +41,28 @@
       "waves": [
         {
           "enemy": "nian_shou",
-          "count": 6,
+          "count": 71,
           "gap": 1.0
         },
         {
           "enemy": "huyao",
-          "count": 5,
+          "count": 59,
           "gap": 0.9
         },
         {
           "enemy": "yecha",
-          "count": 3,
+          "count": 35,
           "gap": 1.3
         },
         {
           "enemy": "gorgon",
-          "count": 3,
+          "count": 35,
           "gap": 1.3
         }
       ],
       "reward_essence": 1,
-      "reward_ore": 1
+      "reward_ore": 1,
+      "hp_scale": 0.08526
     },
     {
       "id": "lv03",
@@ -73,22 +75,23 @@
       "waves": [
         {
           "enemy": "chimei",
-          "count": 5,
+          "count": 77,
           "gap": 1.0
         },
         {
           "enemy": "wangliang",
-          "count": 4,
+          "count": 62,
           "gap": 1.1
         },
         {
           "enemy": "gorgon",
-          "count": 4,
+          "count": 61,
           "gap": 1.4
         }
       ],
       "reward_essence": 1,
-      "reward_ore": 1
+      "reward_ore": 1,
+      "hp_scale": 0.06505
     },
     {
       "id": "lv04",
@@ -101,27 +104,28 @@
       "waves": [
         {
           "enemy": "huyao",
-          "count": 8,
+          "count": 84,
           "gap": 0.8
         },
         {
           "enemy": "jiaogui",
-          "count": 5,
+          "count": 53,
           "gap": 1.1
         },
         {
           "enemy": "draugr",
-          "count": 3,
+          "count": 32,
           "gap": 1.3
         },
         {
           "enemy": "luocha",
-          "count": 3,
+          "count": 31,
           "gap": 1.3
         }
       ],
       "reward_essence": 1,
-      "reward_ore": 1
+      "reward_ore": 1,
+      "hp_scale": 0.09496
     },
     {
       "id": "lv05",
@@ -134,17 +138,18 @@
       "waves": [
         {
           "enemy": "chimei",
-          "count": 6,
+          "count": 100,
           "gap": 0.9
         },
         {
           "enemy": "luocha",
-          "count": 6,
+          "count": 100,
           "gap": 1.4
         }
       ],
       "reward_essence": 2,
-      "reward_ore": 2
+      "reward_ore": 2,
+      "hp_scale": 0.06
     },
     {
       "id": "lv06",
@@ -157,22 +162,23 @@
       "waves": [
         {
           "enemy": "jiaogui",
-          "count": 5,
+          "count": 91,
           "gap": 1.0
         },
         {
           "enemy": "mahoraga",
-          "count": 3,
+          "count": 55,
           "gap": 1.3
         },
         {
           "enemy": "ligui",
-          "count": 3,
+          "count": 54,
           "gap": 1.3
         }
       ],
       "reward_essence": 2,
-      "reward_ore": 1
+      "reward_ore": 1,
+      "hp_scale": 0.055
     },
     {
       "id": "lv07",
@@ -185,22 +191,23 @@
       "waves": [
         {
           "enemy": "wangliang",
-          "count": 5,
+          "count": 67,
           "gap": 0.9
         },
         {
           "enemy": "huyao",
-          "count": 6,
+          "count": 80,
           "gap": 0.7
         },
         {
           "enemy": "ligui",
-          "count": 4,
+          "count": 53,
           "gap": 1.4
         }
       ],
       "reward_essence": 2,
-      "reward_ore": 1
+      "reward_ore": 1,
+      "hp_scale": 0.07503
     },
     {
       "id": "lv08",
@@ -213,27 +220,28 @@
       "waves": [
         {
           "enemy": "huyao",
-          "count": 7,
+          "count": 74,
           "gap": 1.0
         },
         {
           "enemy": "jiaogui",
-          "count": 6,
+          "count": 63,
           "gap": 0.9
         },
         {
           "enemy": "huapi",
-          "count": 3,
+          "count": 32,
           "gap": 1.3
         },
         {
           "enemy": "shujing",
-          "count": 3,
+          "count": 31,
           "gap": 1.3
         }
       ],
       "reward_essence": 2,
-      "reward_ore": 2
+      "reward_ore": 2,
+      "hp_scale": 0.09521
     },
     {
       "id": "lv09",
@@ -246,17 +254,18 @@
       "waves": [
         {
           "enemy": "wangliang",
-          "count": 7,
+          "count": 108,
           "gap": 0.8
         },
         {
           "enemy": "shujing",
-          "count": 6,
+          "count": 92,
           "gap": 1.4
         }
       ],
       "reward_essence": 2,
-      "reward_ore": 2
+      "reward_ore": 2,
+      "hp_scale": 0.06504
     },
     {
       "id": "lv10",
@@ -269,27 +278,28 @@
       "waves": [
         {
           "enemy": "nian_shou",
-          "count": 6,
+          "count": 60,
           "gap": 1.0
         },
         {
           "enemy": "chimei",
-          "count": 8,
+          "count": 80,
           "gap": 0.8
         },
         {
           "enemy": "sandspirit",
-          "count": 3,
+          "count": 30,
           "gap": 1.3
         },
         {
           "enemy": "huangfeng",
-          "count": 3,
+          "count": 30,
           "gap": 1.3
         }
       ],
       "reward_essence": 3,
-      "reward_ore": 3
+      "reward_ore": 3,
+      "hp_scale": 0.1
     }
   ]
 }
