@@ -16,7 +16,9 @@ var ore: int = 0
 ## 抽卡保底计数：距上次出金档（rarity 5）累计抽取次数；占位保底阈值见 dreamspirit.gd。
 var pity_counter: int = 0
 
-## 英雄碎片：id -> 碎片数。抽到重复英雄转碎片，升卡等级的唯一卡牌材料（存档 v3 起）。
+## 英雄整卡：id -> 整卡数。蓝/紫/橙/红抽到直接给整卡，是英雄升级的卡牌材料（存档 v4 起）。
+var hero_cards: Dictionary = {}
+## 英雄碎片：id -> 碎片数。只有金档产出碎片，满 15 片自动合 1 张整卡（见 gacha.shards_per_card）。
 var hero_shards: Dictionary = {}
 ## 卡池累计抽数：测试期「抽 1 次升 1 级」，等级上限 6（见 dreamspirit.gd）。
 var pool_pulls: int = 0
@@ -37,8 +39,9 @@ var stage_progress: int = 1
 var pending_stage: int = 0
 ## 开局固定首发三蓝（战/射/法各一）：前两关不抽卡也能打，悟空改为中期测试模板不进首发。
 const STARTER_TEAM: Array[String] = ["bastet", "hermes", "zhurong"]
-## 存档结构版本：v2 起开局队伍为 3 蓝；v3 起新增英雄碎片与卡池累计抽数（旧档按默认值补齐）。
-const SAVE_VERSION: int = 3
+## 存档结构版本：v2 起开局队伍为 3 蓝；v3 起新增英雄碎片与卡池累计抽数；
+## v4 起英雄材料拆成「整卡 + 金档碎片」（旧 v3 碎片按 10 片/张折算成整卡）。
+const SAVE_VERSION: int = 4
 var save_version: int = SAVE_VERSION
 var team: Array[String] = ["bastet", "hermes", "zhurong"]
 var owned_heroes: Array[String] = ["bastet", "hermes", "zhurong"]
@@ -161,7 +164,7 @@ func to_dict() -> Dictionary:
 		"wall_level": wall_level, "weapon_level": weapon_level,
 		"lineup_slots": lineup_slots, "active_lineup": active_lineup,
 		"pity": pity_counter,
-		"hero_shards": hero_shards, "pool_pulls": pool_pulls,
+		"hero_shards": hero_shards, "hero_cards": hero_cards, "pool_pulls": pool_pulls,
 		"stamina_ts": stamina_ts,
 	}
 
@@ -188,11 +191,16 @@ func from_dict(d: Dictionary) -> void:
 	pity_counter = int(d.get("pity", pity_counter))
 	var saved_shards: Variant = d.get("hero_shards", {})
 	hero_shards = (saved_shards as Dictionary).duplicate() if saved_shards is Dictionary else {}
+	var saved_cards: Variant = d.get("hero_cards", {})
+	hero_cards = (saved_cards as Dictionary).duplicate() if saved_cards is Dictionary else {}
 	pool_pulls = int(d.get("pool_pulls", 0))
 	stamina_ts = int(d.get("stamina_ts", 0))
 	# v1 旧档开局只有悟空一只，v2 起固定 3 蓝首发，这里做一次性补齐。
 	if save_version < 2:
 		_migrate_to_starter_team()
+	# v3 只有碎片计数（非金 10 片/张、红 15、金 25），v4 起拆成整卡 + 金档碎片。
+	if save_version < 4:
+		_migrate_shards_to_cards()
 	if save_version < SAVE_VERSION:
 		save_version = SAVE_VERSION
 	# 载入存档后按离线时长结算体力恢复（占位速率）；调试构建随后补满，不影响旁路。
@@ -215,6 +223,29 @@ func _migrate_to_starter_team() -> void:
 		team = STARTER_TEAM.duplicate()
 		for hid in team:
 			hero_levels[hid] = int(hero_levels.get(hid, 1))
+
+## v3→v4 存档迁移：旧档只有碎片总数，按旧口径折成整卡。
+## 非金档（蓝紫橙红）旧值 10 片/张（红 15 片也给 1 张，剩余零头丢弃）；金档保留碎片，满 15 片当场兑成整卡。
+func _migrate_shards_to_cards() -> void:
+	var per_card := _shards_per_card()
+	var legacy_per := 10
+	var rest: Dictionary = {}
+	for key in hero_shards.keys():
+		var hid := str(key)
+		var n := int(hero_shards[key])
+		if n <= 0:
+			continue
+		var rarity := int(DataRegistry.hero(hid).get("rarity", 1))
+		if rarity >= 5:
+			var gold_cards := n / per_card
+			if gold_cards > 0:
+				hero_cards[hid] = hero_cards_of(hid) + gold_cards
+			rest[hid] = n % per_card
+		else:
+			var cards := n / legacy_per
+			if cards > 0:
+				hero_cards[hid] = hero_cards_of(hid) + cards
+	hero_shards = rest
 
 func _lineup_from_dict(raw: Variant) -> void:
 	lineup_slots = [[], [], [], []]
@@ -393,37 +424,60 @@ func wall_level_cap() -> int:
 func weapon_level_cap() -> int:
 	return int(DataRegistry.balance_at("level_cap.weapon", WEAPON_LEVEL_CAP))
 
-## 英雄升级费用（存档 v3 口径）：只吃「该英雄碎片 + 卡池产出的仙元」，金币不参与。
-## 测试期先用平铺值（每级 10 片 + 20 仙元），后续换曲线只改 balance.json 的 gacha.upgrade_*。
+## 金档碎片合成比例：15 片 = 1 张整卡（配置见 gacha.shards_per_card）。
+func _shards_per_card() -> int:
+	return maxi(1, int(DataRegistry.balance_at("gacha.shards_per_card", 15)))
+
+## 供界面显示「碎片 x/15」用的公开比例。
+func hero_shards_per_card() -> int:
+	return _shards_per_card()
+
+## 英雄升级费用（存档 v4 口径）：只吃「同名整卡 + 卡池产出的仙元」，金币不参与。
+## 测试期每级 1 张整卡 + 20 仙元，后续换曲线只改 balance.json 的 gacha.upgrade_card / upgrade_essence。
 func hero_upgrade_cost(_id: String) -> Dictionary:
-	var shard: int = int(DataRegistry.balance_at("gacha.upgrade_shard", 10))
+	var card: int = int(DataRegistry.balance_at("gacha.upgrade_card", 1))
 	var essence: int = int(DataRegistry.balance_at("gacha.upgrade_essence", 20))
-	return { "shard": shard, "essence": essence }
+	return { "card": card, "essence": essence }
+
+func hero_cards_of(id: String) -> int:
+	return int(hero_cards.get(id, 0))
+
+func add_hero_cards(id: String, amount: int) -> void:
+	if id == "" or amount <= 0:
+		return
+	hero_cards[id] = hero_cards_of(id) + amount
+	resources_changed.emit()
+
+func spend_hero_cards(id: String, amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if hero_cards_of(id) < amount:
+		return false
+	hero_cards[id] = hero_cards_of(id) - amount
+	resources_changed.emit()
+	return true
 
 func hero_shards_of(id: String) -> int:
 	return int(hero_shards.get(id, 0))
 
+## 金档碎片入账：满 shards_per_card 片自动合成 1 张整卡，余数留到下次。
 func add_hero_shards(id: String, amount: int) -> void:
 	if id == "" or amount <= 0:
 		return
-	hero_shards[id] = hero_shards_of(id) + amount
+	var per := _shards_per_card()
+	var total := hero_shards_of(id) + amount
+	var made := total / per
+	hero_shards[id] = total % per
+	if made > 0:
+		hero_cards[id] = hero_cards_of(id) + made
 	resources_changed.emit()
 
-func spend_hero_shards(id: String, amount: int) -> bool:
-	if amount <= 0:
-		return true
-	if hero_shards_of(id) < amount:
-		return false
-	hero_shards[id] = hero_shards_of(id) - amount
-	resources_changed.emit()
-	return true
-
-## 是否满足升级条件（等级上限 / 碎片 / 仙元），供界面显示按钮可用态。
+## 是否满足升级条件（等级上限 / 整卡 / 仙元），供界面显示按钮可用态。
 func hero_can_upgrade(id: String) -> bool:
 	if hero_level(id) >= hero_level_cap():
 		return false
 	var cost := hero_upgrade_cost(id)
-	if hero_shards_of(id) < int(cost["shard"]):
+	if hero_cards_of(id) < int(cost["card"]):
 		return false
 	return essence >= int(cost["essence"])
 
@@ -431,10 +485,10 @@ func try_upgrade_hero(id: String) -> Dictionary:
 	if hero_level(id) >= hero_level_cap():
 		return { "ok": false, "reason": "已达等级上限" }
 	var cost := hero_upgrade_cost(id)
-	if not spend_hero_shards(id, int(cost["shard"])):
-		return { "ok": false, "reason": "碎片不足（需 %d 片）" % int(cost["shard"]) }
+	if not spend_hero_cards(id, int(cost["card"])):
+		return { "ok": false, "reason": "整卡不足（需 %d 张）" % int(cost["card"]) }
 	if int(cost["essence"]) > 0 and not spend_resource("essence", int(cost["essence"])):
-		add_hero_shards(id, int(cost["shard"])) # 回滚碎片
+		add_hero_cards(id, int(cost["card"])) # 回滚整卡
 		return { "ok": false, "reason": "仙元不足" }
 	upgrade_hero_level(id)
 	return { "ok": true, "reason": "升级成功" }
@@ -495,7 +549,7 @@ func debug_unlock_all() -> void:
 		hero_levels[hid] = hero_levels.get(hid, 1)
 	team_changed.emit()
 
-## 材料拉满（仙魄回满上限，其余给大额测试值；另给每位持有英雄 100 片用于升卡验证）。
+## 材料拉满（仙魄回满上限，其余给大额测试值；非金英雄补 50 张整卡，金档补 100 片碎片）。
 func debug_fill_resources() -> void:
 	coin = 99999
 	jade = 99999
@@ -504,7 +558,10 @@ func debug_fill_resources() -> void:
 	essence = 99999
 	ore = 99999
 	for h in owned_heroes:
-		hero_shards[h] = hero_shards_of(h) + 100
+		if int(DataRegistry.hero(h).get("rarity", 1)) >= 5:
+			add_hero_shards(h, 100)
+		else:
+			add_hero_cards(h, 50)
 	resources_changed.emit()
 
 ## 按普攻流派去重取前 MAX_TEAM_SIZE 名英雄满编，便于一次核对多种炮台机制；不足时补已持有英雄。
@@ -554,6 +611,7 @@ func debug_reset_to_default() -> void:
 	lineup_slots = [[], [], [], []]
 	active_lineup = 0
 	hero_shards = {}
+	hero_cards = {}
 	pool_pulls = 0
 	pity_counter = 0
 	save_version = SAVE_VERSION

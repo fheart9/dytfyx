@@ -335,6 +335,10 @@ func _on_nav(key: String) -> void:
 	if key == "dream":
 		_goto_scene(DREAM_SCENE)
 		return
+	# 仙庭养成是整页场景（内容占满 720×1280），以覆盖层嵌入会被压缩成半屏，改为整页跳转。
+	if key == "court":
+		_goto_scene(UPGRADE_SCENE)
+		return
 	if _active == key:
 		_hide_panel()
 	else:
@@ -357,9 +361,15 @@ func _show_panel(key: String) -> void:
 		panel = _create_panel(key)
 		_panel_cache[key] = panel
 
+	# 旧面板立即摘除并释放：queue_free 是延迟释放，若同一缓存实例还挂在宿主下，
+	# 直接 add_child 会报 “already has a parent”，而 queue_free 又会把缓存实例一起销毁。
 	for c in _overlay_host.get_children():
+		if c == panel:
+			continue
+		_overlay_host.remove_child(c)
 		c.queue_free()
-	_overlay_host.add_child(panel)
+	if panel.get_parent() == null:
+		_overlay_host.add_child(panel)
 	_overlay.visible = true
 	_active = key
 	_refresh_nav_highlight()

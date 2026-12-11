@@ -1,8 +1,8 @@
 extends Control
 ## 仙灵祈福（抽卡）+ 萌仙图鉴。
-## 口径（GDD 第 8 章，2026-12-12 定版）：英雄占 50%、材料占 50%；
-## 测试期抽 1 次升 1 级卡池（上限 6 级）；每次出英雄固定给碎片，重复英雄也转碎片；
-## 英雄升级只吃「该英雄碎片 + 卡池产出的仙元」，金币不参与。
+## 口径（GDD 第 4.5 / 4.6 节，2026-12-12 定版）：英雄占 50%、材料占 50%；
+## 测试期抽 1 次升 1 级卡池（上限 6 级）；蓝/紫/橙/红出 1 张整卡，金出 1 片碎片（15 片合 1 张整卡）；
+## 英雄升级只吃「同名整卡 + 卡池产出的仙元」，金币不参与。
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 
@@ -230,10 +230,14 @@ func _make_entry(hero_data: Dictionary) -> Button:
 	btn.custom_minimum_size = Vector2(140, 78)
 	btn.add_theme_font_size_override("font_size", 14)
 	var level_text := "Lv.%d" % GameState.hero_level(hero_id)
-	var shard_text := "碎片%d" % GameState.hero_shards_of(hero_id)
+	var mat_text := ""
+	if int(hero_data.get("rarity", 1)) >= 5:
+		mat_text = "碎片%d/%d" % [GameState.hero_shards_of(hero_id), GameState.hero_shards_per_card()]
+	else:
+		mat_text = "整卡%d" % GameState.hero_cards_of(hero_id)
 	btn.text = "%s %s\n%s · %s" % [
 		String(hero_data.get("emoji", "?")), String(hero_data.get("name", "?")),
-		level_text, shard_text
+		level_text, mat_text
 	]
 	var rarity_col := RARITY_COLORS[rarity_idx] if owned else Color(0.5, 0.5, 0.5)
 	btn.modulate = Color(1, 1, 1) if owned else Color(0.5, 0.5, 0.5)
@@ -279,10 +283,19 @@ func _show_detail(hero_id: String) -> void:
 	_detail_box.add_child(meta)
 
 	var stats := Label.new()
-	stats.text = "攻击 %d　攻速 %.2fs　等级 Lv.%d　碎片 %d" % [
+	var rarity_val := int(hero_data.get("rarity", 1))
+	var mat_desc := ""
+	if rarity_val >= 5:
+		mat_desc = "碎片 %d/%d（%d 片合 1 张整卡）" % [
+			GameState.hero_shards_of(hero_id), GameState.hero_shards_per_card(),
+			GameState.hero_shards_per_card()
+		]
+	else:
+		mat_desc = "整卡 %d 张" % GameState.hero_cards_of(hero_id)
+	stats.text = "攻击 %d　攻速 %.2fs　等级 Lv.%d　%s" % [
 		int(hero_data.get("base_atk", 0)),
 		float(hero_data.get("attack_interval", 1.0)),
-		GameState.hero_level(hero_id), GameState.hero_shards_of(hero_id)
+		GameState.hero_level(hero_id), mat_desc
 	]
 	stats.add_theme_font_size_override("font_size", 18)
 	_detail_box.add_child(stats)
@@ -413,13 +426,23 @@ func _apply_slot(slot: Dictionary) -> Dictionary:
 	var hid := str(hero.get("id", ""))
 	var is_new := GameState.own_hero(hid)
 	var rarity := int(hero.get("rarity", 1))
-	var shard_table: Dictionary = _cfg().get("shard_per_rarity", {})
-	var shard := int(shard_table.get(str(rarity), 10))
-	GameState.add_hero_shards(hid, shard)
+	var got_cards := 0
+	var got_shards := 0
+	var made_cards := 0
+	if rarity >= 5:
+		got_shards = int(_cfg().get("gold_shards_per_pull", 1))
+		var cards_before := GameState.hero_cards_of(hid)
+		GameState.add_hero_shards(hid, got_shards)
+		made_cards = GameState.hero_cards_of(hid) - cards_before
+	else:
+		got_cards = int(_cfg().get("cards_per_pull", 1))
+		GameState.add_hero_cards(hid, got_cards)
 	return {
 		"kind": "hero", "id": hid, "name": str(hero.get("name", "")),
 		"emoji": str(hero.get("emoji", "")), "rarity": rarity,
-		"is_new": is_new, "shard": shard,
+		"is_new": is_new, "card": got_cards, "shard": got_shards, "made_card": made_cards,
+		"shard_have": GameState.hero_shards_of(hid),
+		"shard_need": GameState.hero_shards_per_card(),
 	}
 
 func _spend_for(count: int) -> bool:
@@ -675,11 +698,29 @@ func _make_result_card(r: Dictionary) -> PanelContainer:
 	name_lbl.modulate = col
 	v.add_child(name_lbl)
 
-	var shard_lbl := Label.new()
-	shard_lbl.text = "碎片 ×%d" % int(r.get("shard", 0))
-	shard_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	shard_lbl.add_theme_font_size_override("font_size", 14)
-	v.add_child(shard_lbl)
+	var gain_lbl := Label.new()
+	if int(r.get("shard", 0)) > 0:
+		gain_lbl.text = "碎片 ×%d" % int(r.get("shard", 0))
+	else:
+		gain_lbl.text = "整卡 ×%d" % int(r.get("card", 1))
+	gain_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gain_lbl.add_theme_font_size_override("font_size", 14)
+	v.add_child(gain_lbl)
+
+	if int(r.get("shard", 0)) > 0:
+		var prog_lbl := Label.new()
+		prog_lbl.text = "碎片 %d/%d" % [int(r.get("shard_have", 0)), int(r.get("shard_need", 15))]
+		prog_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		prog_lbl.add_theme_font_size_override("font_size", 13)
+		prog_lbl.modulate = Color(0.8, 0.8, 0.8)
+		v.add_child(prog_lbl)
+		if int(r.get("made_card", 0)) > 0:
+			var made_lbl := Label.new()
+			made_lbl.text = "合成整卡 ×%d" % int(r.get("made_card", 0))
+			made_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			made_lbl.add_theme_font_size_override("font_size", 13)
+			made_lbl.modulate = Color(1.0, 0.85, 0.35)
+			v.add_child(made_lbl)
 
 	var lvl_lbl := Label.new()
 	var hid := str(r.get("id", ""))

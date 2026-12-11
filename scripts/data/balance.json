@@ -22,14 +22,16 @@
     "duplicate_essence": 2
   },
   "gacha": {
-    "note": "卡池改造 · 对标《梦境护卫队》· 英雄占 50%，材料占 50%；测试期抽 1 次升 1 级卡池，上限 6 级",
+    "note": "卡池改造 · 对标《梦境护卫队》· 英雄占 50%，材料占 50%；测试期抽 1 次升 1 级卡池，上限 6 级；蓝紫橙红出整卡、金出碎片（15 片合 1 张）",
     "pool_max_level": 6,
     "pulls_per_level": 1,
     "pity_max": 50,
     "ten_min_rarity": 3,
-    "upgrade_shard": 10,
+    "upgrade_card": 1,
     "upgrade_essence": 20,
-    "shard_per_rarity": { "1": 10, "2": 10, "3": 10, "4": 15, "5": 25 },
+    "cards_per_pull": 1,
+    "gold_shards_per_pull": 1,
+    "shards_per_card": 15,
     "levels": [
       { "rarity": { "1": 40.0, "2": 10.0 } },
       { "rarity": { "1": 35.0, "2": 12.5, "3": 2.5 } },
