@@ -127,6 +127,9 @@ func _build_card(opt: Dictionary) -> PanelContainer:
 		var block := ColorRect.new()
 		block.color = accent.darkened(0.35)
 		block.custom_minimum_size = Vector2(180, 180)
+		# 立绘色块必须放行点击：ColorRect 默认 MOUSE_FILTER_STOP，会吃掉卡片 gui_input，
+		# 实跑表现为「点卡片图没反应、点文字才有反应」。
+		block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var em := Label.new()
 		em.text = String(opt.get("emoji", "⭐"))
 		em.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -158,7 +161,10 @@ func _build_card(opt: Dictionary) -> PanelContainer:
 	return panel
 
 func _on_card_input(event: InputEvent, opt: Dictionary) -> void:
+	# 真机（抖音小游戏）走 InputEventScreenTouch，桌面/Web 鼠标走 InputEventMouseButton，两条都要接。
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_on_choose(opt)
+	elif event is InputEventScreenTouch and event.pressed:
 		_on_choose(opt)
 
 func _update_reroll_btn() -> void:

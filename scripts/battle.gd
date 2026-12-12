@@ -48,9 +48,15 @@ var floats: Array = []
 var spawn_queue: Array = []
 var turrets: Array = []
 
+## 5 人血量制（v5）：战斗判负只看 5 名上阵英雄是否全灭，不再有塔血量。
+## wall_hp / wall_max / wall_shield 保留为「全队聚合视图」——存活英雄当前血量之和、全队血量上限之和、护盾和，
+## 供 HUD 与无头探针（stress_runner / mob200_check 等）沿用旧字段读数，语义已从「塔血」变为「全队血量」。
 var wall_hp: int = 100
 var wall_max: int = 100
 var wall_shield: int = 0
+
+## 怪物压到炮台前的停止线：到这里就不再前进，转为持续攻击最近的存活英雄。
+const ENEMY_STOP_Y := TURRET_Y - 130.0
 var gold: int = 0
 ## 本局累计统计：总伤害、击杀数（玩家击杀）。
 var total_damage: float = 0.0
@@ -92,6 +98,9 @@ var _extra_choice_pending: bool = false
 ## 队伍级常驻光环（由 aura 类技能解锁后累加，与普攻能量无关）。
 var _team_atk_mult: float = 0.0
 var _team_speed_mult: float = 0.0
+## 限时全队增益（雅典娜战阵等）：到点自动失效，与永久牌面加成分开记账。
+var _team_buff_atk: float = 0.0
+var _team_buff_until: float = 0.0
 
 ## 倍速：1.0 常规 / 2.0 双倍，作用于出怪、移动、子弹、冷却与计时。
 var speed_mult: float = 1.0
@@ -120,6 +129,7 @@ var _energy_bar: ColorRect
 var _speed_btn: Button
 var _stats_panel: Control = null
 var _pause_panel: Control = null
+var _exit_dlg: Control = null
 
 func _ready() -> void:
 	_build_background()
@@ -205,8 +215,10 @@ func _setup_level() -> void:
 	_level_gold_mult = maxf(0.0001, float(level.get("gold_scale", _level_hp_mult)))
 	_gold_acc = 0.0
 	stat_hits = 0
-	wall_max = GameState.wall_max_hp()
-	wall_hp = wall_max
+	# 血量不再取城墙值：炮台建好后按「英雄生命 × 等级成长」汇总，见 _sync_wall_view。
+	wall_max = 1
+	wall_hp = 1
+	wall_shield = 0
 	# 能量标定：前 early_ratio 怪物贡献升满等级上限所需总能量（阈值线性 1..N，累计 N(N+1)/2）。
 	_energy_level_cap = int(DataRegistry.balance_at("energy.level_cap", ENERGY_LEVEL_CAP))
 	var cap_sum := float(_energy_level_cap * (_energy_level_cap + 1)) * 0.5
@@ -265,9 +277,186 @@ func _build_turrets() -> void:
 			"burst_until": 0.0,
 			"burst_atk_mult": 0.0,
 			"burst_speed_mult": 0.0,
+			# 5 人血量制：每人独立血量与护盾，死亡即停火，5 人全灭判负。
+			"hp_max": maxi(1, GameState.hero_hp_at(hero_id, GameState.hero_level(hero_id))),
+			"hp": maxi(1, GameState.hero_hp_at(hero_id, GameState.hero_level(hero_id))),
+			"dead": false,
+			"shield": 0,
+			"shield_until": 0.0,
+			"dmg_reduce": 0.0,
+			"dmg_reduce_until": 0.0,
+			"hit_flash_until": 0.0,
+			"revive_charges": int(hero_data.get("skill", {}).get("charges", 0)),
+			"hp_bg": null,
+			"hp_fill": null,
+			"hp_label": null,
 		}
 		turrets.append(turret)
 		_spawn_turret_node(turret)
+		_spawn_turret_hp_bar(turret)
+	_sync_wall_view()
+
+## 炮台上方血量条 + 数值标签：5 人血量制下，玩家一眼看清谁快死了。
+func _spawn_turret_hp_bar(t: Dictionary) -> void:
+	var pos: Vector2 = t["pos"]
+	var bg := ColorRect.new()
+	bg.position = Vector2(pos.x - 33.0, pos.y - 78.0)
+	bg.size = Vector2(66, 9)
+	bg.color = Color(0.10, 0.09, 0.14, 0.85)
+	world.add_child(bg)
+	var fill := ColorRect.new()
+	fill.position = Vector2(pos.x - 32.0, pos.y - 77.0)
+	fill.size = Vector2(64, 7)
+	fill.color = Color(0.35, 0.88, 0.45)
+	world.add_child(fill)
+	var lbl := Label.new()
+	lbl.position = Vector2(pos.x - 44.0, pos.y - 96.0)
+	lbl.size = Vector2(88, 16)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.modulate = Color(1, 1, 1, 0.94)
+	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	lbl.add_theme_constant_override("outline_size", 3)
+	world.add_child(lbl)
+	t["hp_bg"] = bg
+	t["hp_fill"] = fill
+	t["hp_label"] = lbl
+	_update_turret_hp_bars()
+
+## 刷新炮台血条与「当前/上限」文字；阵亡显示「阵亡」并染红。
+func _update_turret_hp_bars() -> void:
+	for t in turrets:
+		if not is_instance_valid(t.get("hp_fill")):
+			continue
+		var hp_max: float = maxf(1.0, float(t.get("hp_max", 1)))
+		var ratio := clampf(float(t.get("hp", 0)) / hp_max, 0.0, 1.0)
+		t["hp_fill"].size.x = 64.0 * ratio
+		t["hp_fill"].color = Color(0.35, 0.88, 0.45) if ratio > 0.35 else Color(0.95, 0.35, 0.30)
+		var lbl: Label = t["hp_label"]
+		if bool(t.get("dead", false)):
+			lbl.text = "阵亡"
+			lbl.modulate = Color(1.0, 0.45, 0.45, 0.95)
+		else:
+			var sh := int(t.get("shield", 0))
+			lbl.text = "%d/%d" % [int(t.get("hp", 0)), int(t.get("hp_max", 0))]
+			if sh > 0:
+				lbl.text += " 🛡%d" % sh
+			lbl.modulate = Color(1, 1, 1, 0.94)
+
+## 全队聚合视图：把存活英雄血量汇总回 wall_hp / wall_max / wall_shield，保证旧探针读数不崩。
+func _sync_wall_view() -> void:
+	var hp := 0
+	var mx := 0
+	var sh := 0
+	for t in turrets:
+		mx += int(t.get("hp_max", 0))
+		if not bool(t.get("dead", false)):
+			hp += int(t.get("hp", 0))
+			sh += int(t.get("shield", 0))
+	wall_max = maxi(1, mx)
+	wall_hp = hp
+	wall_shield = sh
+
+func _alive_count() -> int:
+	var n := 0
+	for t in turrets:
+		if not bool(t.get("dead", false)):
+			n += 1
+	return n
+
+func _all_turrets_dead() -> bool:
+	if turrets.is_empty():
+		return false
+	return _alive_count() == 0
+
+## 找离怪物最近的存活英雄，作为它的攻击目标；全员阵亡返回 null。
+func _nearest_alive_turret(from: Vector2):
+	var best = null
+	var best_d := INF
+	for t in turrets:
+		if bool(t.get("dead", false)):
+			continue
+		var d: float = from.distance_squared_to(t["pos"])
+		if d < best_d:
+			best_d = d
+			best = t
+	return best
+
+## 英雄承伤：先吃护盾，再吃减伤，最后扣血；血量归零即阵亡并停火。
+func _damage_turret(t: Dictionary, damage: int) -> void:
+	if bool(t.get("dead", false)) or damage <= 0:
+		return
+	var remain := damage
+	var shield := int(t.get("shield", 0))
+	if shield > 0:
+		var absorbed: int = mini(shield, remain)
+		t["shield"] = shield - absorbed
+		remain -= absorbed
+	if remain > 0 and _now_sec() < float(t.get("dmg_reduce_until", 0.0)):
+		remain = maxi(1, int(ceil(float(remain) * (1.0 - float(t.get("dmg_reduce", 0.0))))))
+	if remain > 0:
+		t["hp"] = maxi(0, int(t.get("hp", 0)) - remain)
+		t["hit_flash_until"] = _now_sec() + 0.12
+		_spawn_float(Vector2(t["pos"].x, t["pos"].y - 106.0), "-%d" % remain, Color(1.0, 0.45, 0.42), 18)
+	_sync_wall_view()
+	if int(t.get("hp", 0)) <= 0:
+		_kill_turret(t)
+	else:
+		_update_turret_hp_bars()
+		_update_hud()
+
+## 英雄阵亡：停火、清技能循环、节点变灰下沉；最后一人倒下即判负。
+func _kill_turret(t: Dictionary) -> void:
+	if bool(t.get("dead", false)):
+		return
+	t["dead"] = true
+	t["hp"] = 0
+	t["energy"] = 0.0
+	t["shield"] = 0
+	t["skill_cd"] = 0.0
+	var node = t.get("node")
+	if node != null and is_instance_valid(node):
+		node.modulate = Color(0.52, 0.52, 0.60, 0.85)
+		if _rig_of(t) == null:
+			node.scale = Vector2(1.0, 0.80)
+			node.position.y += 12.0
+	_spawn_float(Vector2(t["pos"].x, t["pos"].y - 118.0), "阵亡", Color(0.95, 0.35, 0.35), 20)
+	_sync_wall_view()
+	_update_turret_hp_bars()
+	_update_hud()
+	if _all_turrets_dead():
+		_finish(false)
+
+## 治疗：不超过上限；阵亡英雄不吃治疗（只能靠复活）。
+func _heal_turret(t: Dictionary, amount: int) -> void:
+	if bool(t.get("dead", false)) or amount <= 0:
+		return
+	var before := int(t.get("hp", 0))
+	t["hp"] = mini(int(t.get("hp_max", 1)), before + amount)
+	var healed: int = int(t["hp"]) - before
+	if healed > 0:
+		_spawn_float(Vector2(t["pos"].x, t["pos"].y - 106.0), "+%d" % healed, Color(0.45, 0.95, 0.55), 18)
+
+## 复活：把一名阵亡英雄拉起来，按上限百分比回血；没有阵亡者返回 false。
+func _revive_one(hp_pct: float) -> bool:
+	for t in turrets:
+		if not bool(t.get("dead", false)):
+			continue
+		t["dead"] = false
+		t["hp"] = maxi(1, int(round(float(t.get("hp_max", 1)) * clampf(hp_pct, 0.05, 1.0))))
+		t["shield"] = 0
+		t["skill_cd"] = 0.0
+		var node = t.get("node")
+		if node != null and is_instance_valid(node):
+			node.modulate = Color(1, 1, 1, 1)
+			if _rig_of(t) == null:
+				node.position.y -= 12.0
+		_spawn_float(Vector2(t["pos"].x, t["pos"].y - 118.0), "复活！", Color(1.0, 0.88, 0.35), 22)
+		_sync_wall_view()
+		_update_turret_hp_bars()
+		_update_hud()
+		return true
+	return false
 
 ## 底部一排均匀排布炮台槽位。
 func _turret_slot(index: int, count: int) -> Vector2:
@@ -432,6 +621,9 @@ func _spawn_enemy(enemy_id: String, wave_hp_mult: float = 1.0) -> void:
 		"burn_until": 0.0, "burn_dps": 0.0,
 		"bob_phase": randf() * TAU, "spawn_at": _now_sec(),
 		"hp_bar": hp_bar, "hp_fill": bar_fill, "hp_w": hp_w,
+		# 停止线随机错开几像素，避免多只怪完全叠成一坨。
+		"stop_offset": randf_range(0.0, 26.0),
+		"atk_timer": randf_range(0.2, 0.9),
 		"dead": false
 	})
 
@@ -450,11 +642,24 @@ func _process_enemies(delta: float) -> void:
 			var bob := sin(now * freq + float(e["bob_phase"]))
 			e["node"].scale = Vector2.ONE * (1.0 + amp * bob)
 		if now < float(e["stun_until"]):
-			continue  # 被停顿，本帧不移动
-		var spd: float = e["speed"]
-		if now < float(e["slow_until"]):
-			spd *= (1.0 - float(e["slow_pct"]))
-		e["node"].position.y += spd * delta
+			continue  # 被停顿，本帧既不前进也不出手
+		# 5 人血量制：压到炮台前就停下，转为持续攻击最近的存活英雄（不再越界消失扣塔血）。
+		var stop_y: float = ENEMY_STOP_Y + float(e.get("stop_offset", 0.0))
+		if e["node"].position.y >= stop_y:
+			e["node"].position.y = stop_y
+			e["atk_timer"] = float(e.get("atk_timer", 0.0)) - delta
+			if float(e["atk_timer"]) <= 0.0:
+				var tgt = _nearest_alive_turret(Vector2(e["node"].position.x, stop_y))
+				if tgt == null:
+					continue
+				e["atk_timer"] = maxf(0.35, float(e["data"].get("atk_interval", 1.2)))
+				_damage_turret(tgt, int(round(float(e.get("atk", float(e["data"].get("atk", 6)))))))
+				_raise_hit_recoil(e)
+		else:
+			var spd: float = e["speed"]
+			if now < float(e["slow_until"]):
+				spd *= (1.0 - float(e["slow_pct"]))
+			e["node"].position.y += spd * delta
 		# 头顶血条跟随怪物体位并按剩余血量收窄。
 		if is_instance_valid(e["hp_bar"]):
 			var esz := float(e["data"].get("size", 44))
@@ -462,9 +667,19 @@ func _process_enemies(delta: float) -> void:
 			e["hp_bar"].position = Vector2(npos.x + esz * 0.5 - float(e["hp_w"]) * 0.5, npos.y - 10.0)
 			var ratio := clampf(float(e["hp"]) / float(e["max_hp"]), 0.0, 1.0)
 			e["hp_fill"].size.x = float(e["hp_w"]) * ratio
-		if e["node"].position.y > VIEW_H - 60.0:
-			_wall_hit(int(round(float(e.get("atk", float(e["data"].get("atk", 6)))))))
-			_kill_enemy(e, false)
+
+## 怪物出手的小顿挫：横向顶一下再回弹（y 由停止线每帧写死，只能用 x 做冲撞表现）。
+func _raise_hit_recoil(e: Dictionary) -> void:
+	if perf_silent:
+		return
+	var node = e.get("node")
+	if node == null or not is_instance_valid(node):
+		return
+	var base_x: float = float(e.get("base_x", node.position.x))
+	e["base_x"] = base_x
+	var tw := create_tween()
+	tw.tween_property(node, "position:x", base_x + 8.0, 0.07)
+	tw.tween_property(node, "position:x", base_x, 0.12)
 
 ## 炮台待机呼吸：轻微缩放脉动，相位错开避免齐步；不影响站位与开火逻辑。
 func _process_idle(now: float) -> void:
@@ -472,23 +687,27 @@ func _process_idle(now: float) -> void:
 		var node = t.get("node")
 		if node == null or not is_instance_valid(node):
 			continue
+		if bool(t.get("dead", false)):
+			continue
 		# 拆件小人由 AnimationPlayer 的 idle 负责呼吸，不能再用整体缩放（会覆盖 0.36 装配比例）。
 		if _rig_of(t) != null:
 			continue
 		var bob := sin(now * 1.6 + float(t.get("idle_phase", 0.0)))
 		node.scale = Vector2.ONE * (1.0 + 0.03 * bob)
 
+## 兼容旧调用：塔血量已废弃，这里按「平摊到全队」的老口径处理，避免残留调用打空判负。
+## 新逻辑一律走 _damage_turret(t, dmg)，由怪物指定打哪名英雄。
 func _wall_hit(damage: int) -> void:
-	var remain := damage
-	if wall_shield > 0:
-		var absorbed: int = mini(wall_shield, remain)
-		wall_shield -= absorbed
-		remain -= absorbed
-	wall_hp -= remain
-	_update_hud()
-	if wall_hp <= 0:
-		wall_hp = 0
+	var alive: Array = []
+	for t in turrets:
+		if not bool(t.get("dead", false)):
+			alive.append(t)
+	if alive.is_empty():
 		_finish(false)
+		return
+	var share: int = maxi(1, int(round(float(damage) / float(alive.size()))))
+	for t in alive:
+		_damage_turret(t, share)
 
 # ---------- 派生数值 ----------
 
@@ -500,6 +719,8 @@ func _is_burst(t: Dictionary) -> bool:
 
 func _atk_of(t: Dictionary) -> float:
 	var mult := 1.0 + 0.10 * int(t["atk_stack"]) + _team_atk_mult
+	if _now_sec() < _team_buff_until:
+		mult += _team_buff_atk
 	if _is_burst(t):
 		mult += float(t["burst_atk_mult"])
 	return float(t["atk_base"]) * mult
@@ -565,6 +786,8 @@ func _mods_of(t: Dictionary) -> Dictionary:
 
 func _process_fire(delta: float) -> void:
 	for t in turrets:
+		if bool(t.get("dead", false)):
+			continue  # 阵亡即停火，等辅助复活
 		# 能量恢复：耗尽后须回满才恢复普攻；普攻/流派牌不碰能量。
 		var energy: float = float(t["energy"])
 		if energy < float(t["energy_max"]):
@@ -999,6 +1222,8 @@ func _make_projectile(class_id: String, style_tag: String, color: Color, size: V
 
 func _process_skills(delta: float) -> void:
 	for t in turrets:
+		if bool(t.get("dead", false)):
+			continue  # 阵亡后技能循环停止
 		if not bool(t["skill_unlocked"]):
 			continue
 		var eff: Dictionary = t["data"].get("skill", {}).get("effect", {})
@@ -1051,6 +1276,8 @@ func _trigger_skill(t: Dictionary, eff: Dictionary) -> void:
 					"slow_pct": float(eff.get("slow_pct", 0.0)),
 					"slow_duration": float(eff.get("slow_duration", 0.0))
 				}, 1.0, false)
+			# 姜子牙「打神鞭·定」：眩晕单体时顺带奶一口血量最低的队友。
+			_heal_lowest(float(eff.get("heal_lowest", 0.0)))
 		"pierce":
 			if target != null:
 				_shoot(t, target, { "pierce": int(eff.get("pierce_count", 1)) }, float(eff.get("damage_mult", 1.15)), false)
@@ -1062,8 +1289,19 @@ func _trigger_skill(t: Dictionary, eff: Dictionary) -> void:
 					_shoot(t, target, {}, float(eff.get("split_mult", 0.6)), false)
 		"aura_atk", "aura_speed":
 			pass  # 常驻光环在解锁时累加，冷却到点无需重复触发
-		"shield":
+		"shield", "team_shield":
 			_apply_shield(eff)
+		"team_heal":
+			_apply_team_heal(eff)
+			# 天照治疗同时加攻：复用限时增益通道。
+			if float(eff.get("atk_mult", 0.0)) > 0.0:
+				_apply_team_buff(eff)
+		"team_buff":
+			_apply_team_buff(eff)
+		"revive":
+			_apply_revive(t, eff)
+		"taunt":
+			_apply_taunt(t, eff)
 		"burst":
 			t["burst_until"] = _now_sec() + float(eff.get("duration", 4.0))
 			t["burst_atk_mult"] = float(eff.get("atk_mult", 0.3))
@@ -1071,15 +1309,92 @@ func _trigger_skill(t: Dictionary, eff: Dictionary) -> void:
 		_:
 			pass
 
+## 护盾 / 治疗类技能统一作用在「人」身上（5 人血量制），不再补塔血。
+## 支持 team_shield（全员护盾 + 持续秒数）、heal_pct / regen_pct（按各自上限回血）。
 func _apply_shield(eff: Dictionary) -> void:
-	if wall_hp < wall_max:
-		var heal: int = int(round(float(wall_max) * float(eff.get("regen_pct", 0.08))))
-		wall_hp = mini(wall_max, wall_hp + heal)
-	else:
-		var cap: int = int(eff.get("shield_cap", 30))
-		wall_shield = mini(cap, wall_shield + int(round(float(wall_max) * 0.05)))
-	wall_shield = mini(int(eff.get("shield_cap", 30)), wall_shield)
+	var now := _now_sec()
+	var shield_amt := int(eff.get("shield", 0))
+	var heal_pct := float(eff.get("heal_pct", eff.get("regen_pct", 0.0)))
+	var duration := float(eff.get("duration", 6.0))
+	for t in turrets:
+		if bool(t.get("dead", false)):
+			continue
+		if heal_pct > 0.0:
+			_heal_turret(t, int(round(float(t.get("hp_max", 1)) * heal_pct)))
+		if shield_amt > 0:
+			t["shield"] = int(t.get("shield", 0)) + shield_amt
+			t["shield_until"] = now + duration
+	_sync_wall_view()
+	_update_turret_hp_bars()
 	_update_hud()
+
+## 全队回血（天照）：按各自生命上限的百分比回复。
+func _apply_team_heal(eff: Dictionary) -> void:
+	var pct := float(eff.get("heal_pct", 0.2))
+	for t in turrets:
+		if bool(t.get("dead", false)):
+			continue
+		_heal_turret(t, int(round(float(t.get("hp_max", 1)) * pct)))
+	_sync_wall_view()
+	_update_turret_hp_bars()
+	_update_hud()
+
+## 全队限时增益（雅典娜）：攻击加成走 _team_buff_atk，减伤下放到每名英雄。
+func _apply_team_buff(eff: Dictionary) -> void:
+	var now := _now_sec()
+	var dur := float(eff.get("duration", 5.0))
+	_team_buff_atk = float(eff.get("atk_mult", 0.0))
+	_team_buff_until = now + dur
+	var reduce := float(eff.get("dmg_reduce", 0.0))
+	if reduce > 0.0:
+		for t in turrets:
+			if bool(t.get("dead", false)):
+				continue
+			t["dmg_reduce"] = maxf(float(t.get("dmg_reduce", 0.0)), reduce)
+			t["dmg_reduce_until"] = now + dur
+
+## 复活（奥丁英灵殿）：拉起一名阵亡队友，按 charges 限次。
+func _apply_revive(t: Dictionary, eff: Dictionary) -> void:
+	if int(t.get("revive_charges", 0)) <= 0:
+		return
+	if _revive_one(float(eff.get("hp_pct", 0.5))):
+		t["revive_charges"] = int(t["revive_charges"]) - 1
+
+## 治疗量最低的存活队友（姜子牙伴生奶）。
+func _heal_lowest(pct: float) -> void:
+	if pct <= 0.0:
+		return
+	var best = null
+	var best_ratio := 1.01
+	for t in turrets:
+		if bool(t.get("dead", false)):
+			continue
+		var ratio := float(t.get("hp", 0)) / maxf(1.0, float(t.get("hp_max", 1)))
+		if ratio < best_ratio:
+			best_ratio = ratio
+			best = t
+	if best != null:
+		_heal_turret(best, int(round(float(best.get("hp_max", 1)) * pct)))
+		_sync_wall_view()
+		_update_turret_hp_bars()
+		_update_hud()
+
+## 嘲讽（李靖宝塔）：半径内怪物改打这名英雄，并在持续时间内给他减伤。
+func _apply_taunt(t: Dictionary, eff: Dictionary) -> void:
+	var radius := float(eff.get("radius", 120.0))
+	var dur := float(eff.get("duration", 3.0))
+	var now := _now_sec()
+	var reduce := float(eff.get("tower_reduce", 0.0))
+	if reduce > 0.0:
+		t["dmg_reduce"] = maxf(float(t.get("dmg_reduce", 0.0)), reduce)
+		t["dmg_reduce_until"] = now + dur
+	var center: Vector2 = t["pos"]
+	for e in enemies:
+		if e["dead"]:
+			continue
+		if e["node"].position.distance_to(center) <= radius:
+			e["stun_until"] = maxf(float(e.get("stun_until", 0.0)), now + dur)
+	_spawn_float(Vector2(t["pos"].x, t["pos"].y - 132.0), "镇！", Color(1.0, 0.85, 0.35), 24)
 
 # ---------- 三选一英雄牌 ----------
 
@@ -1226,6 +1541,10 @@ func _turret_by_id(hero_id: String):
 func _check_end() -> void:
 	if not _running:
 		return
+	# 5 人血量制：全队阵亡直接判负（不必等怪物清场）。
+	if _all_turrets_dead():
+		_finish(false)
+		return
 	if not spawn_queue.is_empty():
 		return
 	var any_alive := false
@@ -1270,13 +1589,13 @@ func _stage_material_reward() -> Dictionary:
 
 func _show_result(victory: bool, rewards: Dictionary) -> void:
 	var layer := Control.new()
-	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(layer)
+	_make_fullscreen(layer)
 
 	var mask := ColorRect.new()
 	mask.color = Color(0.05, 0.05, 0.12, 0.8)
-	mask.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(mask)
+	_make_fullscreen(mask)
 
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _card_stylebox())
@@ -1290,7 +1609,7 @@ func _show_result(victory: bool, rewards: Dictionary) -> void:
 	card.add_child(vb)
 
 	var title := Label.new()
-	title.text = "🎉 防线守住了" if victory else "💔 防线被攻破"
+	title.text = "🎉 妖潮击退" if victory else "💔 全员阵亡"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 34)
 	title.modulate = Color(1.0, 0.84, 0.20) if victory else Color(1.0, 0.6, 0.6)
@@ -1320,7 +1639,9 @@ func _show_result(victory: bool, rewards: Dictionary) -> void:
 
 	var stats := Label.new()
 	var stage_no := int(level.get("stage", _run_stage))
-	stats.text = "第 %d 关 · 击杀 %d · 剩余防线 %d/%d" % [stage_no, kills, wall_hp, wall_max]
+	stats.text = "第 %d 关 · 击杀 %d · 存活 %d/%d · 血量 %d/%d" % [
+		stage_no, kills, _alive_count(), turrets.size(), wall_hp, wall_max
+	]
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats.add_theme_font_size_override("font_size", 18)
 	stats.modulate = Color(0.75, 0.78, 0.85)
@@ -1457,13 +1778,14 @@ func _update_hud() -> void:
 	if not is_instance_valid(_wall_label):
 		return
 	var shield_text := ("  🛡%d" % wall_shield) if wall_shield > 0 else ""
-	_wall_label.text = "防线 %d/%d%s" % [wall_hp, wall_max, shield_text]
+	_wall_label.text = "存活 %d/%d · 血量 %d/%d%s" % [_alive_count(), turrets.size(), wall_hp, wall_max, shield_text]
 	_wave_label.text = "第 %d 关 · 妖 %d/%d" % [int(level.get("stage", _run_stage)), kills, _total_mobs]
 	_gold_label.text = "🪙 %d" % gold
 	if is_instance_valid(_wall_bar):
-		var ratio := clampf(float(wall_hp) / float(wall_max), 0.0, 1.0)
+		var ratio := clampf(float(wall_hp) / float(maxi(1, wall_max)), 0.0, 1.0)
 		_wall_bar.size.x = 240.0 * ratio
 		_wall_bar.color = Color(0.3, 0.85, 0.4) if ratio > 0.4 else Color(0.9, 0.3, 0.3)
+	_update_turret_hp_bars()
 	if is_instance_valid(_energy_label):
 		_energy_label.text = "能量 Lv.%d/%d" % [energy_level, _energy_level_cap]
 	if is_instance_valid(_energy_bar):
@@ -1512,9 +1834,9 @@ func _toggle_stats_panel() -> void:
 
 func _build_stats_panel() -> void:
 	var panel := Control.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
+	_make_fullscreen(panel)
 	_stats_panel = panel
 
 	var box := PanelContainer.new()
@@ -1614,8 +1936,23 @@ func _resume_battle() -> void:
 	if _pause_panel != null and is_instance_valid(_pause_panel):
 		_pause_panel.queue_free()
 		_pause_panel = null
+	_exit_dlg = null
 	get_tree().paused = false
 	_running = true
+
+## 全屏层统一入口：战斗根节点是 Node2D，顶级 Control 算不出父级锚点区尺寸，
+## 只设 anchors 会得到 0×0 遮罩；这里直接按视口尺寸铺满。
+func _make_fullscreen(c: Control) -> void:
+	c.anchor_left = 0.0
+	c.anchor_top = 0.0
+	c.anchor_right = 0.0
+	c.anchor_bottom = 0.0
+	c.offset_left = 0.0
+	c.offset_top = 0.0
+	c.offset_right = 0.0
+	c.offset_bottom = 0.0
+	c.position = Vector2.ZERO
+	c.size = get_viewport_rect().size
 
 func _card_stylebox() -> StyleBoxFlat:
 	# 8.4 定版：深靛蓝底 + 鎏金细边 + 圆角。
@@ -1634,15 +1971,15 @@ func _card_stylebox() -> StyleBoxFlat:
 
 func _build_pause_panel() -> void:
 	var panel := Control.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
+	_make_fullscreen(panel)
 	_pause_panel = panel
 
 	var mask := ColorRect.new()
 	mask.color = Color(0.05, 0.05, 0.12, 0.7)
-	mask.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.add_child(mask)
+	_make_fullscreen(mask)
 
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _card_stylebox())
@@ -1702,14 +2039,18 @@ func _add_toggle(parent: Container, label: String, on: bool, apply: Callable) ->
 	parent.add_child(btn)
 
 func _confirm_exit_dialog() -> void:
+	# 防重入：重复点「退出」不再叠第二层遮罩，否则上层 dim 会吃掉下层按钮的点击。
+	if _exit_dlg != null and is_instance_valid(_exit_dlg):
+		return
 	var dlg := Control.new()
-	dlg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dlg.process_mode = Node.PROCESS_MODE_ALWAYS
 	_pause_panel.add_child(dlg)
+	_make_fullscreen(dlg)
+	_exit_dlg = dlg
 	var dim := ColorRect.new()
 	dim.color = Color(0.0, 0.0, 0.0, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dlg.add_child(dim)
+	_make_fullscreen(dim)
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", _card_stylebox())
 	box.position = Vector2(120, 540)

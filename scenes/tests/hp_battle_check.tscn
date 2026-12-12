@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://chpbattle0check1"]
+
+[ext_resource type="Script" path="res://scripts/tests/hp_battle_check.gd" id="1_hpb"]
+
+[node name="HpBattleCheck" type="Node"]
+script = ExtResource("1_hpb")

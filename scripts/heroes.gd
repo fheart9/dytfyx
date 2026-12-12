@@ -649,7 +649,9 @@ func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	return card
 
 func _on_card_input(event: InputEvent, hero_id: String, unlocked: bool) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	var tapped := (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+		or (event is InputEventScreenTouch and event.pressed)
+	if tapped:
 		if unlocked:
 			_set_tip("「%s」详情页后续开放（占位）" % String(DataRegistry.hero(hero_id).get("name", "?")))
 		else:
