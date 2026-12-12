@@ -6,6 +6,7 @@ extends Node
 ## D. 养成口径 —— 升 1 级 = 1 张同名整卡 + 20 仙元，金币不参与；满 20 级拒绝。
 ## E. 存档口径 —— v3 旧碎片按 10 片/张折成整卡；金档碎片保留并兑整卡。
 ## F. UI 口径 —— 抽卡页可实例化，结果页与概率说明页能正常构建。
+## G. 弹窗口径 —— 弹窗内无吞点击节点；触摸/鼠标/「关闭」按钮三路都能关；返回按钮在顶栏左侧。
 ## 运行：Godot --headless --path <proj> res://scenes/tests/gacha_check.tscn
 
 const DREAM_SCENE := "res://scenes/dreamspirit/dreamspirit.tscn"
@@ -23,6 +24,7 @@ func _ready() -> void:
 	_test_upgrade()
 	_test_save_migration()
 	await _test_ui()
+	await _test_overlay_close()
 	# 还原内存态，避免污染调用方
 	GameState.from_dict(snapshot)
 	print("[gacha] fails=", _fails)
@@ -235,3 +237,106 @@ func _hero_count(applied: Array) -> int:
 		if str(r.get("kind", "")) == "hero":
 			n += 1
 	return n
+
+# ---------- G. 弹窗关闭（点空白 / 点关闭按钮 / 返回按钮位置） ----------
+
+func _test_overlay_close() -> void:
+	_reset_state()
+	GameState.ticket = 100
+	var dream := _dream()
+	add_child(dream)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var back_btn := _find_button(dream, "返回主城")
+	_ok(back_btn != null, "G 有「返回主城」按钮")
+	if back_btn != null:
+		var back_x := back_btn.get_global_rect().position.x
+		_ok(back_x < 200.0, "G 返回按钮在顶栏左侧", "x=%.0f" % back_x)
+
+	var applied: Array = dream.call("_pull_slots", 10)
+	dream.call("_show_result", applied, 10)
+	await get_tree().process_frame
+	var overlay: Control = dream.get("_overlay")
+	_ok(is_instance_valid(overlay), "G 结果弹窗已挂载")
+
+	var dim: ColorRect = overlay.get_child(0)
+	_ok(dim.mouse_filter == Control.MOUSE_FILTER_STOP, "G 全屏遮罩接管点击")
+	_ok(not dim.gui_input.get_connections().is_empty(), "G 遮罩已连关闭回调")
+	var center: CenterContainer = overlay.get_child(1)
+	var panel: PanelContainer = center.get_child(0)
+	_ok(panel.mouse_filter == Control.MOUSE_FILTER_STOP, "G 弹窗本体接管点击")
+	_ok(not panel.gui_input.get_connections().is_empty(), "G 弹窗本体已连关闭回调")
+	var vbox: VBoxContainer = panel.get_child(0)
+	_ok(vbox.mouse_filter == Control.MOUSE_FILTER_IGNORE, "G 弹窗容器不吞点击")
+	_ok(_find_button(panel, "关闭") != null, "G 有「关闭」按钮")
+
+	# 弹窗内除按钮外不得有节点吞点击，否则"点空白"必然没反应
+	var blockers := _blockers(panel)
+	_ok(blockers.is_empty(), "G 弹窗内无吞点击的节点", str(blockers))
+
+	# 关闭回调（触摸事件）
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	dream.call("_on_dim_input", touch)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_ok(not is_instance_valid(overlay), "G 触摸事件可关闭弹窗")
+
+	# 关闭回调（鼠标事件）
+	dream.call("_show_result", applied, 10)
+	await get_tree().process_frame
+	overlay = dream.get("_overlay")
+	var mb := InputEventMouseButton.new()
+	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.pressed = true
+	dream.call("_on_dim_input", mb)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_ok(not is_instance_valid(overlay), "G 鼠标事件可关闭弹窗")
+
+	# 「关闭」按钮
+	dream.call("_show_result", applied, 10)
+	await get_tree().process_frame
+	overlay = dream.get("_overlay")
+	var close_btn := _find_button(overlay, "关闭")
+	_ok(close_btn != null, "G 关闭按钮可定位")
+	if close_btn != null:
+		close_btn.emit_signal("pressed")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_ok(not is_instance_valid(overlay), "G 点「关闭」按钮可关闭")
+
+	# 概率说明页同样可关
+	dream.call("_open_probability")
+	await get_tree().process_frame
+	var prob: Control = dream.get("_overlay")
+	var prob_panel: PanelContainer = prob.get_child(1).get_child(0)
+	_ok(_blockers(prob_panel).is_empty(), "G 概率页无吞点击节点", str(_blockers(prob_panel)))
+	dream.call("_on_dim_input", touch)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_ok(not is_instance_valid(prob), "G 概率页可关闭")
+
+	dream.queue_free()
+	await get_tree().process_frame
+
+func _blockers(root: Node) -> Array:
+	var out: Array = []
+	for child in root.get_children():
+		var c := child as Control
+		if c == null:
+			continue
+		if not (c is Button) and c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			out.append(String(c.name) + ":" + str(c.get_class()))
+		out.append_array(_blockers(c))
+	return out
+
+func _find_button(node: Node, needle: String) -> Button:
+	for child in node.get_children():
+		if child is Button and (child as Button).text.contains(needle):
+			return child
+		var found: Button = _find_button(child, needle)
+		if found != null:
+			return found
+	return null

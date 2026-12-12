@@ -77,6 +77,14 @@ func _build_layout() -> void:
 	top_bar.add_theme_constant_override("separation", 12)
 	root.add_child(top_bar)
 
+	# 返回按钮放最左：顶栏右侧会被抖音开发者工具的浮动工具条（⌄ ◎）盖住，点不到。
+	var back := Button.new()
+	back.text = "← 返回主城"
+	back.custom_minimum_size = Vector2(150, 48)
+	back.add_theme_font_size_override("font_size", 18)
+	back.pressed.connect(_goto_main)
+	top_bar.add_child(back)
+
 	var title := Label.new()
 	title.text = "仙灵祈福"
 	title.add_theme_font_size_override("font_size", 30)
@@ -89,12 +97,6 @@ func _build_layout() -> void:
 	_resource_label = Label.new()
 	_resource_label.add_theme_font_size_override("font_size", 16)
 	top_bar.add_child(_resource_label)
-
-	var back := Button.new()
-	back.text = "返回主城"
-	back.add_theme_font_size_override("font_size", 18)
-	back.pressed.connect(_goto_main)
-	top_bar.add_child(back)
 
 	# 卡池面板
 	var panel := PanelContainer.new()
@@ -531,7 +533,10 @@ func _make_overlay_base(title_text: String) -> VBoxContainer:
 	_overlay.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(660, 0)
+	panel.custom_minimum_size = Vector2(600, 0)
+	# 弹窗本体的空白区也要能关：PanelContainer 默认 STOP 会吞掉点击，这里主动接管。
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.gui_input.connect(_on_dim_input)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.10, 0.11, 0.16)
 	sb.border_color = Color(0.85, 0.72, 0.35)
@@ -543,6 +548,8 @@ func _make_overlay_base(title_text: String) -> VBoxContainer:
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
+	# 容器默认 STOP 会把弹窗内部空白也吃掉，全部改成 IGNORE 让点击落到 panel 上。
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(vbox)
 
 	var title := Label.new()
@@ -554,9 +561,14 @@ func _make_overlay_base(title_text: String) -> VBoxContainer:
 	return vbox
 
 func _on_dim_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		_clear_overlay()
-	elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+	# 鼠标（编辑器/网页）与触摸（抖音小游戏）两路都接：任一处按下即关闭弹窗。
+	var pressed := false
+	if event is InputEventMouseButton:
+		pressed = (event as InputEventMouseButton).pressed
+	elif event is InputEventScreenTouch:
+		pressed = (event as InputEventScreenTouch).pressed
+	if pressed:
+		print("[gacha] overlay closed by tap")
 		_clear_overlay()
 
 func _show_result(applied: Array, count: int) -> void:
@@ -576,6 +588,7 @@ func _show_result(applied: Array, count: int) -> void:
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(grid)
 	for r in heroes:
 		grid.add_child(_make_result_card(r))
@@ -590,6 +603,7 @@ func _show_result(applied: Array, count: int) -> void:
 	var mat_row := HBoxContainer.new()
 	mat_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	mat_row.add_theme_constant_override("separation", 14)
+	mat_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(mat_row)
 	if mats.is_empty():
 		var none := Label.new()
@@ -601,18 +615,33 @@ func _show_result(applied: Array, count: int) -> void:
 		for m in merged:
 			mat_row.add_child(_make_mat_chip(m))
 
+	var action_row := HBoxContainer.new()
+	action_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	action_row.add_theme_constant_override("separation", 12)
+	action_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(action_row)
+
 	var again := Button.new()
 	again.text = "继续召将 · 10 次"
-	again.custom_minimum_size = Vector2(0, 62)
+	again.custom_minimum_size = Vector2(360, 62)
+	again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	again.add_theme_font_size_override("font_size", 22)
 	again.pressed.connect(func():
 		_clear_overlay()
 		_on_ten()
 	)
-	vbox.add_child(again)
+	action_row.add_child(again)
+
+	# 显式关闭按钮：手机上"点空白"不好命中时可以直接点它返回。
+	var close_btn := Button.new()
+	close_btn.text = "关闭"
+	close_btn.custom_minimum_size = Vector2(150, 62)
+	close_btn.add_theme_font_size_override("font_size", 22)
+	close_btn.pressed.connect(_clear_overlay)
+	action_row.add_child(close_btn)
 
 	var hint := Label.new()
-	hint.text = "点击空白处关闭"
+	hint.text = "点「关闭」或弹窗任意空白处返回"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.modulate = Color(0.6, 0.6, 0.65)
@@ -635,6 +664,7 @@ func _merge_materials(mats: Array) -> Array:
 
 func _make_mat_chip(m: Dictionary) -> PanelContainer:
 	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.16, 0.18, 0.24)
 	sb.border_color = Color(0.35, 0.38, 0.48)
@@ -644,6 +674,7 @@ func _make_mat_chip(m: Dictionary) -> PanelContainer:
 	panel.add_theme_stylebox_override("panel", sb)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(v)
 	var icon := Label.new()
 	icon.text = str(m.get("emoji", "?"))
@@ -666,6 +697,8 @@ func _make_result_card(r: Dictionary) -> PanelContainer:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(148, 190)
+	# 卡片本身不接管点击，让"点弹窗任意处关闭"一路通到遮罩。
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = col.darkened(0.68)
 	sb.border_color = col
@@ -676,6 +709,7 @@ func _make_result_card(r: Dictionary) -> PanelContainer:
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(v)
 
 	var rarity_tag := Label.new()
@@ -755,6 +789,7 @@ func _show_probability_page(level: int) -> void:
 	var nav := HBoxContainer.new()
 	nav.alignment = BoxContainer.ALIGNMENT_CENTER
 	nav.add_theme_constant_override("separation", 16)
+	nav.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(nav)
 
 	var prev := Button.new()
@@ -799,8 +834,15 @@ func _show_probability_page(level: int) -> void:
 	footer.modulate = Color(0.72, 0.72, 0.78)
 	vbox.add_child(footer)
 
+	var close_btn := Button.new()
+	close_btn.text = "关闭"
+	close_btn.custom_minimum_size = Vector2(0, 56)
+	close_btn.add_theme_font_size_override("font_size", 20)
+	close_btn.pressed.connect(_clear_overlay)
+	vbox.add_child(close_btn)
+
 	var hint := Label.new()
-	hint.text = "点击空白处关闭"
+	hint.text = "点「关闭」或弹窗任意空白处返回"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.modulate = Color(0.55, 0.55, 0.6)
@@ -808,6 +850,7 @@ func _show_probability_page(level: int) -> void:
 
 func _make_rate_row(label: String, _pct: float, col: Color, value_text: String) -> PanelContainer:
 	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.16, 0.17, 0.22)
 	sb.set_corner_radius_all(6)
@@ -815,6 +858,7 @@ func _make_rate_row(label: String, _pct: float, col: Color, value_text: String) 
 	panel.add_theme_stylebox_override("panel", sb)
 
 	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(h)
 	var tag := Label.new()
 	tag.text = "◆"
