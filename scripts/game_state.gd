@@ -303,6 +303,32 @@ const HERO_SKILL_UNLOCK_LEVEL: int = 5
 func hero_skill_unlocked(id: String) -> bool:
 	return hero_level(id) >= HERO_SKILL_UNLOCK_LEVEL
 
+## 英雄六档里程碑：返回 6 条（含 unlocked 标记），供详情页与战斗读取。
+## 口径：5 解锁技能 / 10 普攻 I / 15 技能强化 / 20 职业挂件 / 25 被动强化 / 30 普攻 II。
+func hero_milestones(id: String) -> Array:
+	var rows: Array = DataRegistry.hero(id).get("milestones", [])
+	var lvl := hero_level(id)
+	var out: Array = []
+	for row in rows:
+		var item: Dictionary = (row as Dictionary).duplicate(true)
+		item["unlocked"] = lvl >= int(item.get("level", 999))
+		out.append(item)
+	return out
+
+## 汇总已解锁档位的 stats（战斗侧一次性读取；level_override 供自检用）。
+func hero_milestone_stats(id: String, level_override: int = -1) -> Dictionary:
+	var lvl := hero_level(id)
+	if level_override >= 0:
+		lvl = level_override
+	var out: Dictionary = {}
+	for row in DataRegistry.hero(id).get("milestones", []):
+		if lvl < int(row.get("level", 999)):
+			continue
+		var st: Dictionary = row.get("stats", {})
+		for k in st:
+			out[k] = float(out.get(k, 0.0)) + float(st[k])
+	return out
+
 func wall_max_hp() -> int:
 	var wall_g: float = float(DataRegistry.balance_at("growth.wall_hp_per_level", 0.15))
 	return int(100 * (1.0 + wall_g * (wall_level - 1)))

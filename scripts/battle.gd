@@ -287,6 +287,10 @@ func _build_turrets() -> void:
 			"dmg_reduce_until": 0.0,
 			"hit_flash_until": 0.0,
 			"revive_charges": int(hero_data.get("skill", {}).get("charges", 0)),
+			# 六档里程碑汇总（等级达标即生效）：普攻/被动/技能三条线共用一套 stats 通道。
+			"mstats": GameState.hero_milestone_stats(hero_id),
+			"bonus_targets": 0,
+			"passive_stack": 0,
 			"hp_bg": null,
 			"hp_fill": null,
 			"hp_label": null,
@@ -719,6 +723,7 @@ func _is_burst(t: Dictionary) -> bool:
 
 func _atk_of(t: Dictionary) -> float:
 	var mult := 1.0 + 0.10 * int(t["atk_stack"]) + _team_atk_mult
+	mult += float(t.get("mstats", {}).get("atk_mult", 0.0))
 	if _now_sec() < _team_buff_until:
 		mult += _team_buff_atk
 	if _is_burst(t):
@@ -727,6 +732,7 @@ func _atk_of(t: Dictionary) -> float:
 
 func _interval_of(t: Dictionary) -> float:
 	var speed_mult := _team_speed_mult
+	speed_mult += float(t.get("mstats", {}).get("atk_speed", 0.0))
 	if String(t["data"].get("style_tag", "")) == "atk_speed":
 		speed_mult += 0.05 * int(t["style_stack"])
 	if _is_burst(t):
@@ -780,6 +786,26 @@ func _mods_of(t: Dictionary) -> Dictionary:
 			"stun":
 				mods["stun_chance"] += float(eff.get("stun_chance", 0.0))
 				mods["stun_duration"] = max(float(mods["stun_duration"]), float(eff.get("stun_duration", 0.0)))
+	# 六档里程碑：普攻 / 被动 / 技能三条线的常驻参数并进同一套子弹。
+	var ms: Dictionary = t.get("mstats", {})
+	mods["crit_rate"] += float(ms.get("crit_rate", 0.0))
+	mods["crit_dmg_mult"] += float(ms.get("crit_dmg", 0.0))
+	mods["pierce"] += int(ms.get("pierce", 0.0))
+	mods["burn_dps"] += float(ms.get("dot_dps", 0.0))
+	mods["stun_chance"] += float(ms.get("stun_chance", 0.0))
+	mods["slow_pct"] += float(ms.get("slow_pct", 0.0))
+	mods["radius_mult"] = 1.0 + float(ms.get("radius", 0.0))
+	mods["passive_chance"] = float(ms.get("p_chance", 0.0))
+	mods["passive_value"] = float(ms.get("p_value", 0.0))
+	mods["milestone_shield"] = float(ms.get("shield", 0.0))
+	# 三选一「被动强化」叠加：被动层数按流派方向继续放大（可叠加）。
+	var pst := int(t.get("passive_stack", 0))
+	if pst > 0:
+		mods["crit_rate"] += 0.015 * pst
+		mods["burn_dps"] += 0.25 * pst
+		mods["stun_chance"] += 0.015 * pst
+		mods["slow_pct"] += 0.015 * pst
+		mods["pierce"] += int(0.2 * pst)
 	return mods
 
 # ---------- 普攻与能量 ----------
@@ -804,7 +830,17 @@ func _process_fire(delta: float) -> void:
 		if target == null:
 			continue
 		t["fire_timer"] = _interval_of(t)
-		_shoot(t, target, {}, 1.0, false)
+		# 里程碑 / 三选一提供的普攻形态：目标数（1→2→3）、段数、概率追加。
+		var ms: Dictionary = t.get("mstats", {})
+		var n_targets := 1 + int(ms.get("targets", 0.0)) + int(t.get("bonus_targets", 0))
+		var n_hits := 1 + int(ms.get("hits", 0.0))
+		var picked := _nearest_enemies(n_targets)
+		for tg in picked:
+			for seg in n_hits:
+				_shoot(t, tg, {}, 1.0 if seg == 0 else 0.85, false)
+		var extra_chance := float(ms.get("p_chance", 0.0))
+		if extra_chance > 0.0 and randf() < extra_chance:
+			_shoot(t, target, {}, 0.8, false)
 		t["energy"] = energy - float(t["energy_cost"])
 		if float(t["energy"]) <= 0.0:
 			t["exhausted"] = true
@@ -820,6 +856,16 @@ func _nearest_enemy():
 			best_y = e["node"].position.y
 			best = e
 	return best
+
+## 取最逼近防线的 N 个不同敌人（普攻目标数 > 1 时用；不足则按实际数量）。
+func _nearest_enemies(count: int) -> Array:
+	var alive: Array = []
+	for e in enemies:
+		if e["dead"]:
+			continue
+		alive.append(e)
+	alive.sort_custom(func(a, b): return a["node"].position.y > b["node"].position.y)
+	return alive.slice(0, mini(count, alive.size()))
 
 func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: float, force_crit: bool) -> void:
 	var mods := _mods_of(t)
@@ -848,7 +894,7 @@ func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: fl
 		"shooter_id": String(t.get("id", "")),
 		"shooter_class": String(t["data"].get("class", "")),
 		"crit": crit, "pierce": int(mods.get("pierce", 0)),
-		"explode_radius": float(mods.get("explode_radius", 0.0)),
+		"explode_radius": float(mods.get("explode_radius", 0.0)) * float(mods.get("radius_mult", 1.0)),
 		"explode_mult": float(mods.get("explode_mult", 0.0)),
 		"chain": int(mods.get("chain", 0)),
 		"chain_radius": float(mods.get("chain_radius", 90.0)),
@@ -858,7 +904,8 @@ func _shoot(t: Dictionary, target: Dictionary, over: Dictionary, damage_mult: fl
 		"burn_dps": float(mods.get("burn_dps", 0.0)),
 		"burn_duration": float(mods.get("burn_duration", 0.0)),
 		"stun_chance": float(mods.get("stun_chance", 0.0)),
-		"stun_duration": float(mods.get("stun_duration", 0.0))
+		"stun_duration": float(mods.get("stun_duration", 0.0)),
+		"milestone_shield": float(mods.get("milestone_shield", 0.0))
 	})
 
 func _process_projectiles(delta: float) -> void:
@@ -893,6 +940,14 @@ func _hit_projectile(p: Dictionary, target: Dictionary) -> void:
 	if target != null and not target["dead"]:
 		_apply_damage(target, float(p["damage"]), false, String(p.get("shooter_id", "")), String(p.get("shooter_class", "")), bool(p.get("crit", false)))
 		_apply_debuff(target, p)
+		# 里程碑护盾通道（辉夜姬 / 雅典娜）：命中时为最低血队友附加护盾。
+		var msh := float(p.get("milestone_shield", 0.0))
+		if msh > 0.0:
+			var low = _lowest_hp_turret()
+			if low != null:
+				low["shield"] = int(low.get("shield", 0)) + int(msh)
+				low["shield_until"] = maxf(float(low.get("shield_until", 0.0)), _now_sec() + 3.0)
+				_sync_wall_view()
 		if float(p["explode_radius"]) > 0.0:
 			_explode(target, float(p["explode_radius"]), float(p["damage"]) * float(p["explode_mult"]), p)
 		_chain(p, target)
@@ -1240,74 +1295,92 @@ func _process_skills(delta: float) -> void:
 func _trigger_skill(t: Dictionary, eff: Dictionary) -> void:
 	_skill_raise(t)
 	var target = _nearest_enemy()
+	# 六档里程碑「技能强化」统一在这里放大：倍率 / 范围 / 额外段数。
+	var ms: Dictionary = t.get("mstats", {})
+	var s_mult := 1.0 + float(ms.get("skill_mult", 0.0))
+	var s_rad := 1.0 + float(ms.get("skill_radius", 0.0))
+	var s_extra := int(ms.get("skill_extra", 0.0))
 	match String(eff.get("type", "")):
 		"crit":
 			if target != null:
-				_shoot(t, target, { "crit": true }, 1.6, true)
+				_shoot(t, target, { "crit": true }, 1.6 * s_mult, true)
 		"explode":
 			if target != null:
-				_explode(target, float(eff.get("radius", 80.0)), _atk_of(t) * float(eff.get("damage_mult", 0.8)))
+				_explode(target, float(eff.get("radius", 80.0)) * s_rad, _atk_of(t) * float(eff.get("damage_mult", 0.8)) * s_mult)
 		"chain":
 			if target != null:
 				_shoot(t, target, {
-					"chain": int(eff.get("jump", 2)),
-					"chain_radius": float(eff.get("radius", 90.0)),
+					"chain": int(eff.get("jump", 2)) + s_extra,
+					"chain_radius": float(eff.get("radius", 90.0)) * s_rad,
 					"chain_mult": float(eff.get("chain_mult", 0.55)),
 					"stun_chance": float(eff.get("stun_chance", 0.0)),
 					"stun_duration": float(eff.get("stun_duration", 0.0))
-				}, 1.0, false)
+				}, s_mult, false)
 		"burn":
 			if target != null:
 				_shoot(t, target, {
-					"burn_dps": float(eff.get("burn_dps", 0.0)),
+					"burn_dps": float(eff.get("burn_dps", 0.0)) * s_mult,
 					"burn_duration": float(eff.get("burn_duration", 0.0))
 				}, 1.0, false)
 		"slow":
 			if target != null:
 				_shoot(t, target, {
-					"slow_pct": float(eff.get("slow_pct", 0.0)),
+					"slow_pct": minf(0.85, float(eff.get("slow_pct", 0.0)) * s_mult),
 					"slow_duration": float(eff.get("slow_duration", 0.0))
 				}, 1.0, false)
 		"stun":
 			if target != null:
 				_shoot(t, target, {
-					"stun_chance": float(eff.get("stun_chance", 0.0)),
+					"stun_chance": minf(0.95, float(eff.get("stun_chance", 0.0)) * s_mult),
 					"stun_duration": float(eff.get("stun_duration", 0.0)),
-					"slow_pct": float(eff.get("slow_pct", 0.0)),
+					"slow_pct": float(eff.get("slow_pct", 0.0)) * s_mult,
 					"slow_duration": float(eff.get("slow_duration", 0.0))
 				}, 1.0, false)
 			# 姜子牙「打神鞭·定」：眩晕单体时顺带奶一口血量最低的队友。
-			_heal_lowest(float(eff.get("heal_lowest", 0.0)))
+			_heal_lowest(float(eff.get("heal_lowest", 0.0)) * s_mult)
 		"pierce":
 			if target != null:
-				_shoot(t, target, { "pierce": int(eff.get("pierce_count", 1)) }, float(eff.get("damage_mult", 1.15)), false)
+				_shoot(t, target, { "pierce": int(eff.get("pierce_count", 1)) + s_extra }, float(eff.get("damage_mult", 1.15)) * s_mult, false)
 		"multishot":
 			if target != null:
 				_shoot(t, target, {}, 1.0, false)
-				var extra := int(eff.get("extra_projectiles", 1))
+				var extra := int(eff.get("extra_projectiles", 1)) + s_extra
 				for i in extra:
 					_shoot(t, target, {}, float(eff.get("split_mult", 0.6)), false)
 		"aura_atk", "aura_speed":
 			pass  # 常驻光环在解锁时累加，冷却到点无需重复触发
 		"shield", "team_shield":
-			_apply_shield(eff)
+			_apply_shield(_scaled_eff(eff, s_mult))
 		"team_heal":
-			_apply_team_heal(eff)
+			var heal_eff := _scaled_eff(eff, s_mult)
+			_apply_team_heal(heal_eff)
 			# 天照治疗同时加攻：复用限时增益通道。
-			if float(eff.get("atk_mult", 0.0)) > 0.0:
-				_apply_team_buff(eff)
+			if float(heal_eff.get("atk_mult", 0.0)) > 0.0:
+				_apply_team_buff(heal_eff)
 		"team_buff":
-			_apply_team_buff(eff)
+			_apply_team_buff(_scaled_eff(eff, s_mult))
 		"revive":
-			_apply_revive(t, eff)
+			_apply_revive(t, _scaled_eff(eff, s_mult))
 		"taunt":
-			_apply_taunt(t, eff)
+			var taunt_eff: Dictionary = eff.duplicate(true)
+			taunt_eff["radius"] = float(eff.get("radius", 120.0)) * s_rad
+			_apply_taunt(t, taunt_eff)
 		"burst":
-			t["burst_until"] = _now_sec() + float(eff.get("duration", 4.0))
+			t["burst_until"] = _now_sec() + float(eff.get("duration", 4.0)) * s_mult
 			t["burst_atk_mult"] = float(eff.get("atk_mult", 0.3))
 			t["burst_speed_mult"] = float(eff.get("speed_mult", 0.2))
 		_:
 			pass
+
+## 技能强化：按倍率复制一份 effect，避免改动原始数据表。
+func _scaled_eff(eff: Dictionary, mult: float) -> Dictionary:
+	var out: Dictionary = eff.duplicate(true)
+	for k in ["shield", "heal_pct", "regen_pct", "atk_mult", "dmg_reduce", "burn_dps", "slow_pct", "hp_pct"]:
+		if out.has(k):
+			out[k] = float(out[k]) * mult
+	if out.has("hp_pct"):
+		out["hp_pct"] = minf(1.0, float(out["hp_pct"]))
+	return out
 
 ## 护盾 / 治疗类技能统一作用在「人」身上（5 人血量制），不再补塔血。
 ## 支持 team_shield（全员护盾 + 持续秒数）、heal_pct / regen_pct（按各自上限回血）。
@@ -1379,6 +1452,19 @@ func _heal_lowest(pct: float) -> void:
 		_update_turret_hp_bars()
 		_update_hud()
 
+## 血量比例最低的存活英雄（治疗 / 护盾类效果统一用这个选靶）。
+func _lowest_hp_turret():
+	var best = null
+	var best_ratio := 1.01
+	for t in turrets:
+		if bool(t.get("dead", false)):
+			continue
+		var ratio := float(t.get("hp", 0)) / maxf(1.0, float(t.get("hp_max", 1)))
+		if ratio < best_ratio:
+			best_ratio = ratio
+			best = t
+	return best
+
 ## 嘲讽（李靖宝塔）：半径内怪物改打这名英雄，并在持续时间内给他减伤。
 func _apply_taunt(t: Dictionary, eff: Dictionary) -> void:
 	var radius := float(eff.get("radius", 120.0))
@@ -1445,22 +1531,34 @@ func _make_card(kind: String, t: Dictionary) -> Dictionary:
 	}
 	match kind:
 		"attack":
-			base.merge({
-				"kind": "attack", "kind_label": "普攻强化",
-				"tag": "普攻强化", "desc": "攻击 +10%（可叠加）"
-			}, true)
+			# 普攻牌走机制型：先把目标数 1 → 2 → 3，满了之后转纯伤害。
+			var cur_targets := 1 + int(t.get("mstats", {}).get("targets", 0.0)) + int(t.get("bonus_targets", 0))
+			if cur_targets < 3:
+				base.merge({
+					"kind": "attack", "kind_label": "普攻·分击",
+					"tag": "普攻强化",
+					"desc": "普攻目标 +1（%d 人 → %d 人）" % [cur_targets, cur_targets + 1]
+				}, true)
+			else:
+				base.merge({
+					"kind": "attack", "kind_label": "普攻·增幅",
+					"tag": "普攻强化", "desc": "普攻伤害 +15%（可叠加）"
+				}, true)
 		"style":
+			var passive: Dictionary = data.get("passive", {})
 			base.merge({
-				"kind": "style", "kind_label": String(STYLE_LABEL.get(tag, "强化")),
-				"tag": String(STYLE_LABEL.get(tag, "强化")),
-				"desc": String(STYLE_DESC.get(tag, "方向强化")) + "（可叠加）"
+				"kind": "style", "kind_label": "被动强化",
+				"tag": "被动·%s" % String(passive.get("tag", "强化")),
+				"desc": "%s：%s 同步提升（可叠加）" % [
+					String(passive.get("name", "被动")), String(STYLE_DESC.get(tag, "方向强化"))
+				]
 			}, true)
 		_:
 			base.merge({
-				"kind": "skill", "kind_label": "技能",
+				"kind": "skill", "kind_label": "技能·解锁",
 				"name": String(skill.get("name", data.get("name", ""))),
 				"tag": String(skill.get("tag", "技能")),
-				"desc": String(skill.get("desc", ""))
+				"desc": "%s（仅此一次，选中后才能释放）" % String(skill.get("desc", ""))
 			}, true)
 	return base
 
@@ -1515,9 +1613,14 @@ func _apply_card(card: Dictionary) -> void:
 		return
 	match String(card.get("kind", "")):
 		"attack":
-			t["atk_stack"] = int(t["atk_stack"]) + 1
+			var cur_targets := 1 + int(t.get("mstats", {}).get("targets", 0.0)) + int(t.get("bonus_targets", 0))
+			if cur_targets < 3:
+				t["bonus_targets"] = int(t.get("bonus_targets", 0)) + 1
+			else:
+				t["atk_stack"] = int(t["atk_stack"]) + 1
 		"style":
 			t["style_stack"] = int(t["style_stack"]) + 1
+			t["passive_stack"] = int(t.get("passive_stack", 0)) + 1
 		"skill":
 			if bool(t["skill_unlocked"]):
 				return

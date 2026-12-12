@@ -352,6 +352,26 @@ func _show_detail(hero_id: String) -> void:
 	skill_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_box.add_child(skill_desc)
 
+	# 六档里程碑：5 解锁技能 / 10 普攻 I / 15 技能强化 / 20 挂件 / 25 被动强化 / 30 普攻 II。
+	var ms_title := Label.new()
+	ms_title.text = "里程碑（Lv.5 / 10 / 15 / 20 / 25 / 30）"
+	ms_title.add_theme_font_size_override("font_size", 17)
+	ms_title.modulate = Color(0.95, 0.86, 0.55)
+	_detail_box.add_child(ms_title)
+
+	for row in GameState.hero_milestones(hero_id):
+		var line := Label.new()
+		line.text = "Lv.%d　%s：%s" % [
+			int(row.get("level", 0)), String(row.get("title", "")), String(row.get("desc", ""))
+		]
+		line.add_theme_font_size_override("font_size", 14)
+		if bool(row.get("unlocked", false)):
+			line.modulate = Color(0.90, 0.90, 0.90)
+		else:
+			line.modulate = Color(0.56, 0.56, 0.56)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_detail_box.add_child(line)
+
 	var synergy: Dictionary = hero_data.get("synergy", {})
 	if not synergy.is_empty():
 		var syn_name := Label.new()

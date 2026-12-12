@@ -64,7 +64,62 @@
         "params": {
           "dodge": 0.25
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·猫影突袭",
+          "desc": "解锁第三技能【猫影突袭】：扑向敌人弱点，打出一记必暴突袭。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "猫爪·三重挠",
+          "desc": "普攻段数 2 → 3，多挠一记。",
+          "stats": {
+            "hits": 1
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "突袭·要害",
+          "desc": "猫影突袭暴击率 +10%、暴击伤害 +20%。",
+          "stats": {
+            "crit_rate": 0.1,
+            "crit_dmg": 0.2
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "九命铃",
+          "desc": "挂件九命铃：闪避 +8%。",
+          "stats": {
+            "p_value": 0.08
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "猫步·化影",
+          "desc": "猫步轻盈闪避 25% → 33%。",
+          "stats": {
+            "p_value": 0.08
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "猫爪·残影",
+          "desc": "普攻再追加 1 段残影（3 → 4 段）。",
+          "stats": {
+            "hits": 1
+          }
+        }
+      ]
     },
     {
       "id": "hermes",
@@ -115,7 +170,61 @@
           "every": 5,
           "extra": 1
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·神行传令",
+          "desc": "解锁第三技能【神行传令】：全队攻速 +12%，持续 6 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "飞刃·疾风",
+          "desc": "普攻出手速度 +15%。",
+          "stats": {
+            "atk_speed": 0.15
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "传令·疾行",
+          "desc": "神行传令攻速光环 12% → 18%。",
+          "stats": {
+            "skill_mult": 0.5
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "飞羽靴",
+          "desc": "挂件飞羽靴：普攻 15% 概率追加一发飞刃。",
+          "stats": {
+            "p_chance": 0.15
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "神行·连递",
+          "desc": "神行每 5 次普攻追加 1 发 → 每 4 次。",
+          "stats": {
+            "p_chance": 0.05
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "飞刃·分光",
+          "desc": "普攻目标数 +1，飞刃一分为二。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "zhurong",
@@ -169,7 +278,61 @@
           "radius": 60,
           "spread": 1
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·祝融燎原",
+          "desc": "解锁第三技能【祝融燎原】：点燃目标，持续灼烧 2 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "火舌·炽烈",
+          "desc": "普攻灼烧每秒伤害 +1.0。",
+          "stats": {
+            "dot_dps": 1.0
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "燎原·长燃",
+          "desc": "祝融燎原灼烧时长 2 → 3 秒。",
+          "stats": {
+            "skill_mult": 0.4
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "火种灯",
+          "desc": "挂件火种灯：灼烧可蔓延到 1 个相邻敌人。",
+          "stats": {
+            "radius": 0.3
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "燎原·风助",
+          "desc": "燎原蔓延半径 +30%。",
+          "stats": {
+            "radius": 0.3
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "火舌·双焰",
+          "desc": "普攻目标数 +1，火舌分裂成两簇。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "loki",
@@ -222,7 +385,61 @@
           "chance": 0.2,
           "stun": 0.5
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·幻术欺诈",
+          "desc": "解锁第三技能【幻术欺诈】：28% 概率眩晕目标 1.2 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "幻刃·迷心",
+          "desc": "普攻迷惑时长 +0.2 秒。",
+          "stats": {
+            "p_value": 0.2
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "欺诈·深陷",
+          "desc": "幻术欺诈眩晕概率 28% → 36%。",
+          "stats": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "欺诈面具",
+          "desc": "挂件欺诈面具：被眩晕目标受到伤害 +10%。",
+          "stats": {
+            "p_value": 0.1
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "欺诈·反制",
+          "desc": "欺诈反制概率 20% → 30%。",
+          "stats": {
+            "p_chance": 0.1
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "幻刃·双生",
+          "desc": "普攻目标数 +1，幻刃分裂成两道。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "jiangziya",
@@ -277,7 +494,61 @@
           "atk": 0.05,
           "cap": 0.15
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·打神鞭·定",
+          "desc": "解锁第三技能【打神鞭·定】：30% 概率眩晕 1.1 秒，并治疗最低血队友 15%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "打神鞭·镇魂",
+          "desc": "普攻眩晕概率 10% → 16%。",
+          "stats": {
+            "stun_chance": 0.06
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "定·回春",
+          "desc": "打神鞭·定治疗量 15% → 22%。",
+          "stats": {
+            "skill_mult": 0.45
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "封神榜",
+          "desc": "挂件封神榜：每 2 人 +5% 攻击（原每 3 人）。",
+          "stats": {
+            "p_chance": 0.05
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "封神·加封",
+          "desc": "封神榜每人攻击 5% → 7%，上限 15% → 21%。",
+          "stats": {
+            "p_value": 0.4
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "打神鞭·横扫",
+          "desc": "普攻目标数 +1，鞭影横扫两人。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "hercules",
@@ -329,7 +600,61 @@
         "params": {
           "dmg_reduce": 0.15
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·裂地重击",
+          "desc": "解锁第三技能【裂地重击】：砸地造成 80 半径范围伤害。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "重拳·沉猛",
+          "desc": "普攻伤害 +20%，击退距离 +12。",
+          "stats": {
+            "atk_mult": 0.2
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "裂地·崩塌",
+          "desc": "裂地重击半径 80 → 100。",
+          "stats": {
+            "skill_radius": 0.25
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "狮皮护腕",
+          "desc": "挂件狮皮护腕：受到伤害 -5%。",
+          "stats": {
+            "p_value": 0.05
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "铜皮·铁骨",
+          "desc": "铜皮铁骨减伤 15% → 22%。",
+          "stats": {
+            "p_value": 0.07
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "重拳·横扫",
+          "desc": "普攻目标数 +1，一拳扫开两人。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "horus",
@@ -381,7 +706,61 @@
           "streak": 3,
           "pierce": 1
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·隼瞳狙击",
+          "desc": "解锁第三技能【隼瞳狙击】：穿透 1 名敌人，伤害 115%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "鹰眼·贯甲",
+          "desc": "普攻伤害 +20%。",
+          "stats": {
+            "atk_mult": 0.2
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "狙击·贯穿",
+          "desc": "隼瞳狙击额外穿透 +1。",
+          "stats": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "隼瞳之眼",
+          "desc": "挂件隼瞳之眼：普攻穿透 +1。",
+          "stats": {
+            "pierce": 1
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "隼瞳·连环",
+          "desc": "隼瞳锁定每 3 次 → 每 2 次触发穿透。",
+          "stats": {
+            "p_chance": 0.15
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "鹰眼·贯日",
+          "desc": "普攻穿透 +1，箭矢贯穿整列。",
+          "stats": {
+            "pierce": 1
+          }
+        }
+      ]
     },
     {
       "id": "prometheus",
@@ -433,7 +812,61 @@
         "params": {
           "heal": 0.03
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·盗火燎原",
+          "desc": "解锁第三技能【盗火燎原】：点燃目标，每秒灼烧 5 点。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "火种·附骨",
+          "desc": "普攻易伤 10% → 15%。",
+          "stats": {
+            "p_value": 0.05
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "盗火·炽焰",
+          "desc": "盗火燎原每秒伤害 5 → 7。",
+          "stats": {
+            "skill_mult": 0.4
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "火种罐",
+          "desc": "挂件火种罐：普攻命中回复自身 1% 生命。",
+          "stats": {
+            "p_value": 0.01
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "盗火·薪传",
+          "desc": "盗火者回复 3% → 4.5%。",
+          "stats": {
+            "p_value": 0.015
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "火种·燎原",
+          "desc": "普攻目标数 +1，火种溅到第二人。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "change",
@@ -485,7 +918,61 @@
         "params": {
           "vuln": 0.08
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·月华清辉",
+          "desc": "解锁第三技能【月华清辉】：减速 30%，持续 2 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "月光·凝霜",
+          "desc": "普攻减速 10% → 15%。",
+          "stats": {
+            "slow_pct": 0.05
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "清辉·长夜",
+          "desc": "月华清辉减速 30% → 40%，时长 2 → 2.6 秒。",
+          "stats": {
+            "skill_mult": 0.35
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "玉兔灯",
+          "desc": "挂件玉兔灯：被减速目标受到伤害 +6%。",
+          "stats": {
+            "p_value": 0.06
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "清辉·易伤",
+          "desc": "清辉易伤 8% → 12%。",
+          "stats": {
+            "p_value": 0.04
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "月光·双影",
+          "desc": "普攻目标数 +1，月光洒向两人。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "kaguya",
@@ -536,7 +1023,61 @@
           "threshold": 0.4,
           "reduce": 0.2
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·月结界",
+          "desc": "解锁第三技能【月结界】：全队获得 60 点护盾，持续 6 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "月矢·锐利",
+          "desc": "普攻伤害 +15%。",
+          "stats": {
+            "atk_mult": 0.15
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "结界·厚壁",
+          "desc": "月结界护盾 60 → 84。",
+          "stats": {
+            "skill_mult": 0.4
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "月桂枝",
+          "desc": "挂件月桂枝：护盾期间受到伤害 -8%。",
+          "stats": {
+            "p_value": 0.08
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "月之守护",
+          "desc": "月之守护触发血线 40% → 50%。",
+          "stats": {
+            "p_value": 0.1
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "月矢·庇护",
+          "desc": "普攻命中时为最低血队友附 8 点护盾。",
+          "stats": {
+            "shield": 8
+          }
+        }
+      ]
     },
     {
       "id": "lijing",
@@ -589,7 +1130,61 @@
           "hp_mult": 1.3,
           "regen": 0.01
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·玲珑宝塔·镇",
+          "desc": "解锁第三技能【玲珑宝塔·镇】：嘲讽 120 半径敌人 3 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "镇塔·加固",
+          "desc": "宝塔血量 +30%。",
+          "stats": {
+            "atk_mult": 0.25
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "宝塔·镇岳",
+          "desc": "嘲讽半径 120 → 156。",
+          "stats": {
+            "skill_radius": 0.3
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "玲珑塔座",
+          "desc": "挂件玲珑塔座：宝塔每秒回复 1% 生命。",
+          "stats": {
+            "p_value": 0.01
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "宝塔坚壁",
+          "desc": "宝塔血量 130% → 160%。",
+          "stats": {
+            "p_value": 0.3
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "双塔镇守",
+          "desc": "普攻目标数 +1，可同时镇守两处。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "jingwei",
@@ -639,7 +1234,61 @@
         "params": {
           "transfer": true
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·衔石不绝",
+          "desc": "解锁第三技能【衔石不绝】：持续投石，命中叠加伤害。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "衔石·积层",
+          "desc": "普攻叠层上限 5 → 7。",
+          "stats": {
+            "p_value": 2
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "不绝·石雨",
+          "desc": "衔石不绝持续伤害 +30%。",
+          "stats": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "衔石环",
+          "desc": "挂件衔石环：每层叠加 +1% 攻速。",
+          "stats": {
+            "p_chance": 0.01
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "不息·余力",
+          "desc": "不息转移溢出伤害 +20%。",
+          "stats": {
+            "p_value": 0.2
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "衔石·双投",
+          "desc": "普攻目标数 +1，左右手各投一石。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "apollo",
@@ -692,7 +1341,61 @@
           "every": 6,
           "pierce": 1
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·日轮炙烤",
+          "desc": "解锁第三技能【日轮炙烤】：点燃目标，每秒 6 点，持续 2.5 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "日光·灼目",
+          "desc": "普攻致盲时长 +0.2 秒。",
+          "stats": {
+            "p_value": 0.2
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "炙烤·烈阳",
+          "desc": "日轮炙烤每秒 6 → 8。",
+          "stats": {
+            "skill_mult": 0.35
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "日轮镜",
+          "desc": "挂件日轮镜：致盲目标受到伤害 +8%。",
+          "stats": {
+            "p_value": 0.08
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "日轮·连射",
+          "desc": "日轮每 6 次 → 每 4 次触发穿透。",
+          "stats": {
+            "p_chance": 0.2
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "日光·贯曜",
+          "desc": "普攻穿透 +1，日光贯穿敌列。",
+          "stats": {
+            "pierce": 1
+          }
+        }
+      ]
     },
     {
       "id": "skadi",
@@ -747,7 +1450,61 @@
           "chance": 0.2,
           "freeze": 0.8
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·严冬禁锢",
+          "desc": "解锁第三技能【严冬禁锢】：28% 概率眩晕 1.1 秒并减速 28%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "霜矢·凝滞",
+          "desc": "普攻减速 15% → 21%。",
+          "stats": {
+            "slow_pct": 0.06
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "禁锢·冰狱",
+          "desc": "眩晕概率 28% → 36%，减速 28% → 36%。",
+          "stats": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "霜之冠",
+          "desc": "挂件霜之冠：冻结概率 +5%。",
+          "stats": {
+            "p_chance": 0.05
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "极寒·深冻",
+          "desc": "极寒冻结概率 20% → 28%。",
+          "stats": {
+            "p_chance": 0.08
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "霜矢·双棱",
+          "desc": "普攻目标数 +1，霜矢裂成两棱。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "amaterasu",
@@ -799,7 +1556,61 @@
           "interval": 5.0,
           "heal": 0.01
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·天照护佑",
+          "desc": "解锁第三技能【天照护佑】：全队回复 20% 生命并加攻 10%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "光弹·炽盛",
+          "desc": "普攻伤害 +15%。",
+          "stats": {
+            "atk_mult": 0.15
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "护佑·日轮",
+          "desc": "天照护佑治疗 20% → 27%。",
+          "stats": {
+            "skill_mult": 0.35
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "八咫镜",
+          "desc": "挂件八咫镜：受到治疗量 +10%。",
+          "stats": {
+            "p_value": 0.1
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "普照·加速",
+          "desc": "普照间隔 5 → 4 秒。",
+          "stats": {
+            "p_chance": 0.05
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "光弹·暖流",
+          "desc": "普攻命中时治疗最低血队友 6%。",
+          "stats": {
+            "p_value": 0.06
+          }
+        }
+      ]
     },
     {
       "id": "sunwukong",
@@ -853,7 +1664,62 @@
           "mult": 0.7,
           "dodge": 0.2
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·分身连击",
+          "desc": "解锁第三技能【分身连击】：额外 1 发分身棒影，60% 伤害。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "如意·横扫",
+          "desc": "普攻目标数 +1，一棒扫两人。",
+          "stats": {
+            "targets": 1
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "分身·double",
+          "desc": "分身连击额外 1 → 2 发。",
+          "stats": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "金箍圈",
+          "desc": "挂件金箍圈：普攻 15% 概率追加一棒。",
+          "stats": {
+            "p_chance": 0.15
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "身外化身",
+          "desc": "分身概率 30% → 42%，分身伤害 70% → 85%。",
+          "stats": {
+            "p_value": 0.15
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "如意·千钧",
+          "desc": "普攻目标数 +1（共 3 人），暴击伤害 +30%。",
+          "stats": {
+            "targets": 1,
+            "crit_dmg": 0.3
+          }
+        }
+      ]
     },
     {
       "id": "houyi",
@@ -906,7 +1772,61 @@
           "threshold": 0.7,
           "bonus": 0.25
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·落日神箭",
+          "desc": "解锁第三技能【落日神箭】：穿透 2 人，伤害 130%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "落日·满弦",
+          "desc": "普攻伤害 +25%。",
+          "stats": {
+            "atk_mult": 0.25
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "神箭·贯日",
+          "desc": "落日神箭穿透 2 → 3。",
+          "stats": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "射日弓弦",
+          "desc": "挂件射日弓弦：满蓄力必暴。",
+          "stats": {
+            "crit_rate": 0.1
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "射日·猎杀",
+          "desc": "斩杀线 70% → 80%，加成 25% → 35%。",
+          "stats": {
+            "p_value": 0.1
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "落日·穿云",
+          "desc": "普攻穿透 +1，箭出如贯长空。",
+          "stats": {
+            "pierce": 1
+          }
+        }
+      ]
     },
     {
       "id": "shiva",
@@ -960,7 +1880,61 @@
           "kills": 5,
           "cd": 2.0
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·毁灭律动",
+          "desc": "解锁第三技能【毁灭律动】：130 半径爆炸，伤害 90%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "毁灭·震荡",
+          "desc": "普攻溅射半径 +30%。",
+          "stats": {
+            "radius": 0.3
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "律动·崩灭",
+          "desc": "毁灭律动半径 130 → 160。",
+          "stats": {
+            "skill_radius": 0.25
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "毁灭之鼓",
+          "desc": "挂件毁灭之鼓：溅射伤害 +15%。",
+          "stats": {
+            "p_value": 0.15
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "轮回·速转",
+          "desc": "轮回击杀 5 → 4 次减 CD。",
+          "stats": {
+            "p_chance": 0.05
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "毁灭·三重",
+          "desc": "普攻目标数 +1，毁灭之触裂成三片。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "thor",
@@ -1016,7 +1990,61 @@
           "every": 8,
           "jump": 2
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·雷神之锤",
+          "desc": "解锁第三技能【雷神之锤】：连锁 3 跳，30% 概率麻痹。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "雷锤·震麻",
+          "desc": "普攻麻痹概率 15% → 20%。",
+          "stats": {
+            "stun_chance": 0.05
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "雷锤·连环",
+          "desc": "雷神之锤连锁 3 → 4 跳。",
+          "stats": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "雷神腰带",
+          "desc": "挂件雷神腰带：连锁伤害衰减 60% → 70%。",
+          "stats": {
+            "p_value": 0.1
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "万雷·频落",
+          "desc": "万雷每 8 次 → 每 6 次触发连锁。",
+          "stats": {
+            "p_chance": 0.1
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "雷锤·分雷",
+          "desc": "普攻目标数 +1，雷锤分裂成两道。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "athena",
@@ -1068,7 +2096,61 @@
         "params": {
           "cd_reduce": 0.05
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·神盾战阵",
+          "desc": "解锁第三技能【神盾战阵】：全队攻击 +12%、减伤 15%，5 秒。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "神盾·坚壁",
+          "desc": "普攻附带护盾 +8。",
+          "stats": {
+            "shield": 8
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "战阵·威严",
+          "desc": "战阵攻击加成 12% → 16%。",
+          "stats": {
+            "skill_mult": 0.33
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "埃癸斯",
+          "desc": "挂件埃癸斯：护盾上限 +20%。",
+          "stats": {
+            "p_value": 0.2
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "战阵·常备",
+          "desc": "战阵冷却 -5% → -10%。",
+          "stats": {
+            "p_chance": 0.05
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "神盾·双掷",
+          "desc": "普攻目标数 +1，双盾齐掷。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "ares",
@@ -1121,7 +2203,61 @@
         "params": {
           "heal": 0.05
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·战狂冲锋",
+          "desc": "解锁第三技能【战狂冲锋】：4 秒内攻击 +30%、攻速 +20%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "战矛·血勇",
+          "desc": "递增上限 25% → 40%。",
+          "stats": {
+            "atk_mult": 0.15
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "冲锋·久战",
+          "desc": "爆发时长 4 → 5.5 秒。",
+          "stats": {
+            "skill_mult": 0.35
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "血战臂环",
+          "desc": "挂件血战臂环：爆发期吸血 +8%。",
+          "stats": {
+            "p_value": 0.08
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "嗜血·狂饮",
+          "desc": "嗜血回复 5% → 8%。",
+          "stats": {
+            "p_value": 0.03
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "战矛·贯穿",
+          "desc": "普攻目标数 +1，战矛贯穿两人。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "indra",
@@ -1178,7 +2314,61 @@
           "interval": 10.0,
           "shield": 15
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·金刚雷杵",
+          "desc": "解锁第三技能【金刚雷杵】：穿透 2 人，伤害 125%。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "雷杵·震击",
+          "desc": "普攻麻痹概率 10% → 14%。",
+          "stats": {
+            "stun_chance": 0.04
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "雷杵·贯雷",
+          "desc": "金刚雷杵穿透 2 → 3。",
+          "stats": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "金刚杵环",
+          "desc": "挂件金刚杵环：护盾间隔 10 → 8 秒。",
+          "stats": {
+            "p_value": 0.2
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "金刚不坏",
+          "desc": "金刚护盾 15 → 24。",
+          "stats": {
+            "p_value": 0.6
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "雷杵·贯阵",
+          "desc": "普攻穿透 +1，雷杵贯穿敌阵。",
+          "stats": {
+            "pierce": 1
+          }
+        }
+      ]
     },
     {
       "id": "zeus",
@@ -1236,7 +2426,61 @@
           "per_jump": 1,
           "cap": 2
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·雷霆天罚",
+          "desc": "解锁第三技能【雷霆天罚】：连锁 3 跳，120 半径。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "雷光·跃动",
+          "desc": "普攻跳转概率 20% → 30%。",
+          "stats": {
+            "p_chance": 0.1
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "天罚·连霆",
+          "desc": "雷霆天罚连锁 3 → 4 跳。",
+          "stats": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "雷霆权杖",
+          "desc": "挂件雷霆权杖：连锁半径 +20%。",
+          "stats": {
+            "radius": 0.2
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "雷霆积累",
+          "desc": "雷霆积累上限 2 → 3。",
+          "stats": {
+            "p_value": 1
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "雷光·分叉",
+          "desc": "普攻目标数 +1，雷光分叉。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "xuanming",
@@ -1286,7 +2530,61 @@
         "params": {
           "drain": 0.01
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·玄冥肃杀",
+          "desc": "解锁第三技能【玄冥肃杀】：场域持续减速并吸血。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "寒气·侵骨",
+          "desc": "普攻减速 5% → 10%。",
+          "stats": {
+            "slow_pct": 0.05
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "肃杀·寒狱",
+          "desc": "场域伤害 +30%。",
+          "stats": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "玄冰骨",
+          "desc": "挂件玄冰骨：场域减速 +6%。",
+          "stats": {
+            "p_value": 0.06
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "肃杀·汲魂",
+          "desc": "肃杀吸血 1% → 2%。",
+          "stats": {
+            "p_value": 0.01
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "寒气·双流",
+          "desc": "普攻目标数 +1，寒气分两股。",
+          "stats": {
+            "targets": 1
+          }
+        }
+      ]
     },
     {
       "id": "odin",
@@ -1342,7 +2640,61 @@
           "interval": 10.0,
           "reduce": 0.3
         }
-      }
+      },
+      "milestones": [
+        {
+          "level": 5,
+          "kind": "unlock_skill",
+          "title": "觉醒·英灵殿",
+          "desc": "解锁第三技能【英灵殿】：复活 1 名阵亡队友，回复 50% 生命。",
+          "stats": {}
+        },
+        {
+          "level": 10,
+          "kind": "normal_1",
+          "title": "冈格尼尔·贯穿",
+          "desc": "普攻伤害 +20%。",
+          "stats": {
+            "atk_mult": 0.2
+          }
+        },
+        {
+          "level": 15,
+          "kind": "skill_up",
+          "title": "英灵·荣光",
+          "desc": "复活血量 50% → 65%。",
+          "stats": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "level": 20,
+          "kind": "pendant",
+          "title": "英灵角杯",
+          "desc": "挂件英灵角杯：复活次数 +1。",
+          "stats": {
+            "p_value": 1
+          }
+        },
+        {
+          "level": 25,
+          "kind": "passive_up",
+          "title": "先知·洞悉",
+          "desc": "先知减伤 30% → 40%。",
+          "stats": {
+            "p_value": 0.1
+          }
+        },
+        {
+          "level": 30,
+          "kind": "normal_2",
+          "title": "冈格尼尔·贯星",
+          "desc": "普攻穿透 +1，必中之枪贯穿星辰。",
+          "stats": {
+            "pierce": 1
+          }
+        }
+      ]
     }
   ]
 }

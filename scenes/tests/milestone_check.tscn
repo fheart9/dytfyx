@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://cms0check0milestone"]
+
+[ext_resource type="Script" path="res://scripts/tests/milestone_check.gd" id="1_ms"]
+
+[node name="MilestoneCheck" type="Node"]
+script = ExtResource("1_ms")
