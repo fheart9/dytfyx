@@ -10,8 +10,15 @@ var jade: int = 60
 var stamina: int = 10
 var max_stamina: int = 10
 var ticket: int = 3
+## 通用仙元（v5 起）：礼包产出，可 1:1 顶替任意职业仙元参与英雄升级。
 var essence: int = 0
 var ore: int = 0
+
+## 职业仙元（v5 起）：class -> 数量。抽卡抽到英雄时按该英雄职业产出，
+## 英雄升级优先扣本职业，不足部分用通用仙元 1:1 补。
+var class_essence: Dictionary = {
+	"warrior": 0, "ranger": 0, "mage": 0, "support": 0, "control": 0,
+}
 
 ## 抽卡保底计数：距上次出金档（rarity 5）累计抽取次数；占位保底阈值见 dreamspirit.gd。
 var pity_counter: int = 0
@@ -40,8 +47,9 @@ var pending_stage: int = 0
 ## 开局固定首发三蓝（战/射/法各一）：前两关不抽卡也能打，悟空改为中期测试模板不进首发。
 const STARTER_TEAM: Array[String] = ["bastet", "hermes", "zhurong"]
 ## 存档结构版本：v2 起开局队伍为 3 蓝；v3 起新增英雄碎片与卡池累计抽数；
-## v4 起英雄材料拆成「整卡 + 金档碎片」（旧 v3 碎片按 10 片/张折算成整卡）。
-const SAVE_VERSION: int = 4
+## v4 起英雄材料拆成「整卡 + 金档碎片」（旧 v3 碎片按 10 片/张折算成整卡）；
+## v5 起仙元拆成「5 种职业仙元 + 通用仙元」，旧档单一仙元原值折成通用仙元（1:1，不损失）。
+const SAVE_VERSION: int = 5
 var save_version: int = SAVE_VERSION
 var team: Array[String] = ["bastet", "hermes", "zhurong"]
 var owned_heroes: Array[String] = ["bastet", "hermes", "zhurong"]
@@ -160,6 +168,7 @@ func to_dict() -> Dictionary:
 		"save_version": SAVE_VERSION,
 		"coin": coin, "jade": jade, "stamina": stamina, "ticket": ticket,
 		"essence": essence, "ore": ore, "stage_progress": stage_progress,
+		"class_essence": class_essence,
 		"team": team, "owned_heroes": owned_heroes, "hero_levels": hero_levels,
 		"wall_level": wall_level, "weapon_level": weapon_level,
 		"lineup_slots": lineup_slots, "active_lineup": active_lineup,
@@ -175,6 +184,11 @@ func from_dict(d: Dictionary) -> void:
 	stamina = int(d.get("stamina", stamina))
 	ticket = int(d.get("ticket", ticket))
 	essence = int(d.get("essence", essence))
+	# v5：旧档没有 class_essence，5 种职业仙元保持 0；旧 essence 原值直接作通用仙元（1:1）。
+	var saved_ce: Variant = d.get("class_essence", {})
+	if saved_ce is Dictionary:
+		for k in class_essence.keys():
+			class_essence[k] = int((saved_ce as Dictionary).get(k, 0))
 	ore = int(d.get("ore", ore))
 	stage_progress = int(d.get("stage_progress", stage_progress))
 	var saved_team: Array = d.get("team", team)
@@ -529,22 +543,83 @@ func add_hero_shards(id: String, amount: int) -> void:
 		hero_cards[id] = hero_cards_of(id) + made
 	resources_changed.emit()
 
-## 是否满足升级条件（等级上限 / 整卡 / 仙元），供界面显示按钮可用态。
+## 是否满足升级条件（等级上限 / 整卡 / 仙元合计），供界面显示按钮可用态。
 func hero_can_upgrade(id: String) -> bool:
 	if hero_level(id) >= hero_level_cap():
 		return false
 	var cost := hero_upgrade_cost(id)
 	if hero_cards_of(id) < int(cost["card"]):
 		return false
-	return essence >= int(cost["essence"])
+	return hero_essence_pool(id) >= int(cost["essence"])
+
+# ---- 职业仙元（v5）----
+
+func hero_class_of(id: String) -> String:
+	return String(DataRegistry.hero(id).get("class", ""))
+
+func class_essence_of(cls: String) -> int:
+	return int(class_essence.get(cls, 0))
+
+func add_class_essence(cls: String, amount: int) -> void:
+	if cls == "" or amount <= 0:
+		return
+	class_essence[cls] = class_essence_of(cls) + amount
+	resources_changed.emit()
+
+func spend_class_essence(cls: String, amount: int) -> bool:
+	if amount <= 0:
+		return true
+	var own := class_essence_of(cls)
+	if own < amount:
+		return false
+	class_essence[cls] = own - amount
+	resources_changed.emit()
+	return true
+
+## 某英雄当前可用的仙元总量（本职业 + 通用），供界面判断是否够升。
+func hero_essence_pool(id: String) -> int:
+	return class_essence_of(hero_class_of(id)) + essence
+
+## 扣英雄升级仙元：先扣本职业，不足部分用通用仙元 1:1 补；总量不足则整体失败不扣。
+## 返回扣费明细，供升级失败时按原路回滚。
+func spend_hero_essence(id: String, amount: int) -> Dictionary:
+	if amount <= 0:
+		return { "ok": true, "class": 0, "generic": 0 }
+	var cls := hero_class_of(id)
+	var own := class_essence_of(cls)
+	if own + essence < amount:
+		return { "ok": false, "class": 0, "generic": 0 }
+	var from_class: int = mini(own, amount)
+	var from_generic: int = amount - from_class
+	if from_class > 0:
+		class_essence[cls] = own - from_class
+	if from_generic > 0:
+		essence -= from_generic
+	resources_changed.emit()
+	return { "ok": true, "class": from_class, "generic": from_generic }
+
+## 失败回滚：把 spend_hero_essence 扣掉的额度按「职业 / 通用」原路退回。
+func refund_hero_essence(id: String, from_class: int, from_generic: int) -> void:
+	var cls := hero_class_of(id)
+	if from_class > 0:
+		class_essence[cls] = class_essence_of(cls) + from_class
+	if from_generic > 0:
+		essence += from_generic
+	resources_changed.emit()
 
 func try_upgrade_hero(id: String) -> Dictionary:
 	if hero_level(id) >= hero_level_cap():
 		return { "ok": false, "reason": "已达等级上限" }
 	var cost := hero_upgrade_cost(id)
-	if not spend_hero_cards(id, int(cost["card"])):
+	if hero_cards_of(id) < int(cost["card"]):
 		return { "ok": false, "reason": "整卡不足（需 %d 张）" % int(cost["card"]) }
-	if int(cost["essence"]) > 0 and not spend_resource("essence", int(cost["essence"])):
+	if hero_essence_pool(id) < int(cost["essence"]):
+		return { "ok": false, "reason": "仙元不足（本职业 %d，通用 %d，需 %d）" % [
+			class_essence_of(hero_class_of(id)), essence, int(cost["essence"])
+		] }
+	spend_hero_cards(id, int(cost["card"]))
+	var paid := spend_hero_essence(id, int(cost["essence"]))
+	if not bool(paid.get("ok", false)):
 		add_hero_cards(id, int(cost["card"])) # 回滚整卡
 		return { "ok": false, "reason": "仙元不足" }
 	upgrade_hero_level(id)
@@ -614,6 +689,8 @@ func debug_fill_resources() -> void:
 	ticket = 99999
 	essence = 99999
 	ore = 99999
+	for k in class_essence.keys():
+		class_essence[k] = 99999
 	for h in owned_heroes:
 		if int(DataRegistry.hero(h).get("rarity", 1)) >= 5:
 			add_hero_shards(h, 100)
@@ -659,6 +736,8 @@ func debug_reset_to_default() -> void:
 	ticket = 3
 	essence = 0
 	ore = 0
+	for k in class_essence.keys():
+		class_essence[k] = 0
 	stage_progress = 1
 	team = STARTER_TEAM.duplicate()
 	owned_heroes = STARTER_TEAM.duplicate()

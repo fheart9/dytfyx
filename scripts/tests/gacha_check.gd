@@ -162,8 +162,11 @@ func _test_cards_and_shards() -> void:
 
 func _test_upgrade() -> void:
 	_reset_state()
-	# 分档消耗表：1-4 级 10 张、5-9 级 30、10-14 级 50、15-19 级 90、20-24 级 120；仙元按同档同步。
-	var tiers := { 1: 10, 4: 10, 5: 30, 9: 30, 10: 50, 14: 50, 15: 90, 19: 90, 20: 120, 24: 120 }
+	# 职业仙元清零：debug 预设会把 5 种职业仙元拉满 99999，会掩盖「先职业后通用」的扣费断言。
+	for k in GameState.class_essence.keys():
+		GameState.class_essence[k] = 0
+	# 分档消耗表：1-4 级 10 张、5-9 级 30、10-14 级 50、15-19 级 90、20-24 级 120、25-29 级 150；仙元按同档同步。
+	var tiers := { 1: 10, 4: 10, 5: 30, 9: 30, 10: 50, 14: 50, 15: 90, 19: 90, 20: 120, 24: 120, 25: 150, 29: 150 }
 	for lv in tiers.keys():
 		GameState.hero_levels["bastet"] = int(lv)
 		var c: Dictionary = GameState.hero_upgrade_cost("bastet")
@@ -189,6 +192,34 @@ func _test_upgrade() -> void:
 	var r3: Dictionary = GameState.try_upgrade_hero("bastet")
 	_ok(not bool(r3.get("ok", false)), "仙元不足拒绝升级", str(r3.get("reason", "")))
 	_ok(GameState.hero_cards_of("bastet") == 30, "仙元不足回滚整卡", "cards=%d" % GameState.hero_cards_of("bastet"))
+	# 职业仙元（v5）：优先扣本职业，不足用通用 1:1 补，合计不足则拒绝且不动整卡。
+	GameState.hero_levels["bastet"] = 1
+	GameState.hero_cards["bastet"] = 10
+	GameState.class_essence["warrior"] = 10
+	GameState.essence = 10
+	var rj4: Dictionary = GameState.try_upgrade_hero("bastet")
+	_ok(bool(rj4.get("ok", false)), "本职业仙元可独立升级", str(rj4.get("reason", "")))
+	_ok(GameState.class_essence_of("warrior") == 0 and GameState.essence == 10,
+		"优先扣本职业仙元，通用不动",
+		"class=%d generic=%d" % [GameState.class_essence_of("warrior"), GameState.essence])
+
+	GameState.hero_levels["bastet"] = 1
+	GameState.hero_cards["bastet"] = 10
+	GameState.class_essence["warrior"] = 3
+	GameState.essence = 10
+	var rj5: Dictionary = GameState.try_upgrade_hero("bastet")
+	_ok(bool(rj5.get("ok", false)), "职业不足时通用补齐", str(rj5.get("reason", "")))
+	_ok(GameState.class_essence_of("warrior") == 0 and GameState.essence == 3,
+		"通用 1:1 补足差额",
+		"class=%d generic=%d" % [GameState.class_essence_of("warrior"), GameState.essence])
+
+	GameState.hero_levels["bastet"] = 1
+	GameState.hero_cards["bastet"] = 10
+	GameState.class_essence["warrior"] = 3
+	GameState.essence = 3
+	var rj6: Dictionary = GameState.try_upgrade_hero("bastet")
+	_ok(not bool(rj6.get("ok", false)), "职业+通用合计不足拒绝升级", str(rj6.get("reason", "")))
+	_ok(GameState.hero_cards_of("bastet") == 10, "拒绝时整卡不扣", "cards=%d" % GameState.hero_cards_of("bastet"))
 	# 卡片进度条口径：持有 / 升下一级所需
 	GameState.hero_levels["bastet"] = 1
 	GameState.hero_cards["bastet"] = 7
@@ -204,12 +235,12 @@ func _test_upgrade() -> void:
 	var p3: Dictionary = GameState.hero_card_progress("bastet")
 	_ok(bool(p3["capped"]) and float(p3["ratio"]) >= 1.0, "满级进度条封顶",
 		"cap=%d ratio=%.2f" % [GameState.hero_level_cap(), float(p3["ratio"])])
-	# 等级上限（25 级）
+	# 等级上限（30 级）
 	GameState.hero_cards["bastet"] = 999
 	GameState.essence = 999
 	var r4: Dictionary = GameState.try_upgrade_hero("bastet")
-	_ok(not bool(r4.get("ok", false)) and str(r4.get("reason", "")).contains("上限"), "25 级封顶",
-		str(r4.get("reason", "")))
+	_ok(not bool(r4.get("ok", false)) and str(r4.get("reason", "")).contains("上限"), "30 级封顶",
+		"cap=%d %s" % [GameState.hero_level_cap(), str(r4.get("reason", ""))])
 
 # ---------- E. 存档迁移 ----------
 

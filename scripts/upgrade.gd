@@ -232,9 +232,12 @@ func _refresh_hero_detail() -> void:
 			GameState.hero_cards_of(_selected), int(cost_now["card"]),
 			GameState.hero_shards_of(_selected), GameState.hero_shards_per_card()
 		]
-	_hero_role.text = "%s　%s　仙元 %d/%d" % [
-		str(data.get("role", "")), mat_now,
-		GameState.essence, int(cost_now["essence"]),
+	var cls := GameState.hero_class_of(_selected)
+	var cls_name := str(GameState.CLASS_LABEL.get(cls, cls))
+	_hero_role.text = "%s　%s　%s仙元 %d/%d（通用 %d）" % [
+		str(data.get("role", "")), mat_now, cls_name,
+		GameState.class_essence_of(cls), int(cost_now["essence"]),
+		GameState.essence,
 	]
 	_hero_stat.text = "攻击 %d" % atk
 
@@ -246,7 +249,7 @@ func _refresh_hero_detail() -> void:
 		var next_atk := int(round(GameState.hero_atk_at(_selected, lvl + 1)))
 		var cost := GameState.hero_upgrade_cost(_selected)
 		_hero_next.text = "下级：攻击 %d" % next_atk
-		_hero_btn.text = "升级\n整卡%d 🌀%d" % [int(cost["card"]), int(cost["essence"])]
+		_hero_btn.text = "升级\n整卡%d · 仙元%d" % [int(cost["card"]), int(cost["essence"])]
 		_hero_btn.disabled = not GameState.hero_can_upgrade(_selected)
 
 func _refresh_global() -> void:

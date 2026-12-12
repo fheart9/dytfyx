@@ -462,6 +462,13 @@ func _apply_slot(slot: Dictionary) -> Dictionary:
 	var got_cards := 0
 	var got_shards := 0
 	var made_cards := 0
+	var got_class_essence := 0
+	var cls := String(hero.get("class", ""))
+	# 职业仙元：抽到英雄时按该英雄职业一并产出，作为英雄升级的本职业材料（v5 口径）。
+	if cls != "":
+		var per_key := "class_essence_per_pull_gold" if rarity >= 5 else "class_essence_per_pull"
+		got_class_essence = int(_cfg().get(per_key, 8 if rarity >= 5 else 5))
+		GameState.add_class_essence(cls, got_class_essence)
 	if rarity >= 5:
 		got_shards = int(_cfg().get("gold_shards_per_pull", 1))
 		var cards_before := GameState.hero_cards_of(hid)
@@ -474,6 +481,7 @@ func _apply_slot(slot: Dictionary) -> Dictionary:
 		"kind": "hero", "id": hid, "name": str(hero.get("name", "")),
 		"emoji": str(hero.get("emoji", "")), "rarity": rarity,
 		"is_new": is_new, "card": got_cards, "shard": got_shards, "made_card": made_cards,
+		"cls": cls, "class_essence": got_class_essence,
 		"shard_have": GameState.hero_shards_of(hid),
 		"shard_need": GameState.hero_shards_per_card(),
 	}

@@ -147,7 +147,9 @@
         "weight": 24.0,
         "amount": 100
       }
-    ]
+    ],
+    "class_essence_per_pull": 5,
+    "class_essence_per_pull_gold": 8
   },
   "stage_scale": {
     "1": {
