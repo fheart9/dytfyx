@@ -9,6 +9,7 @@ var _enemies: Dictionary = {}
 var _levels: Array = []
 var _items: Dictionary = {}
 var _balance: Dictionary = {}
+var _hero_cards: Dictionary = {}
 
 func _ready() -> void:
 	load_all()
@@ -20,6 +21,7 @@ func load_all() -> void:
 	_levels = lv.get("levels", [])
 	_items = _load_file("items.json")
 	_balance = _load_file("balance.json")
+	_hero_cards = _load_file("hero_cards.json").get("heroes", {})
 
 ## 集中平衡常量表（成长 / 上限 / 能量 / 经济 / 关卡缩放 / 克制系数）。
 func balance() -> Dictionary:
@@ -66,6 +68,11 @@ func hero(id: String) -> Dictionary:
 
 func all_heroes() -> Array:
 	return _heroes.values()
+
+## 英雄专属三选一卡池（hero_cards.json）：每人普攻2/被动2/技能2，tier2 需先拿 tier1。
+func hero_cards(hero_id: String) -> Array:
+	var entry: Dictionary = _hero_cards.get(hero_id, {})
+	return entry.get("cards", [])
 
 func enemy(id: String) -> Dictionary:
 	return _enemies.get(id, {})

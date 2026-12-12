@@ -1,0 +1,1789 @@
+{
+  "version": 1,
+  "note": "25 人专属三选一：每人普攻2/被动2/技能2，tier2 需先拿 tier1；技能线需等级>=5 且未解锁。",
+  "heroes": {
+    "bastet": {
+      "name": "巴斯泰特",
+      "cards": [
+        {
+          "id": "bastet_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "猫爪·双锋",
+          "rarity": 1,
+          "desc": "普攻段数 +1（第二段 85% 伤害）",
+          "effect": {
+            "hits": 1
+          }
+        },
+        {
+          "id": "bastet_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "猫爪·碎影",
+          "rarity": 2,
+          "desc": "普攻目标 +1，命中附加 8% 易伤",
+          "effect": {
+            "targets": 1,
+            "vuln_on_hit": 0.08
+          }
+        },
+        {
+          "id": "bastet_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "猫步·轻影",
+          "rarity": 1,
+          "desc": "闪避率 +10%（受击时侧身闪开）",
+          "effect": {
+            "dodge": 0.1
+          }
+        },
+        {
+          "id": "bastet_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "九命·回爪",
+          "rarity": 3,
+          "desc": "闪避成功后立刻反爪一击（80% 伤害）",
+          "effect": {
+            "dodge_counter": 0.8
+          }
+        },
+        {
+          "id": "bastet_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "猫影·猎心",
+          "rarity": 2,
+          "desc": "技能暴击伤害 +40%",
+          "effect": {
+            "skill_mult": 0.4
+          }
+        },
+        {
+          "id": "bastet_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "猫影·三连扑",
+          "rarity": 3,
+          "desc": "技能改为连续 3 次突袭",
+          "effect": {
+            "skill_extra": 2
+          }
+        }
+      ]
+    },
+    "hermes": {
+      "name": "赫尔墨斯",
+      "cards": [
+        {
+          "id": "hermes_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "羽刃·疾风",
+          "rarity": 1,
+          "desc": "攻速 +12%（羽刃出手更快）",
+          "effect": {
+            "atk_speed": 0.12
+          }
+        },
+        {
+          "id": "hermes_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "羽刃·回旋",
+          "rarity": 2,
+          "desc": "普攻穿透 +1，可扫到身后一排",
+          "effect": {
+            "pierce": 1
+          }
+        },
+        {
+          "id": "hermes_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "神行·踏影",
+          "rarity": 1,
+          "desc": "每 4 次普攻额外命中 1 个目标",
+          "effect": {
+            "passive_multi": 1
+          }
+        },
+        {
+          "id": "hermes_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "千羽齐发",
+          "rarity": 3,
+          "desc": "该额外羽刃改为命中 2 个目标",
+          "effect": {
+            "passive_multi_extra": 1
+          }
+        },
+        {
+          "id": "hermes_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "传令·疾行",
+          "rarity": 2,
+          "desc": "全队攻速加成 +8%",
+          "effect": {
+            "team_speed_add": 0.08
+          }
+        },
+        {
+          "id": "hermes_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "全军疾驰",
+          "rarity": 3,
+          "desc": "技能期间全队攻速再 +50%",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "zhurong": {
+      "name": "祝融",
+      "cards": [
+        {
+          "id": "zhurong_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "火舌·舔舐",
+          "rarity": 1,
+          "desc": "灼烧每秒伤害 +0.15%",
+          "effect": {
+            "burn_dps": 0.15
+          }
+        },
+        {
+          "id": "zhurong_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "火舌·连焰",
+          "rarity": 2,
+          "desc": "灼烧持续 +1.2 秒",
+          "effect": {
+            "burn_duration": 1.2
+          }
+        },
+        {
+          "id": "zhurong_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "燎原·余烬",
+          "rarity": 1,
+          "desc": "灼烧伤害 +10%，蔓延不熄",
+          "effect": {
+            "burn_dps": 0.1
+          }
+        },
+        {
+          "id": "zhurong_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "燎原·火海",
+          "rarity": 3,
+          "desc": "灼烧目标死亡时向 2 个敌人蔓延",
+          "effect": {
+            "passive_multi_extra": 1
+          }
+        },
+        {
+          "id": "zhurong_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "祝融·炽烈",
+          "rarity": 2,
+          "desc": "技能灼烧强度 +30%",
+          "effect": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "id": "zhurong_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "祝融燎原·焚天",
+          "rarity": 3,
+          "desc": "技能范围 +40%，持续 +2 秒",
+          "effect": {
+            "skill_radius": 0.4,
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "loki": {
+      "name": "洛基",
+      "cards": [
+        {
+          "id": "loki_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "幻刃·双刺",
+          "rarity": 1,
+          "desc": "普攻目标 +1（幻影分刺两人）",
+          "effect": {
+            "targets": 1
+          }
+        },
+        {
+          "id": "loki_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "幻刃·迷魂",
+          "rarity": 2,
+          "desc": "迷惑概率 +15%",
+          "effect": {
+            "stun_chance": 0.15
+          }
+        },
+        {
+          "id": "loki_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "欺诈·残影",
+          "rarity": 1,
+          "desc": "受击反制概率 +12%（攻击者停顿）",
+          "effect": {
+            "counter_stun": 0.12
+          }
+        },
+        {
+          "id": "loki_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "欺诈·万相",
+          "rarity": 3,
+          "desc": "反制停顿时间 +0.6 秒",
+          "effect": {
+            "counter_stun_dur": 0.6
+          }
+        },
+        {
+          "id": "loki_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "幻术·深缚",
+          "rarity": 2,
+          "desc": "技能停顿时间 +0.6 秒",
+          "effect": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "id": "loki_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "幻术·镜花水月",
+          "rarity": 3,
+          "desc": "技能范围 +60%（镜阵笼罩一片）",
+          "effect": {
+            "skill_radius": 0.6
+          }
+        }
+      ]
+    },
+    "jiangziya": {
+      "name": "姜子牙",
+      "cards": [
+        {
+          "id": "jiangziya_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "打神鞭·连击",
+          "rarity": 1,
+          "desc": "普攻段数 +1",
+          "effect": {
+            "hits": 1
+          }
+        },
+        {
+          "id": "jiangziya_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "打神鞭·封脉",
+          "rarity": 2,
+          "desc": "眩晕概率 +12%，眩晕时间 +0.3 秒",
+          "effect": {
+            "stun_chance": 0.12,
+            "stun_duration": 0.3
+          }
+        },
+        {
+          "id": "jiangziya_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "封神榜·积功",
+          "rarity": 1,
+          "desc": "每次眩晕为全队 +2% 攻击",
+          "effect": {
+            "team_atk_add": 0.02
+          }
+        },
+        {
+          "id": "jiangziya_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "封神榜·列位",
+          "rarity": 3,
+          "desc": "封神榜上限再 +15%（全队攻击）",
+          "effect": {
+            "team_atk_add": 0.05
+          }
+        },
+        {
+          "id": "jiangziya_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "打神鞭·定魂",
+          "rarity": 2,
+          "desc": "技能眩晕概率 +20%",
+          "effect": {
+            "skill_mult": 0.2
+          }
+        },
+        {
+          "id": "jiangziya_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "封神·敕令",
+          "rarity": 3,
+          "desc": "技能回血量 +10%，眩晕更稳",
+          "effect": {
+            "skill_heal_mult": 0.1
+          }
+        }
+      ]
+    },
+    "hercules": {
+      "name": "海格力斯",
+      "cards": [
+        {
+          "id": "hercules_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "重拳·撼地",
+          "rarity": 1,
+          "desc": "普攻伤害 +20%",
+          "effect": {
+            "atk_mult": 0.2
+          }
+        },
+        {
+          "id": "hercules_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "重拳·崩山",
+          "rarity": 2,
+          "desc": "普攻附带 30 范围溅射（0.4 倍）",
+          "effect": {
+            "explode_radius": 30.0,
+            "explode_mult": 0.4
+          }
+        },
+        {
+          "id": "hercules_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "铜皮·厚甲",
+          "rarity": 1,
+          "desc": "受到的所有伤害 -8%",
+          "effect": {
+            "dmg_taken_down": 0.08
+          }
+        },
+        {
+          "id": "hercules_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "铜皮·不屈",
+          "rarity": 3,
+          "desc": "受到的所有伤害再 -10%",
+          "effect": {
+            "dmg_taken_down": 0.1
+          }
+        },
+        {
+          "id": "hercules_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "裂地·巨力",
+          "rarity": 2,
+          "desc": "技能伤害 +35%",
+          "effect": {
+            "skill_mult": 0.35
+          }
+        },
+        {
+          "id": "hercules_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "裂地·天崩",
+          "rarity": 3,
+          "desc": "技能范围 +50%，震荡更远",
+          "effect": {
+            "skill_radius": 0.5
+          }
+        }
+      ]
+    },
+    "horus": {
+      "name": "荷鲁斯",
+      "cards": [
+        {
+          "id": "horus_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "鹰眼·贯目",
+          "rarity": 1,
+          "desc": "普攻穿透 +1",
+          "effect": {
+            "pierce": 1
+          }
+        },
+        {
+          "id": "horus_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "鹰眼·猎首",
+          "rarity": 2,
+          "desc": "对满血目标伤害 +20%",
+          "effect": {
+            "execute_bonus": 0.2
+          }
+        },
+        {
+          "id": "horus_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "隼瞳·锁定",
+          "rarity": 1,
+          "desc": "对同一目标命中 2 次即触发穿透",
+          "effect": {
+            "passive_multi": 1
+          }
+        },
+        {
+          "id": "horus_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "隼瞳·贯穿",
+          "rarity": 3,
+          "desc": "触发时额外穿透 1 个目标",
+          "effect": {
+            "passive_multi_extra": 1
+          }
+        },
+        {
+          "id": "horus_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "隼瞳·狙击",
+          "rarity": 2,
+          "desc": "技能伤害 +30%",
+          "effect": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "id": "horus_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "一箭穿云",
+          "rarity": 3,
+          "desc": "技能贯穿目标 +1，不衰减",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "prometheus": {
+      "name": "普罗米修斯",
+      "cards": [
+        {
+          "id": "prometheus_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "火种·附骨",
+          "rarity": 1,
+          "desc": "易伤效果 +6%（10%→16%）",
+          "effect": {
+            "vuln_on_hit": 0.06
+          }
+        },
+        {
+          "id": "prometheus_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "火种·爆燃",
+          "rarity": 2,
+          "desc": "普攻附带 0.2%/秒 灼烧",
+          "effect": {
+            "burn_dps": 0.2
+          }
+        },
+        {
+          "id": "prometheus_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "盗火·续命",
+          "rarity": 1,
+          "desc": "击杀灼烧目标回血 3%→6%",
+          "effect": {
+            "kill_heal": 0.03
+          }
+        },
+        {
+          "id": "prometheus_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "盗火·薪传",
+          "rarity": 3,
+          "desc": "击杀灼烧目标时全队回血 1.5%",
+          "effect": {
+            "team_heal_on_kill": 0.015
+          }
+        },
+        {
+          "id": "prometheus_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "盗火·炽焰",
+          "rarity": 2,
+          "desc": "技能灼烧强度 +40%",
+          "effect": {
+            "skill_mult": 0.4
+          }
+        },
+        {
+          "id": "prometheus_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "盗火燎原·永燃",
+          "rarity": 3,
+          "desc": "技能灼烧持续 +3 秒",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "change": {
+      "name": "嫦娥",
+      "cards": [
+        {
+          "id": "change_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "月光·凝霜",
+          "rarity": 1,
+          "desc": "减速幅度 +8%",
+          "effect": {
+            "slow_pct": 0.08
+          }
+        },
+        {
+          "id": "change_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "月光·月蚀",
+          "rarity": 2,
+          "desc": "普攻目标 +1",
+          "effect": {
+            "targets": 1
+          }
+        },
+        {
+          "id": "change_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "清辉·映照",
+          "rarity": 1,
+          "desc": "被减速敌人易伤 8%→14%",
+          "effect": {
+            "vuln_on_hit": 0.06
+          }
+        },
+        {
+          "id": "change_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "清辉·月华",
+          "rarity": 3,
+          "desc": "被减速敌人额外承受 10% 暴击伤害",
+          "effect": {
+            "crit_dmg": 0.1
+          }
+        },
+        {
+          "id": "change_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "月华·广寒",
+          "rarity": 2,
+          "desc": "技能范围 +40%",
+          "effect": {
+            "skill_radius": 0.4
+          }
+        },
+        {
+          "id": "change_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "月华清辉·霜天",
+          "rarity": 3,
+          "desc": "技能附带冻结 1 秒",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "kaguya": {
+      "name": "辉夜姬",
+      "cards": [
+        {
+          "id": "kaguya_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "月矢·双弦",
+          "rarity": 1,
+          "desc": "普攻目标 +1",
+          "effect": {
+            "targets": 1
+          }
+        },
+        {
+          "id": "kaguya_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "月矢·月环",
+          "rarity": 2,
+          "desc": "普攻穿透 +1",
+          "effect": {
+            "pierce": 1
+          }
+        },
+        {
+          "id": "kaguya_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "月之守护·柔光",
+          "rarity": 1,
+          "desc": "队友低血减伤 20%→30%",
+          "effect": {
+            "dmg_taken_down": 0.1
+          }
+        },
+        {
+          "id": "kaguya_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "月之守护·月幕",
+          "rarity": 3,
+          "desc": "每 8 秒为最低血队友附 40 点护盾",
+          "effect": {
+            "shield_max": 40.0
+          }
+        },
+        {
+          "id": "kaguya_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "月结界·厚壁",
+          "rarity": 2,
+          "desc": "技能护盾值 +40%",
+          "effect": {
+            "skill_heal_mult": 0.4
+          }
+        },
+        {
+          "id": "kaguya_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "月结界·永夜",
+          "rarity": 3,
+          "desc": "护盾持续 +4 秒，护盾期间减伤 10%",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "lijing": {
+      "name": "李靖",
+      "cards": [
+        {
+          "id": "lijing_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "镇塔·固基",
+          "rarity": 1,
+          "desc": "自身承伤 -10%（宝塔更稳）",
+          "effect": {
+            "dmg_taken_down": 0.1
+          }
+        },
+        {
+          "id": "lijing_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "镇塔·双塔",
+          "rarity": 2,
+          "desc": "普攻目标 +1，塔火覆盖更宽",
+          "effect": {
+            "targets": 1
+          }
+        },
+        {
+          "id": "lijing_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "宝塔坚壁·加厚",
+          "rarity": 1,
+          "desc": "生命上限 +25%",
+          "effect": {
+            "hp": 0.25
+          }
+        },
+        {
+          "id": "lijing_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "宝塔坚壁·自愈",
+          "rarity": 3,
+          "desc": "每秒回复 1.5% 生命",
+          "effect": {
+            "hp_regen": 0.015
+          }
+        },
+        {
+          "id": "lijing_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "玲珑·镇压",
+          "rarity": 2,
+          "desc": "嘲讽期间减伤 +20%",
+          "effect": {
+            "skill_mult": 0.2
+          }
+        },
+        {
+          "id": "lijing_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "玲珑·万钧",
+          "rarity": 3,
+          "desc": "嘲讽半径 +60，持续 +2 秒",
+          "effect": {
+            "skill_radius": 0.5,
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "jingwei": {
+      "name": "精卫",
+      "cards": [
+        {
+          "id": "jingwei_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "衔石·锐石",
+          "rarity": 1,
+          "desc": "石痕每层易伤 4%→7%",
+          "effect": {
+            "vuln_on_hit": 0.03
+          }
+        },
+        {
+          "id": "jingwei_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "衔石·飞石",
+          "rarity": 2,
+          "desc": "普攻目标 +1",
+          "effect": {
+            "targets": 1
+          }
+        },
+        {
+          "id": "jingwei_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "不息·传承",
+          "rarity": 1,
+          "desc": "石痕叠加上限 +2 层",
+          "effect": {
+            "stone_cap": 2
+          }
+        },
+        {
+          "id": "jingwei_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "不息·石雨",
+          "rarity": 3,
+          "desc": "目标死亡时石痕扩散给 2 个敌人",
+          "effect": {
+            "passive_multi_extra": 1
+          }
+        },
+        {
+          "id": "jingwei_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "衔石不绝·连啄",
+          "rarity": 2,
+          "desc": "技能段数 +2",
+          "effect": {
+            "skill_extra": 2
+          }
+        },
+        {
+          "id": "jingwei_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "衔石不绝·填海",
+          "rarity": 3,
+          "desc": "技能每段叠加 2 层石痕",
+          "effect": {
+            "skill_mult": 0.5
+          }
+        }
+      ]
+    },
+    "apollo": {
+      "name": "阿波罗",
+      "cards": [
+        {
+          "id": "apollo_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "日光·炫目",
+          "rarity": 1,
+          "desc": "致盲概率 +10%",
+          "effect": {
+            "stun_chance": 0.1
+          }
+        },
+        {
+          "id": "apollo_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "日光·日珥",
+          "rarity": 2,
+          "desc": "普攻附带 0.12%/秒 灼烧",
+          "effect": {
+            "burn_dps": 0.12
+          }
+        },
+        {
+          "id": "apollo_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "日轮·提速",
+          "rarity": 1,
+          "desc": "每 4 次普攻触发直线穿透",
+          "effect": {
+            "passive_multi": 1
+          }
+        },
+        {
+          "id": "apollo_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "日轮·烈日",
+          "rarity": 3,
+          "desc": "触发时额外穿透 1 个目标",
+          "effect": {
+            "passive_multi_extra": 1
+          }
+        },
+        {
+          "id": "apollo_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "日轮·炙烤",
+          "rarity": 2,
+          "desc": "技能灼烧强度 +35%",
+          "effect": {
+            "skill_mult": 0.35
+          }
+        },
+        {
+          "id": "apollo_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "日轮炙烤·焦土",
+          "rarity": 3,
+          "desc": "技能范围 +50%，持续 +2 秒",
+          "effect": {
+            "skill_radius": 0.5,
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "skadi": {
+      "name": "斯卡蒂",
+      "cards": [
+        {
+          "id": "skadi_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "霜矢·凝霜",
+          "rarity": 1,
+          "desc": "减速幅度 +8%",
+          "effect": {
+            "slow_pct": 0.08
+          }
+        },
+        {
+          "id": "skadi_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "霜矢·冰棱",
+          "rarity": 2,
+          "desc": "普攻段数 +1",
+          "effect": {
+            "hits": 1
+          }
+        },
+        {
+          "id": "skadi_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "极寒·深冻",
+          "rarity": 1,
+          "desc": "冻结概率 +12%",
+          "effect": {
+            "stun_chance": 0.12
+          }
+        },
+        {
+          "id": "skadi_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "极寒·永冻",
+          "rarity": 3,
+          "desc": "冻结时间 +0.6 秒",
+          "effect": {
+            "stun_duration": 0.6
+          }
+        },
+        {
+          "id": "skadi_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "严冬·凛冽",
+          "rarity": 2,
+          "desc": "技能范围 +35%",
+          "effect": {
+            "skill_radius": 0.35
+          }
+        },
+        {
+          "id": "skadi_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "严冬禁锢·冰狱",
+          "rarity": 3,
+          "desc": "技能冻结概率 +25%",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "amaterasu": {
+      "name": "天照",
+      "cards": [
+        {
+          "id": "amaterasu_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "光弹·暖阳",
+          "rarity": 1,
+          "desc": "普攻伤害 +15%",
+          "effect": {
+            "atk_mult": 0.15
+          }
+        },
+        {
+          "id": "amaterasu_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "光弹·日冕",
+          "rarity": 2,
+          "desc": "普攻目标 +1",
+          "effect": {
+            "targets": 1
+          }
+        },
+        {
+          "id": "amaterasu_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "普照·长明",
+          "rarity": 1,
+          "desc": "全队每 5 秒回血 1%→1.8%",
+          "effect": {
+            "team_regen_add": 0.008
+          }
+        },
+        {
+          "id": "amaterasu_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "普照·大日",
+          "rarity": 3,
+          "desc": "全队回血额外 +1.2%（每 5 秒）",
+          "effect": {
+            "team_regen_add": 0.012
+          }
+        },
+        {
+          "id": "amaterasu_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "天照·厚泽",
+          "rarity": 2,
+          "desc": "技能治疗量 +40%",
+          "effect": {
+            "skill_heal_mult": 0.4
+          }
+        },
+        {
+          "id": "amaterasu_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "天照护佑·不灭",
+          "rarity": 3,
+          "desc": "技能攻击加成 +10%，持续 +3 秒",
+          "effect": {
+            "skill_extra": 1,
+            "skill_mult": 0.1
+          }
+        }
+      ]
+    },
+    "sunwukong": {
+      "name": "孙悟空",
+      "cards": [
+        {
+          "id": "sunwukong_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "如意·横扫",
+          "rarity": 1,
+          "desc": "普攻目标 +1",
+          "effect": {
+            "targets": 1
+          }
+        },
+        {
+          "id": "sunwukong_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "如意·千钧",
+          "rarity": 2,
+          "desc": "普攻伤害 +25%",
+          "effect": {
+            "atk_mult": 0.25
+          }
+        },
+        {
+          "id": "sunwukong_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "身外化身·双身",
+          "rarity": 1,
+          "desc": "分身概率 30%→50%",
+          "effect": {
+            "clone_chance": 0.2
+          }
+        },
+        {
+          "id": "sunwukong_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "身外化身·万身",
+          "rarity": 3,
+          "desc": "分身额外命中 2 个目标",
+          "effect": {
+            "clone_extra": 1
+          }
+        },
+        {
+          "id": "sunwukong_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "分身连击·疾",
+          "rarity": 2,
+          "desc": "技能攻速加成 +30%",
+          "effect": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "id": "sunwukong_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "分身连击·齐天",
+          "rarity": 3,
+          "desc": "技能期间分身概率 +30%",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "houyi": {
+      "name": "后羿",
+      "cards": [
+        {
+          "id": "houyi_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "落日·满弓",
+          "rarity": 1,
+          "desc": "蓄力重箭伤害 +30%",
+          "effect": {
+            "atk_mult": 0.3
+          }
+        },
+        {
+          "id": "houyi_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "落日·贯日",
+          "rarity": 2,
+          "desc": "普攻穿透 +1",
+          "effect": {
+            "pierce": 1
+          }
+        },
+        {
+          "id": "houyi_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "射日·猎首",
+          "rarity": 1,
+          "desc": "对高血目标伤害 25%→40%",
+          "effect": {
+            "execute_bonus": 0.15
+          }
+        },
+        {
+          "id": "houyi_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "射日·落日",
+          "rarity": 3,
+          "desc": "对血量低于 30% 的目标必定暴击",
+          "effect": {
+            "crit_rate": 0.15
+          }
+        },
+        {
+          "id": "houyi_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "落日神箭·破空",
+          "rarity": 2,
+          "desc": "技能伤害 +35%",
+          "effect": {
+            "skill_mult": 0.35
+          }
+        },
+        {
+          "id": "houyi_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "落日神箭·九日",
+          "rarity": 3,
+          "desc": "技能额外贯穿 2 个目标",
+          "effect": {
+            "skill_extra": 2
+          }
+        }
+      ]
+    },
+    "shiva": {
+      "name": "湿婆",
+      "cards": [
+        {
+          "id": "shiva_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "毁灭·涟漪",
+          "rarity": 1,
+          "desc": "溅射范围 +10，触发更频繁",
+          "effect": {
+            "explode_radius": 10.0
+          }
+        },
+        {
+          "id": "shiva_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "毁灭·灭世",
+          "rarity": 2,
+          "desc": "溅射伤害 0.3→0.5 倍",
+          "effect": {
+            "explode_mult": 0.2
+          }
+        },
+        {
+          "id": "shiva_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "轮回·转生",
+          "rarity": 1,
+          "desc": "每 3 次击杀触发技能冷却 -2 秒",
+          "effect": {
+            "passive_multi": 1
+          }
+        },
+        {
+          "id": "shiva_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "轮回·业火",
+          "rarity": 3,
+          "desc": "冷却缩减变为 -3 秒",
+          "effect": {
+            "kill_cd_bonus": 1.0
+          }
+        },
+        {
+          "id": "shiva_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "毁灭律动·震荡",
+          "rarity": 2,
+          "desc": "技能伤害 +30%",
+          "effect": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "id": "shiva_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "毁灭律动·大千",
+          "rarity": 3,
+          "desc": "技能范围 +50%",
+          "effect": {
+            "skill_radius": 0.5
+          }
+        }
+      ]
+    },
+    "thor": {
+      "name": "托尔",
+      "cards": [
+        {
+          "id": "thor_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "雷锤·火花",
+          "rarity": 1,
+          "desc": "麻痹概率 +10%",
+          "effect": {
+            "stun_chance": 0.1
+          }
+        },
+        {
+          "id": "thor_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "雷锤·连锁",
+          "rarity": 2,
+          "desc": "普攻连锁 +1 跳",
+          "effect": {
+            "chain": 1
+          }
+        },
+        {
+          "id": "thor_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "万雷·频闪",
+          "rarity": 1,
+          "desc": "每 5 次普攻触发连锁 2 跳",
+          "effect": {
+            "passive_multi": 1
+          }
+        },
+        {
+          "id": "thor_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "万雷·雷海",
+          "rarity": 3,
+          "desc": "触发时连锁改为 3 跳",
+          "effect": {
+            "passive_multi_extra": 1
+          }
+        },
+        {
+          "id": "thor_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "雷神·狂雷",
+          "rarity": 2,
+          "desc": "技能伤害 +30%",
+          "effect": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "id": "thor_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "雷神之锤·天罚",
+          "rarity": 3,
+          "desc": "技能连锁 +2 跳",
+          "effect": {
+            "skill_extra": 2
+          }
+        }
+      ]
+    },
+    "athena": {
+      "name": "雅典娜",
+      "cards": [
+        {
+          "id": "athena_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "神盾·坚壁",
+          "rarity": 1,
+          "desc": "普攻护盾 5→9 点",
+          "effect": {
+            "shield_max": 4.0
+          }
+        },
+        {
+          "id": "athena_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "神盾·反弹",
+          "rarity": 2,
+          "desc": "普攻伤害 +20%",
+          "effect": {
+            "atk_mult": 0.2
+          }
+        },
+        {
+          "id": "athena_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "战阵·疾策",
+          "rarity": 1,
+          "desc": "全队技能冷却 -5%→-12%",
+          "effect": {
+            "skill_cd": 0.7
+          }
+        },
+        {
+          "id": "athena_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "战阵·神谕",
+          "rarity": 3,
+          "desc": "全队攻击 +6%",
+          "effect": {
+            "team_atk_add": 0.06
+          }
+        },
+        {
+          "id": "athena_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "神盾战阵·昂扬",
+          "rarity": 2,
+          "desc": "技能攻击加成 +6%",
+          "effect": {
+            "skill_mult": 0.06
+          }
+        },
+        {
+          "id": "athena_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "神盾战阵·不破",
+          "rarity": 3,
+          "desc": "技能减伤 15%→30%，持续 +2 秒",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "ares": {
+      "name": "阿瑞斯",
+      "cards": [
+        {
+          "id": "ares_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "战矛·连刺",
+          "rarity": 1,
+          "desc": "连续命中递增上限 +15%",
+          "effect": {
+            "atk_mult": 0.15
+          }
+        },
+        {
+          "id": "ares_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "战矛·贯穿",
+          "rarity": 2,
+          "desc": "普攻穿透 +1",
+          "effect": {
+            "pierce": 1
+          }
+        },
+        {
+          "id": "ares_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "嗜血·狂饮",
+          "rarity": 1,
+          "desc": "击杀回血 5%→9%",
+          "effect": {
+            "kill_heal": 0.04
+          }
+        },
+        {
+          "id": "ares_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "嗜血·血怒",
+          "rarity": 3,
+          "desc": "击杀后攻速 +6%（可叠 3 层）",
+          "effect": {
+            "kill_haste": 0.06
+          }
+        },
+        {
+          "id": "ares_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "战狂·暴烈",
+          "rarity": 2,
+          "desc": "技能攻速加成 +20%",
+          "effect": {
+            "skill_mult": 0.2
+          }
+        },
+        {
+          "id": "ares_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "战狂冲锋·无人可挡",
+          "rarity": 3,
+          "desc": "技能期间减伤 20%",
+          "effect": {
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "indra": {
+      "name": "因陀罗",
+      "cards": [
+        {
+          "id": "indra_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "雷杵·贯雷",
+          "rarity": 1,
+          "desc": "普攻穿透 +1",
+          "effect": {
+            "pierce": 1
+          }
+        },
+        {
+          "id": "indra_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "雷杵·雷牙",
+          "rarity": 2,
+          "desc": "麻痹概率 +10%",
+          "effect": {
+            "stun_chance": 0.1
+          }
+        },
+        {
+          "id": "indra_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "金刚·坚甲",
+          "rarity": 1,
+          "desc": "护盾 15→25 点",
+          "effect": {
+            "shield_max": 10.0
+          }
+        },
+        {
+          "id": "indra_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "金刚·不坏",
+          "rarity": 3,
+          "desc": "护盾回复间隔 10 秒→6 秒",
+          "effect": {
+            "shield_regen": -4.0
+          }
+        },
+        {
+          "id": "indra_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "金刚雷杵·裂阵",
+          "rarity": 2,
+          "desc": "技能伤害 +30%",
+          "effect": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "id": "indra_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "金刚雷杵·万钧",
+          "rarity": 3,
+          "desc": "技能贯穿 +2 个目标",
+          "effect": {
+            "skill_extra": 2
+          }
+        }
+      ]
+    },
+    "zeus": {
+      "name": "宙斯",
+      "cards": [
+        {
+          "id": "zeus_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "雷光·跳跃",
+          "rarity": 1,
+          "desc": "雷光跳转 +1 跳",
+          "effect": {
+            "chain": 1
+          }
+        },
+        {
+          "id": "zeus_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "雷光·雷暴",
+          "rarity": 2,
+          "desc": "普攻伤害 +20%",
+          "effect": {
+            "atk_mult": 0.2
+          }
+        },
+        {
+          "id": "zeus_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "雷霆·蓄能",
+          "rarity": 1,
+          "desc": "每次连锁额外 +1 跳",
+          "effect": {
+            "chain": 1
+          }
+        },
+        {
+          "id": "zeus_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "雷霆·积威",
+          "rarity": 3,
+          "desc": "连锁伤害 0.4→0.7 倍",
+          "effect": {
+            "chain_mult": 0.3
+          }
+        },
+        {
+          "id": "zeus_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "天罚·雷霆",
+          "rarity": 2,
+          "desc": "技能伤害 +30%",
+          "effect": {
+            "skill_mult": 0.3
+          }
+        },
+        {
+          "id": "zeus_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "天罚·万雷",
+          "rarity": 3,
+          "desc": "技能雷击段数 +3",
+          "effect": {
+            "skill_extra": 3
+          }
+        }
+      ]
+    },
+    "xuanming": {
+      "name": "玄冥",
+      "cards": [
+        {
+          "id": "xuanming_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "寒气·侵骨",
+          "rarity": 1,
+          "desc": "减速幅度 +6%",
+          "effect": {
+            "slow_pct": 0.06
+          }
+        },
+        {
+          "id": "xuanming_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "寒气·冻髓",
+          "rarity": 2,
+          "desc": "减速持续 +0.8 秒",
+          "effect": {
+            "slow_duration": 0.8
+          }
+        },
+        {
+          "id": "xuanming_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "肃杀·寒域",
+          "rarity": 1,
+          "desc": "寒气附加 0.6%/秒 蚀伤",
+          "effect": {
+            "burn_dps": 0.06
+          }
+        },
+        {
+          "id": "xuanming_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "肃杀·绝境",
+          "rarity": 3,
+          "desc": "场域内敌人易伤 +12%",
+          "effect": {
+            "vuln_on_hit": 0.12
+          }
+        },
+        {
+          "id": "xuanming_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "玄冥·凛冬",
+          "rarity": 2,
+          "desc": "技能减速幅度 +15%",
+          "effect": {
+            "skill_mult": 0.15
+          }
+        },
+        {
+          "id": "xuanming_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "玄冥肃杀·冰封",
+          "rarity": 3,
+          "desc": "技能范围 +50%，附加冻结",
+          "effect": {
+            "skill_radius": 0.5,
+            "skill_extra": 1
+          }
+        }
+      ]
+    },
+    "odin": {
+      "name": "奥丁",
+      "cards": [
+        {
+          "id": "odin_normal1",
+          "line": "normal",
+          "tier": 1,
+          "name": "冈格尼尔·必杀",
+          "rarity": 1,
+          "desc": "普攻伤害 +20%",
+          "effect": {
+            "atk_mult": 0.2
+          }
+        },
+        {
+          "id": "odin_normal2",
+          "line": "normal",
+          "tier": 2,
+          "name": "冈格尼尔·贯穿",
+          "rarity": 2,
+          "desc": "普攻穿透 +1",
+          "effect": {
+            "pierce": 1
+          }
+        },
+        {
+          "id": "odin_passive1",
+          "line": "passive",
+          "tier": 1,
+          "name": "先知·预见",
+          "rarity": 1,
+          "desc": "受到的伤害 -14%",
+          "effect": {
+            "dmg_taken_down": 0.14
+          }
+        },
+        {
+          "id": "odin_passive2",
+          "line": "passive",
+          "tier": 2,
+          "name": "先知·命运",
+          "rarity": 3,
+          "desc": "每 10 秒获得 30 点护盾",
+          "effect": {
+            "shield_max": 30.0
+          }
+        },
+        {
+          "id": "odin_skill1",
+          "line": "skill",
+          "tier": 1,
+          "name": "英灵殿·召唤",
+          "rarity": 2,
+          "desc": "复活次数 2→3 次",
+          "effect": {
+            "skill_extra": 1
+          }
+        },
+        {
+          "id": "odin_skill2",
+          "line": "skill",
+          "tier": 2,
+          "name": "英灵殿·英灵",
+          "rarity": 3,
+          "desc": "复活血量 50%→80%",
+          "effect": {
+            "skill_heal_mult": 0.3
+          }
+        }
+      ]
+    }
+  }
+}

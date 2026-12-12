@@ -99,7 +99,7 @@ func _build_card(opt: Dictionary) -> PanelContainer:
 	var accent: Color = RARITY_COLOR.get(rarity, Color.GRAY)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(200, 470)
+	panel.custom_minimum_size = Vector2(200, 510)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
@@ -148,6 +148,17 @@ func _build_card(opt: Dictionary) -> PanelContainer:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 20)
 	vb.add_child(name_label)
+
+	# 词条名（M31）：把「谁的三选一」和「这条叫什么」分开显示，避免只剩通用描述。
+	var card_name := String(opt.get("card_name", ""))
+	if card_name != "":
+		var tier := int(opt.get("tier", 0))
+		var cn := Label.new()
+		cn.text = card_name + (" Ⅱ" if tier >= 2 else "")
+		cn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cn.add_theme_font_size_override("font_size", 21)
+		cn.modulate = accent
+		vb.add_child(cn)
 
 	# 描述（自动换行）。
 	var desc := Label.new()

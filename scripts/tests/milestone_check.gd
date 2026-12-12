@@ -140,33 +140,29 @@ func _test_cards() -> void:
 	var battle := _make_battle(["sunwukong"], {"sunwukong": 30})
 	await get_tree().process_frame
 	var t: Dictionary = battle.turrets[0]
+	var defs: Array = DataRegistry.hero_cards("sunwukong")
+	_ok(defs.size() == 6, "孙悟空专属卡 6 张", "size=%d" % defs.size())
+	var c1: Dictionary = battle._make_card(t, defs[0])
+	_ok(String(c1.get("card_name", "")) == "如意·横扫", "普攻卡取专属词条名", String(c1.get("card_name", "")))
+	_ok(String(c1.get("kind_label", "")).begins_with("普攻"), "普攻卡标签正确", String(c1.get("kind_label", "")))
+	battle._apply_card(c1)
+	_ok(int(t["card_tiers"].get("normal", 0)) == 1, "普攻线 tier1 已记层", str(t["card_tiers"]))
+	battle._apply_card(battle._make_card(t, defs[1]))
+	_ok(int(t["card_tiers"].get("normal", 0)) == 2, "普攻线 tier2 已记层", str(t["card_tiers"]))
 
-	var c1: Dictionary = battle._make_card("attack", t)
-	_ok(String(c1.get("desc", "")).contains("伤害"), "目标已满 3 人时普攻卡转伤害", String(c1.get("desc", "")))
-
-	t["bonus_targets"] = 0
-	t["mstats"]["targets"] = 0.0
-	var c2: Dictionary = battle._make_card("attack", t)
-	_ok(String(c2.get("desc", "")).contains("目标"), "目标未满时普攻卡给目标数", String(c2.get("desc", "")))
-	_ok(String(c2.get("kind_label", "")) == "普攻·分击", "普攻卡标签正确", String(c2.get("kind_label", "")))
-
-	var c3: Dictionary = battle._make_card("style", t)
-	_ok(String(c3.get("kind_label", "")) == "被动强化", "被动卡标签正确", String(c3.get("kind_label", "")))
-
-	# 技能卡：解锁前会出现，解锁后整局不再出现
+	# 技能解锁牌：等级 5 起才进池，选一次即点亮，之后不再出现
 	t["skill_unlocked"] = false
-	var seen_skill := false
+	var has_unlock := false
 	for i in 30:
 		for c in battle._roll_card_options():
-			if String(c.get("kind", "")) == "skill":
-				seen_skill = true
-	_ok(seen_skill, "未解锁时卡池会出现技能卡")
-
-	battle._apply_card({"kind": "skill", "hero_id": "sunwukong"})
-	_ok(bool(t["skill_unlocked"]), "选中技能卡后本局解锁")
+			if String(c.get("kind", "")) == "unlock":
+				has_unlock = true
+	_ok(has_unlock, "Lv30 未解锁时卡池出现技能解锁牌")
+	battle._apply_card({"kind": "unlock", "hero_id": "sunwukong"})
+	_ok(bool(t["skill_unlocked"]), "选中解锁牌后本局解锁")
 	var seen_after := false
 	for i in 30:
 		for c in battle._roll_card_options():
-			if String(c.get("kind", "")) == "skill":
+			if String(c.get("kind", "")) == "unlock":
 				seen_after = true
-	_ok(not seen_after, "解锁后技能卡不再出现")
+	_ok(not seen_after, "解锁后不再出现解锁牌")
