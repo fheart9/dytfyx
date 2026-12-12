@@ -273,6 +273,22 @@ func hero_atk_at(id: String, lvl: int) -> float:
 	var hero_mult: float = 1.0 + hero_g * early_steps + late_g * late_steps
 	return base * hero_mult * (1.0 + wpn_g * (weapon_level - 1))
 
+## 英雄生命：heroes.json 的 hp 为 1 级基准，hp_growth 为每级成长（默认 6%）。
+## 战斗改为 5 人物血量制后，生命是承伤主体；怪物停在炮台前持续攻击，归零即倒下。
+func hero_hp(id: String) -> int:
+	return hero_hp_at(id, hero_level(id))
+
+func hero_hp_at(id: String, lvl: int) -> int:
+	var base: float = float(DataRegistry.hero(id).get("hp", 150))
+	var g: float = float(DataRegistry.hero(id).get("hp_growth", 0.06))
+	return int(round(base * (1.0 + g * maxi(0, lvl - 1))))
+
+## 技能槽（第三个槽）在 5 级解锁；普攻 1 级可用、被动常驻。
+const HERO_SKILL_UNLOCK_LEVEL: int = 5
+
+func hero_skill_unlocked(id: String) -> bool:
+	return hero_level(id) >= HERO_SKILL_UNLOCK_LEVEL
+
 func wall_max_hp() -> int:
 	var wall_g: float = float(DataRegistry.balance_at("growth.wall_hp_per_level", 0.15))
 	return int(100 * (1.0 + wall_g * (wall_level - 1)))
@@ -411,7 +427,7 @@ func own_hero(id: String) -> bool:
 
 # ---- 局外养成（占位成长公式，后期调平衡）----
 
-const HERO_LEVEL_CAP: int = 25
+const HERO_LEVEL_CAP: int = 30
 const WALL_LEVEL_CAP: int = 10
 const WEAPON_LEVEL_CAP: int = 10
 

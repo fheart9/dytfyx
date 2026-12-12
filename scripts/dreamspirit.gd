@@ -298,24 +298,51 @@ func _show_detail(hero_id: String) -> void:
 			dcard, GameState.hero_shards_of(hero_id), GameState.hero_shards_per_card(),
 			GameState.hero_shards_per_card()
 		]
-	stats.text = "攻击 %d　攻速 %.2fs　等级 Lv.%d　%s" % [
+	stats.text = "攻击 %d　生命 %d　攻速 %.2fs　等级 Lv.%d　%s" % [
 		int(hero_data.get("base_atk", 0)),
+		GameState.hero_hp(hero_id),
 		float(hero_data.get("attack_interval", 1.0)),
 		GameState.hero_level(hero_id), mat_desc
 	]
 	stats.add_theme_font_size_override("font_size", 18)
 	_detail_box.add_child(stats)
 
-	var attack_lbl := Label.new()
-	attack_lbl.text = "普攻：%s" % String(hero_data.get("attack", "—"))
-	attack_lbl.add_theme_font_size_override("font_size", 16)
-	attack_lbl.modulate = Color(0.82, 0.82, 0.82)
-	attack_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_box.add_child(attack_lbl)
+	var normal: Dictionary = hero_data.get("normal", {})
+	var passive: Dictionary = hero_data.get("passive", {})
+	var skill_unlocked := GameState.hero_skill_unlocked(hero_id)
+
+	var normal_name := Label.new()
+	normal_name.text = "普攻：%s　[%s]" % [String(normal.get("name", "—")), String(normal.get("tag", "—"))]
+	normal_name.add_theme_font_size_override("font_size", 18)
+	_detail_box.add_child(normal_name)
+
+	var normal_desc := Label.new()
+	normal_desc.text = String(normal.get("desc", hero_data.get("attack", "—")))
+	normal_desc.add_theme_font_size_override("font_size", 16)
+	normal_desc.modulate = Color(0.82, 0.82, 0.82)
+	normal_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_box.add_child(normal_desc)
+
+	var passive_name := Label.new()
+	passive_name.text = "被动：%s　[%s]" % [String(passive.get("name", "—")), String(passive.get("tag", "—"))]
+	passive_name.add_theme_font_size_override("font_size", 18)
+	_detail_box.add_child(passive_name)
+
+	var passive_desc := Label.new()
+	passive_desc.text = String(passive.get("desc", "—"))
+	passive_desc.add_theme_font_size_override("font_size", 16)
+	passive_desc.modulate = Color(0.82, 0.82, 0.82)
+	passive_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_box.add_child(passive_desc)
 
 	var skill_name := Label.new()
-	skill_name.text = "技能：%s　[%s]" % [String(skill.get("name", "—")), String(skill.get("tag", "—"))]
+	skill_name.text = "技能：%s　[%s]　%s" % [
+		String(skill.get("name", "—")), String(skill.get("tag", "—")),
+		"已解锁" if skill_unlocked else "Lv.5 解锁"
+	]
 	skill_name.add_theme_font_size_override("font_size", 18)
+	if not skill_unlocked:
+		skill_name.modulate = Color(0.6, 0.6, 0.6)
 	_detail_box.add_child(skill_name)
 
 	var skill_desc := Label.new()
