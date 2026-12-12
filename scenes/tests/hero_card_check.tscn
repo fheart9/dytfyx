@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://chero0card0check"]
+
+[ext_resource type="Script" path="res://scripts/tests/hero_card_check.gd" id="1_hcard"]
+
+[node name="HeroCardCheck" type="Node"]
+script = ExtResource("1_hcard")

@@ -232,11 +232,15 @@ func _make_entry(hero_data: Dictionary) -> Button:
 	btn.custom_minimum_size = Vector2(140, 78)
 	btn.add_theme_font_size_override("font_size", 14)
 	var level_text := "Lv.%d" % GameState.hero_level(hero_id)
+	var prog := GameState.hero_card_progress(hero_id)
+	var card_text := "MAX" if bool(prog["capped"]) else "%d/%d" % [int(prog["have"]), int(prog["need"])]
 	var mat_text := ""
 	if int(hero_data.get("rarity", 1)) >= 5:
-		mat_text = "碎片%d/%d" % [GameState.hero_shards_of(hero_id), GameState.hero_shards_per_card()]
+		mat_text = "整卡%s · 碎片%d/%d" % [
+			card_text, GameState.hero_shards_of(hero_id), GameState.hero_shards_per_card()
+		]
 	else:
-		mat_text = "整卡%d" % GameState.hero_cards_of(hero_id)
+		mat_text = "整卡%s" % card_text
 	btn.text = "%s %s\n%s · %s" % [
 		String(hero_data.get("emoji", "?")), String(hero_data.get("name", "?")),
 		level_text, mat_text
@@ -286,14 +290,14 @@ func _show_detail(hero_id: String) -> void:
 
 	var stats := Label.new()
 	var rarity_val := int(hero_data.get("rarity", 1))
-	var mat_desc := ""
+	var dprog := GameState.hero_card_progress(hero_id)
+	var dcard := "满级" if bool(dprog["capped"]) else "整卡 %d/%d" % [int(dprog["have"]), int(dprog["need"])]
+	var mat_desc := dcard
 	if rarity_val >= 5:
-		mat_desc = "碎片 %d/%d（%d 片合 1 张整卡）" % [
-			GameState.hero_shards_of(hero_id), GameState.hero_shards_per_card(),
+		mat_desc = "%s（碎片 %d/%d，%d 片合 1 张整卡）" % [
+			dcard, GameState.hero_shards_of(hero_id), GameState.hero_shards_per_card(),
 			GameState.hero_shards_per_card()
 		]
-	else:
-		mat_desc = "整卡 %d 张" % GameState.hero_cards_of(hero_id)
 	stats.text = "攻击 %d　攻速 %.2fs　等级 Lv.%d　%s" % [
 		int(hero_data.get("base_atk", 0)),
 		float(hero_data.get("attack_interval", 1.0)),

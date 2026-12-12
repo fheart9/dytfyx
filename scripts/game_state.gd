@@ -411,7 +411,7 @@ func own_hero(id: String) -> bool:
 
 # ---- 局外养成（占位成长公式，后期调平衡）----
 
-const HERO_LEVEL_CAP: int = 20
+const HERO_LEVEL_CAP: int = 25
 const WALL_LEVEL_CAP: int = 10
 const WEAPON_LEVEL_CAP: int = 10
 
@@ -433,11 +433,52 @@ func hero_shards_per_card() -> int:
 	return _shards_per_card()
 
 ## 英雄升级费用（存档 v4 口径）：只吃「同名整卡 + 卡池产出的仙元」，金币不参与。
-## 测试期每级 1 张整卡 + 20 仙元，后续换曲线只改 balance.json 的 gacha.upgrade_card / upgrade_essence。
-func hero_upgrade_cost(_id: String) -> Dictionary:
+## 分档口径（测试期，后续要改）按「当前等级所在档位」取值：
+##   1-4 级 10 张 / 5-9 级 30 / 10-14 级 50 / 15-19 级 90 / 20-24 级 120，仙元同档同步。
+## 曲线配置在 balance.json 的 gacha.upgrade_tiers，缺配置时回退 gacha.upgrade_card / upgrade_essence。
+func hero_upgrade_cost(id: String) -> Dictionary:
+	var lv := hero_level(id)
+	var tiers: Variant = DataRegistry.balance_at("gacha.upgrade_tiers", [])
+	if tiers is Array:
+		for row in (tiers as Array):
+			if not (row is Dictionary):
+				continue
+			var d: Dictionary = row
+			if lv >= int(d.get("from", 0)) and lv <= int(d.get("to", 0)):
+				return { "card": int(d.get("card", 1)), "essence": int(d.get("essence", 0)) }
 	var card: int = int(DataRegistry.balance_at("gacha.upgrade_card", 1))
 	var essence: int = int(DataRegistry.balance_at("gacha.upgrade_essence", 20))
 	return { "card": card, "essence": essence }
+
+## 当前持有整卡数 / 升到下一级所需张数，供卡片进度条使用。
+## capped 为真表示已满级（此时 need 取满级前一级的消耗，仅作条宽兜底）。
+func hero_card_progress(id: String) -> Dictionary:
+	var have := hero_cards_of(id)
+	var capped := hero_level(id) >= hero_level_cap()
+	var need: int = 0
+	if not capped:
+		need = int(hero_upgrade_cost(id)["card"])
+	else:
+		# 满级：用「满级那一档」的消耗当分母，条显示为满格。
+		var lv := hero_level(id)
+		var probe := { "card": 120 }
+		var tiers: Variant = DataRegistry.balance_at("gacha.upgrade_tiers", [])
+		if tiers is Array:
+			for row in (tiers as Array):
+				if not (row is Dictionary):
+					continue
+				var d: Dictionary = row
+				if lv - 1 >= int(d.get("from", 0)) and lv - 1 <= int(d.get("to", 0)):
+					probe = d
+					break
+		need = int(probe.get("card", 120))
+	need = maxi(1, need)
+	return {
+		"have": have,
+		"need": need,
+		"ratio": 1.0 if capped else clampf(float(have) / float(need), 0.0, 1.0),
+		"capped": capped,
+	}
 
 func hero_cards_of(id: String) -> int:
 	return int(hero_cards.get(id, 0))

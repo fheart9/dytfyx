@@ -3,9 +3,10 @@ extends Node
 ## A. 卡池等级门控 —— Lv1 不出橙及以上，Lv2 出橙，Lv6 出金。
 ## B. 结构口径 —— 英雄占约 50%、材料占约 50%。
 ## C. 卡牌口径 —— 蓝紫橙红出 1 张同名整卡；金出 1 片碎片，满 15 片自动合 1 张整卡。
-## D. 养成口径 —— 升 1 级 = 1 张同名整卡 + 20 仙元，金币不参与；满 20 级拒绝。
+## D. 养成口径 —— 升级按档位吃同名整卡：1-4 级 10 张、5-9 级 30、10-14 级 50、15-19 级 90、20-24 级 120，仙元同档；满 25 级拒绝。
 ## E. 存档口径 —— v3 旧碎片按 10 片/张折成整卡；金档碎片保留并兑整卡。
 ## F. UI 口径 —— 抽卡页可实例化，结果页与概率说明页能正常构建。
+## H. 卡片进度口径 —— 萌仙页卡片显示等级徽章 + 整卡进度条（持有/所需），满级显示 MAX。
 ## G. 弹窗口径 —— 弹窗内无吞点击节点；触摸/鼠标/「关闭」按钮三路都能关；返回按钮在顶栏左侧。
 ## 运行：Godot --headless --path <proj> res://scenes/tests/gacha_check.tscn
 
@@ -161,22 +162,54 @@ func _test_cards_and_shards() -> void:
 
 func _test_upgrade() -> void:
 	_reset_state()
-	GameState.hero_cards["bastet"] = 1
-	GameState.essence = 20
+	# 分档消耗表：1-4 级 10 张、5-9 级 30、10-14 级 50、15-19 级 90、20-24 级 120；仙元按同档同步。
+	var tiers := { 1: 10, 4: 10, 5: 30, 9: 30, 10: 50, 14: 50, 15: 90, 19: 90, 20: 120, 24: 120 }
+	for lv in tiers.keys():
+		GameState.hero_levels["bastet"] = int(lv)
+		var c: Dictionary = GameState.hero_upgrade_cost("bastet")
+		_ok(int(c["card"]) == int(tiers[lv]) and int(c["essence"]) == int(tiers[lv]),
+			"Lv.%d 按档位 %d 张整卡 / %d 仙元" % [int(lv), int(tiers[lv]), int(tiers[lv])],
+			"card=%d essence=%d" % [int(c["card"]), int(c["essence"])])
+	# 1 级升 2 级：扣 10 张整卡 + 10 仙元
+	GameState.hero_levels["bastet"] = 1
+	GameState.hero_cards["bastet"] = 10
+	GameState.essence = 10
 	var r1: Dictionary = GameState.try_upgrade_hero("bastet")
 	_ok(bool(r1.get("ok", false)), "整卡+仙元可升级", str(r1.get("reason", "")))
 	_ok(GameState.hero_level("bastet") == 2, "升到 2 级", "lv=%d" % GameState.hero_level("bastet"))
-	_ok(GameState.hero_cards_of("bastet") == 0, "扣 1 张整卡")
-	_ok(GameState.essence == 0, "扣 20 仙元")
+	_ok(GameState.hero_cards_of("bastet") == 0, "扣 10 张整卡", "cards=%d" % GameState.hero_cards_of("bastet"))
+	_ok(GameState.essence == 0, "扣 10 仙元", "essence=%d" % GameState.essence)
 	_ok(GameState.coin == 0, "金币未参与")
 	var r2: Dictionary = GameState.try_upgrade_hero("bastet")
 	_ok(not bool(r2.get("ok", false)), "整卡不足拒绝升级", str(r2.get("reason", "")))
-	# 等级上限
-	GameState.hero_levels["bastet"] = 20
+	# 仙元不足时整卡要回滚
+	GameState.hero_levels["bastet"] = 5
+	GameState.hero_cards["bastet"] = 30
+	GameState.essence = 5
+	var r3: Dictionary = GameState.try_upgrade_hero("bastet")
+	_ok(not bool(r3.get("ok", false)), "仙元不足拒绝升级", str(r3.get("reason", "")))
+	_ok(GameState.hero_cards_of("bastet") == 30, "仙元不足回滚整卡", "cards=%d" % GameState.hero_cards_of("bastet"))
+	# 卡片进度条口径：持有 / 升下一级所需
+	GameState.hero_levels["bastet"] = 1
+	GameState.hero_cards["bastet"] = 7
+	var p1: Dictionary = GameState.hero_card_progress("bastet")
+	_ok(int(p1["have"]) == 7 and int(p1["need"]) == 10 and not bool(p1["capped"]), "Lv.1 进度 7/10",
+		"have=%d need=%d" % [int(p1["have"]), int(p1["need"])])
+	_ok(absf(float(p1["ratio"]) - 0.7) < 0.001, "进度条比例 0.7", "ratio=%.3f" % float(p1["ratio"]))
+	GameState.hero_levels["bastet"] = 8
+	var p2: Dictionary = GameState.hero_card_progress("bastet")
+	_ok(int(p2["need"]) == 30 and absf(float(p2["ratio"]) - 7.0 / 30.0) < 0.001, "Lv.8 需求 30 张",
+		"need=%d ratio=%.3f" % [int(p2["need"]), float(p2["ratio"])])
+	GameState.hero_levels["bastet"] = GameState.hero_level_cap()
+	var p3: Dictionary = GameState.hero_card_progress("bastet")
+	_ok(bool(p3["capped"]) and float(p3["ratio"]) >= 1.0, "满级进度条封顶",
+		"cap=%d ratio=%.2f" % [GameState.hero_level_cap(), float(p3["ratio"])])
+	# 等级上限（25 级）
 	GameState.hero_cards["bastet"] = 999
 	GameState.essence = 999
-	var r3: Dictionary = GameState.try_upgrade_hero("bastet")
-	_ok(not bool(r3.get("ok", false)) and str(r3.get("reason", "")).contains("上限"), "20 级封顶", str(r3.get("reason", "")))
+	var r4: Dictionary = GameState.try_upgrade_hero("bastet")
+	_ok(not bool(r4.get("ok", false)) and str(r4.get("reason", "")).contains("上限"), "25 级封顶",
+		str(r4.get("reason", "")))
 
 # ---------- E. 存档迁移 ----------
 

@@ -11,7 +11,7 @@
     "weapon_atk_per_level": 0.08,
     "wall_hp_per_level": 0.15
   },
-  "level_cap": { "hero": 20, "wall": 10, "weapon": 10 },
+  "level_cap": { "hero": 25, "wall": 10, "weapon": 10 },
   "energy": {
     "level_cap": 20,
     "total_threshold": 210,
@@ -22,13 +22,20 @@
     "duplicate_essence": 2
   },
   "gacha": {
-    "note": "卡池改造 · 对标《梦境护卫队》· 英雄占 50%，材料占 50%；测试期抽 1 次升 1 级卡池，上限 6 级；蓝紫橙红出整卡、金出碎片（15 片合 1 张）",
+    "note": "卡池改造 · 对标《梦境护卫队》· 英雄占 50%，材料占 50%；测试期抽 1 次升 1 级卡池，上限 6 级；蓝紫橙红出整卡、金出碎片（15 片合 1 张）；升级整卡与仙元按 level→level+1 所在档位取值（1-4 级 10、5-9 级 30、10-14 级 50、15-19 级 90、20-24 级 120）",
     "pool_max_level": 6,
     "pulls_per_level": 1,
     "pity_max": 50,
     "ten_min_rarity": 3,
-    "upgrade_card": 1,
-    "upgrade_essence": 20,
+    "upgrade_card": 10,
+    "upgrade_essence": 10,
+    "upgrade_tiers": [
+      { "from": 1, "to": 4, "card": 10, "essence": 10 },
+      { "from": 5, "to": 9, "card": 30, "essence": 30 },
+      { "from": 10, "to": 14, "card": 50, "essence": 50 },
+      { "from": 15, "to": 19, "card": 90, "essence": 90 },
+      { "from": 20, "to": 24, "card": 120, "essence": 120 }
+    ],
     "cards_per_pull": 1,
     "gold_shards_per_pull": 1,
     "shards_per_card": 15,
