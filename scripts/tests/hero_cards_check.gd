@@ -36,6 +36,7 @@ func _ready() -> void:
 	_test_data()
 	await _test_pool()
 	await _test_apply_all()
+	await _test_chain_runtime()
 	await _test_combat_smoke()
 	await _test_levels()
 	print("[hc] fails=", _fails)
@@ -231,6 +232,9 @@ func _test_apply_all() -> void:
 			if hid == "zeus":
 				if int(t["card_stats"].get("chain", 0)) < 3:
 					bad = "宙斯连锁上限未生效"
+				var zmods: Dictionary = battle._mods_of(t)
+				if float(zmods.get("chain_radius", 0.0)) < 135.0:
+					bad = "宙斯连锁距离未生效"
 			if hid == "hermes":
 				# 流派专精三条只强化普攻：连刃 / 易伤 / 残血增伤，不得再挂技能时长或全队攻速。
 				if int(t["card_stats"].get("passive_multi_delta", 0)) != -1:
@@ -249,7 +253,46 @@ func _test_apply_all() -> void:
 	_ok(applied == 250, "250 张卡全部施加成功", "applied=%d" % applied)
 	_ok(bad == "", "每人十卡后数值累积、技能点亮、差异化生效", bad)
 
-# ---------- C2. 实战冒烟：十卡满级队伍打普通怪 + BOSS ----------
+# ---------- C2. 弹射实战：卡面 chain 必须真的跳到第二个敌人 ----------
+
+func _test_chain_runtime() -> void:
+	var battle := _make_battle(["hermes"], {"hermes": 30})
+	await get_tree().process_frame
+	var t: Dictionary = battle.turrets[0]
+	var nf6 = null
+	for def in DataRegistry.hero_cards("hermes"):
+		if String(def.get("id", "")) == "hermes_nf6":
+			nf6 = def
+			break
+	_ok(nf6 != null, "赫尔墨斯弹射飞刃卡存在")
+	if nf6 != null:
+		battle._apply_card(battle._make_card(t, nf6))
+	var mods: Dictionary = battle._mods_of(t)
+	_ok(int(mods.get("chain", 0)) == 1, "弹射飞刃写入 1 次弹射", "chain=%d" % int(mods.get("chain", 0)))
+	_ok(float(mods.get("chain_radius", 0.0)) >= 90.0, "弹射半径默认 90", "radius=%.1f" % float(mods.get("chain_radius", 0.0)))
+	_ok(float(mods.get("chain_mult", 0.0)) >= 0.5, "弹射衰减默认 55%", "mult=%.2f" % float(mods.get("chain_mult", 0.0)))
+	battle._spawn_enemy("nian_shou")
+	battle._spawn_enemy("nian_shou")
+	var e1: Dictionary = battle.enemies[0]
+	var e2: Dictionary = battle.enemies[1]
+	e1["node"].position = Vector2(360, 400)
+	e2["node"].position = Vector2(420, 400)
+	e1["hp"] = 99999
+	e1["max_hp"] = 99999
+	e2["hp"] = 99999
+	e2["max_hp"] = 99999
+	t["card_stats"]["crit_rate"] = -1.0
+	battle._shoot(t, e1, {}, 1.0, false)
+	var p: Dictionary = battle.projectiles[-1]
+	_ok(int(p.get("chain", 0)) == 1, "弹体携带弹射次数", "chain=%d" % int(p.get("chain", 0)))
+	_ok(float(p.get("chain_radius", 0.0)) >= 90.0, "弹体携带弹射半径", "radius=%.1f" % float(p.get("chain_radius", 0.0)))
+	var before := float(e2["hp"])
+	battle._hit_projectile(p, e1)
+	_ok(float(e2["hp"]) < before, "弹射命中第二个敌人", "hp %.0f -> %.0f" % [before, float(e2["hp"])])
+	battle.queue_free()
+	await get_tree().process_frame
+
+# ---------- C3. 实战冒烟：十卡满级队伍打普通怪 + BOSS ----------
 
 func _test_combat_smoke() -> void:
 	var team: Array[String] = ["sunwukong", "shiva", "zeus", "hercules", "bastet"]

@@ -944,7 +944,7 @@ func _mods_of(t: Dictionary) -> Dictionary:
 	var mods := {
 		"crit_rate": 0.05, "crit_dmg_mult": 0.0,
 		"pierce": 0, "explode_radius": 0.0, "explode_mult": 0.0,
-		"chain": 0, "chain_radius": 0.0, "chain_mult": 0.0,
+		"chain": 0, "chain_radius": 90.0, "chain_mult": 0.55,
 		"slow_pct": 0.0, "slow_duration": 0.0,
 		"burn_dps": 0.0, "burn_duration": 0.0,
 		"stun_chance": 0.0, "stun_duration": 0.0,
@@ -1005,6 +1005,7 @@ func _mods_of(t: Dictionary) -> Dictionary:
 	mods["pierce"] += int(cs.get("pierce", 0.0))
 	mods["chain"] += int(cs.get("chain", 0.0))
 	mods["chain_mult"] += float(cs.get("chain_mult", 0.0))
+	mods["chain_radius"] *= (1.0 + float(cs.get("chain_radius", 0.0)))
 	mods["explode_radius"] += float(cs.get("explode_radius", 0.0)) * float(mods.get("radius_mult", 1.0))
 	mods["explode_mult"] += float(cs.get("explode_mult", 0.0))
 	mods["burn_dps"] += float(cs.get("burn_dps", 0.0))
@@ -1333,6 +1334,11 @@ func _chain(p: Dictionary, first: Dictionary) -> void:
 		if next == null:
 			break
 		var mult: float = float(p["chain_mult"]) ** (j + 1)
+		if OS.is_debug_build() and not perf_silent:
+			print("[chain] from=%s to=%s radius=%.0f mult=%.2f damage=%.1f" % [
+				String(cur["data"].get("id", "")), String(next["data"].get("id", "")),
+				float(p["chain_radius"]), mult, float(p["damage"]) * mult
+			])
 		_apply_damage(next, float(p["damage"]) * mult, false, String(p.get("shooter_id", "")), String(p.get("shooter_class", "")), false)
 		_apply_debuff(next, p)
 		hit.append(next)
