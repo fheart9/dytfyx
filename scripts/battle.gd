@@ -9,6 +9,17 @@ const VIEW_H := 1280.0
 const MAX_TURRETS: int = 5
 const TURRET_Y := 1180.0
 
+## 阵型：前排 2（战士 / 控场）、后排 3（辅助 / 射手 / 法师）。
+## 默认前排承伤优先级：只要前排还有存活英雄，怪物不会越过前排去打后排。
+const FRONT_ROW_CAP: int = 2
+const BACK_ROW_CAP: int = 3
+const FRONT_ROW_Y := 1090.0
+const BACK_ROW_Y := 1210.0
+const FRONT_CLASSES: Array[String] = ["warrior", "control"]
+const CLASS_PRIORITY := {
+	"warrior": 0, "control": 1, "support": 2, "ranger": 3, "mage": 4,
+}
+
 const AvatarArt = preload("res://scripts/ui/avatar_art.gd")
 const HeroRig = preload("res://scripts/ui/hero_rig.gd")
 ## 序列帧战斗小人（悟空 7 帧普攻序列图，6fps）；优先于拆件小人使用。
@@ -263,9 +274,9 @@ func _build_turrets() -> void:
 	if ids.is_empty():
 		# 兜底也走开局三蓝，不再塞悟空（悟空是中期测试模板，不进首发）。
 		ids.append_array(GameState.STARTER_TEAM)
-	var count: int = mini(ids.size(), MAX_TURRETS)
-	for i in count:
-		var hero_id := String(ids[i])
+	var entries: Array = _formation_entries(ids)
+	for entry in entries:
+		var hero_id := String(entry["id"])
 		var hero_data := DataRegistry.hero(hero_id)
 		if hero_data.is_empty():
 			hero_id = "sunwukong"
@@ -274,13 +285,17 @@ func _build_turrets() -> void:
 		var passive_params: Dictionary = hero_data.get("passive", {}).get("params", {})
 		var atk: float = GameState.hero_atk(hero_id)
 		var interval: float = _base_attack_interval(hero_data)
-		var pos := _turret_slot(i, count)
+		var pos: Vector2 = entry["pos"]
+		var row := String(entry["row"])
+		var slot := int(entry["slot"])
 		var turret := {
 			"id": hero_id,
 			"data": hero_data,
 			"atk_base": atk,
 			"interval_base": interval,
 			"pos": pos,
+			"slot": slot,
+			"row": row,
 			"fire_timer": randf_range(0.0, interval),
 			"emoji": String(hero_data.get("emoji", "⭐")),
 			# 普攻能量条：耗尽停火，回满恢复；普攻/流派牌不改动能量。
@@ -333,6 +348,9 @@ func _build_turrets() -> void:
 		_spawn_turret_node(turret)
 		_spawn_turret_hp_bar(turret)
 		if OS.is_debug_build() and not perf_silent:
+			print("[formation] slot=%d hero=%s class=%s row=%s pos=(%.0f,%.0f)" % [
+				slot, hero_id, String(hero_data.get("class", "")), row, pos.x, pos.y
+			])
 			print("[attack] hero=%s class=%s base=%.3f actual=%.3f" % [
 				hero_id, String(hero_data.get("class", "")), interval, _interval_of(turret)
 			])
@@ -411,18 +429,28 @@ func _all_turrets_dead() -> bool:
 		return false
 	return _alive_count() == 0
 
-## 找离怪物最近的存活英雄，作为它的攻击目标；全员阵亡返回 null。
+## 找怪物该打谁：默认前排优先级——前排还有存活英雄时，只在前排里挑最近；
+## 前排全倒后才打后排。这样即使后排某个站位离怪更近，也不会越过前排。
 func _nearest_alive_turret(from: Vector2):
-	var best = null
-	var best_d := INF
+	var front_best = null
+	var front_d := INF
+	var back_best = null
+	var back_d := INF
 	for t in turrets:
 		if bool(t.get("dead", false)):
 			continue
 		var d: float = from.distance_squared_to(t["pos"])
-		if d < best_d:
-			best_d = d
-			best = t
-	return best
+		if String(t.get("row", "back")) == "front":
+			if d < front_d:
+				front_d = d
+				front_best = t
+		else:
+			if d < back_d:
+				back_d = d
+				back_best = t
+	if front_best != null:
+		return front_best
+	return back_best
 
 ## 英雄承伤：闪避 → 先吃护盾 → 再吃减伤 → 最后扣血；血量归零即阵亡并停火。
 ## attacker 传入时才能结算「闪避反爪 / 欺诈反制」这类反击词条。
@@ -526,20 +554,59 @@ func _revive_one(hp_pct: float) -> bool:
 		return true
 	return false
 
-## 底部一排均匀排布炮台槽位。
-func _turret_slot(index: int, count: int) -> Vector2:
-	var x: float = VIEW_W * 0.5
-	if count == 1:
-		x = VIEW_W * 0.5
-	elif count == 2:
-		x = VIEW_W * (0.35 if index == 0 else 0.65)
-	elif count == 3:
-		x = VIEW_W * (0.25 if index == 0 else (0.5 if index == 1 else 0.75))
-	elif count == 4:
-		x = VIEW_W * (0.2 if index == 0 else (0.4 if index == 1 else (0.6 if index == 2 else 0.8)))
-	else:
-		x = VIEW_W * (0.15 if index == 0 else (0.325 if index == 1 else (0.5 if index == 2 else (0.675 if index == 3 else 0.85))))
-	return Vector2(x, TURRET_Y)
+## 阵型排位：先按职业归排——战士 / 控场进前排，辅助 / 射手 / 法师进后排；
+## 同行内再按 1 战士 → 2 控场 → 3 辅助 → 4 射手 → 5 法师 的顺序稳定排列。
+## 不足 5 人时行内居中铺开；某一排超员时把末尾溢出到另一排的空位。
+func _formation_entries(ids: Array) -> Array:
+	var front: Array = []
+	var back: Array = []
+	var order := 0
+	for id in ids.slice(0, mini(ids.size(), MAX_TURRETS)):
+		var hid := String(id)
+		var hd := DataRegistry.hero(hid)
+		var cls := String(hd.get("class", ""))
+		var item := { "id": hid, "cls": cls, "order": order }
+		order += 1
+		if FRONT_CLASSES.has(cls):
+			front.append(item)
+		else:
+			back.append(item)
+	var by_priority := func(a: Dictionary, b: Dictionary):
+		var pa := int(CLASS_PRIORITY.get(String(a["cls"]), 99))
+		var pb := int(CLASS_PRIORITY.get(String(b["cls"]), 99))
+		if pa != pb:
+			return pa < pb
+		return int(a["order"]) < int(b["order"])
+	front.sort_custom(by_priority)
+	back.sort_custom(by_priority)
+	while front.size() > FRONT_ROW_CAP and back.size() < BACK_ROW_CAP:
+		back.append(front.pop_back())
+	while back.size() > BACK_ROW_CAP and front.size() < FRONT_ROW_CAP:
+		front.append(back.pop_back())
+	var out: Array = []
+	var fxs := _row_xs(front.size(), true)
+	for i in front.size():
+		out.append({
+			"id": String(front[i]["id"]), "row": "front",
+			"slot": i + 1, "pos": Vector2(float(fxs[i]), FRONT_ROW_Y),
+		})
+	var bxs := _row_xs(back.size(), false)
+	for i in back.size():
+		out.append({
+			"id": String(back[i]["id"]), "row": "back",
+			"slot": i + 1 + FRONT_ROW_CAP, "pos": Vector2(float(bxs[i]), BACK_ROW_Y),
+		})
+	return out
+
+## 单排横向坐标：1 人居中、2 人左右、后排 3 人左中右。
+func _row_xs(n: int, front: bool) -> Array:
+	if n <= 0:
+		return []
+	if n == 1:
+		return [VIEW_W * 0.5]
+	if front or n == 2:
+		return [VIEW_W / 3.0, VIEW_W * 2.0 / 3.0]
+	return [VIEW_W / 6.0, VIEW_W * 0.5, VIEW_W * 5.0 / 6.0]
 
 ## 在场上绘制炮台标识：全部上阵英雄走程序化国风底板（稀有度 + 职业配色）。
 func _spawn_turret_node(turret: Dictionary) -> void:
@@ -733,6 +800,11 @@ func _process_enemies(delta: float) -> void:
 				var tgt = _nearest_alive_turret(Vector2(e["node"].position.x, stop_y))
 				if tgt == null:
 					continue
+				if OS.is_debug_build() and not perf_silent and not bool(e.get("target_logged", false)):
+					e["target_logged"] = true
+					print("[enemy-target] enemy=%s target=%s row=%s" % [
+						String(e["data"].get("id", "")), String(tgt["id"]), String(tgt.get("row", "back"))
+					])
 				e["atk_timer"] = maxf(0.35, float(e["data"].get("atk_interval", 1.2)))
 				var eatk := float(e.get("atk", float(e["data"].get("atk", 6))))
 				if now < float(e.get("atk_down_until", 0.0)):

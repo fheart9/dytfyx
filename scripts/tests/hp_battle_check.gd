@@ -75,9 +75,15 @@ func _test_setup() -> void:
 		if not is_instance_valid(t.get("hp_fill")) or not is_instance_valid(t.get("hp_label")):
 			bar_ok = false
 	_ok(bar_ok, "每人都有血条与数值标签")
-	# 战士血量应高于法师（220 vs 130 基准）
-	var war: int = int(battle.turrets[0]["hp_max"])
-	var mage: int = int(battle.turrets[2]["hp_max"])
+	# 战士血量应高于法师（220 vs 130 基准）；阵型重排后按职业取，不能假设固定下标。
+	var war := 0
+	var mage := 0
+	for t in battle.turrets:
+		match String(t["data"].get("class", "")):
+			"warrior":
+				war = int(t["hp_max"])
+			"mage":
+				mage = int(t["hp_max"])
 	_ok(war > mage, "职业血量分层：战士 > 法师", "warrior=%d mage=%d" % [war, mage])
 	battle.queue_free()
 	await get_tree().process_frame
@@ -109,10 +115,18 @@ func _test_enemy_stop_line() -> void:
 	_ok(int(battle.wall_hp) < hp_before, "持续攻击已扣到英雄血量",
 		"wall_hp=%d → %d" % [hp_before, int(battle.wall_hp)])
 	var hurt := 0
+	var front_hurt := 0
+	var back_hurt := 0
 	for t in battle.turrets:
 		if int(t["hp"]) < int(t["hp_max"]):
 			hurt += 1
+			if String(t.get("row", "back")) == "front":
+				front_hurt += 1
+			else:
+				back_hurt += 1
 	_ok(hurt >= 1, "有英雄实际掉血", "hurt=%d/5" % hurt)
+	_ok(front_hurt >= 1 and back_hurt == 0, "实际承伤只落在前排",
+		"front=%d back=%d" % [front_hurt, back_hurt])
 	# 停止线之后不应再有怪绕过：把这只打死，应只标记 dead、不再参与攻击
 	battle._kill_enemy(e, true)
 	_ok(bool(e["dead"]) and battle._alive_count() == 5, "击杀后标记死亡、队伍仍在",
