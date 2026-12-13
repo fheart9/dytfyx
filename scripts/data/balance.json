@@ -7,7 +7,14 @@
     "mob_speed_mult": 0.6,
     "mob_hp_mult": 1.6,
     "hero_hp_mult": 2.0,
-    "hero_atk_interval_mult": 1.25,
+    "class_attack_interval": {
+      "warrior": 1.5,
+      "ranger": 1.5,
+      "support": 1.5,
+      "control": 1.5,
+      "mage": 3.0
+    },
+    "hero_atk_interval_mult": 1.0,
     "stage_spawn_seconds": 315.0,
     "boss_spawn_seconds": 345.0
   },

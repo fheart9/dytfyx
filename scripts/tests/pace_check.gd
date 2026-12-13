@@ -52,8 +52,27 @@ func _check_knobs() -> void:
 		"value=%.2f" % float(battle._mob_speed_mult))
 	_ok(is_equal_approx(float(battle._mob_hp_mult), 1.6), "怪物血量倍率=1.6",
 		"value=%.2f" % float(battle._mob_hp_mult))
-	_ok(is_equal_approx(float(battle._hero_interval_mult), 1.25), "人物攻速间隔倍率=1.25",
+	_ok(is_equal_approx(float(battle._hero_interval_mult), 1.0), "人物攻速全局倍率=1.0（职业表接管）",
 		"value=%.2f" % float(battle._hero_interval_mult))
+	var class_intervals := {
+		"warrior": 1.5, "ranger": 1.5, "support": 1.5,
+		"control": 1.5, "mage": 3.0,
+	}
+	var bad_classes: Array[String] = []
+	var seen_classes: Dictionary = {}
+	for hd in DataRegistry.all_heroes():
+		var cls := String(hd.get("class", ""))
+		var got := float(battle._base_attack_interval(hd))
+		seen_classes[cls] = true
+		if not class_intervals.has(cls) or absf(got - float(class_intervals[cls])) > 0.001:
+			bad_classes.append("%s/%s=%.3f" % [String(hd.get("id", "")), cls, got])
+	_ok(bad_classes.is_empty() and seen_classes.size() == 5, "25 人按五职业统一普攻间隔",
+		"classes=%d bad=%s" % [seen_classes.size(), str(bad_classes)])
+	for t in battle.turrets:
+		var cls := String(t["data"].get("class", ""))
+		var want := float(class_intervals.get(cls, -1.0))
+		_ok(absf(float(t["interval_base"]) - want) < 0.001, "炮台 %s 职业间隔=%.1fs" % [String(t["id"]), want],
+			"class=%s actual=%.3f" % [cls, float(t["interval_base"])])
 	_ok(is_equal_approx(float(battle._stage_spawn_seconds), 315.0), "普通关出怪窗口=315s",
 		"value=%.1f" % float(battle._stage_spawn_seconds))
 	_ok(is_equal_approx(float(battle._boss_spawn_seconds), 345.0), "BOSS 关出怪窗口=345s",
@@ -61,10 +80,6 @@ func _check_knobs() -> void:
 	# 英雄血量：巴斯泰特 1 级基准 220 × 全局 2.0 = 440。
 	_ok(GameState.hero_hp_at("bastet", 1) == 440, "人物血量全局 ×2",
 		"bastet_lv1=%d" % GameState.hero_hp_at("bastet", 1))
-	var t0: Dictionary = battle.turrets[0]
-	var base_interval := float(DataRegistry.hero(String(t0["id"])).get("attack_interval", 0.8))
-	_ok(is_equal_approx(float(t0["interval_base"]), base_interval * 1.25), "炮台攻速间隔 ×1.25",
-		"%s base=%.3f actual=%.3f" % [String(t0["id"]), base_interval, float(t0["interval_base"])])
 	_ok(int(battle.spawn_queue.size()) == 200, "第 1 关出怪队列=200", "size=%d" % int(battle.spawn_queue.size()))
 	var expected_delay := 0.75 * (315.0 / 147.75)
 	var actual_delay := float(battle.spawn_queue[1]["delay"]) if battle.spawn_queue.size() > 1 else -1.0

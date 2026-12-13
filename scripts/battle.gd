@@ -247,6 +247,15 @@ func _setup_level() -> void:
 	energy_per_kill = threshold / float(early)
 	_build_turrets()
 
+## 按职业统一普攻基础间隔（combat.class_attack_interval）；未配置职业时回退到
+## heroes.json 的个体 attack_interval × 全局倍率，保证旧数据仍能启动。
+func _base_attack_interval(hero_data: Dictionary) -> float:
+	var cls := String(hero_data.get("class", ""))
+	var table: Dictionary = DataRegistry.balance_at("combat.class_attack_interval", {})
+	if table.has(cls):
+		return maxf(0.05, float(table[cls]))
+	return maxf(0.05, float(hero_data.get("attack_interval", 0.8)) * _hero_interval_mult)
+
 ## 为编队中全部上阵英雄各建一座独立炮台（最多 MAX_TURRETS 座）。
 func _build_turrets() -> void:
 	turrets.clear()
@@ -264,7 +273,7 @@ func _build_turrets() -> void:
 		var energy: Dictionary = hero_data.get("energy", {})
 		var passive_params: Dictionary = hero_data.get("passive", {}).get("params", {})
 		var atk: float = GameState.hero_atk(hero_id)
-		var interval: float = float(hero_data.get("attack_interval", 0.8)) * _hero_interval_mult
+		var interval: float = _base_attack_interval(hero_data)
 		var pos := _turret_slot(i, count)
 		var turret := {
 			"id": hero_id,
@@ -323,6 +332,10 @@ func _build_turrets() -> void:
 		turrets.append(turret)
 		_spawn_turret_node(turret)
 		_spawn_turret_hp_bar(turret)
+		if OS.is_debug_build() and not perf_silent:
+			print("[attack] hero=%s class=%s base=%.3f actual=%.3f" % [
+				hero_id, String(hero_data.get("class", "")), interval, _interval_of(turret)
+			])
 	_sync_wall_view()
 
 ## 炮台上方血量条 + 数值标签：5 人血量制下，玩家一眼看清谁快死了。
