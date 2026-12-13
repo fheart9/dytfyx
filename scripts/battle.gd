@@ -85,6 +85,13 @@ var _level_hp_mult: float = 1.0
 var _level_gold_mult: float = 1.0
 ## 金币累加器：单只金币已带小数（coin × gold_scale），累计后再向下取整，避免 200 只都取整成 0。
 var _gold_acc: float = 0.0
+## 战斗节奏全局倍率（balance.json combat）：怪物移速 / 血量、英雄血量 / 攻速、单关出怪窗口。
+## 这些倍率只影响战斗，不改写 heroes.json / enemies.json 的基准表，便于后续继续调参。
+var _mob_speed_mult: float = 1.0
+var _mob_hp_mult: float = 1.0
+var _hero_interval_mult: float = 1.0
+var _stage_spawn_seconds: float = 0.0
+var _boss_spawn_seconds: float = 0.0
 ## 本局累计的普攻/子弹命中次数（不含持续伤害），用于自检「平均几发打死一只」。
 var stat_hits: int = 0
 ## 本局实际挑战的关卡号（来自界面选关，缺省回退进度关）。
@@ -213,6 +220,12 @@ func _setup_level() -> void:
 	_level_hp_mult = maxf(0.0001, float(level.get("hp_scale", 1.0)))
 	# 金币倍率与血量解耦：优先 gold_scale，缺省回退 hp_scale（兼容旧数据）。
 	_level_gold_mult = maxf(0.0001, float(level.get("gold_scale", _level_hp_mult)))
+	# 战斗节奏：怪物更慢更肉、英雄更耐打但出手更慢；单关出怪窗口拉到 5 分钟以上。
+	_mob_speed_mult = maxf(0.05, float(DataRegistry.balance_at("combat.mob_speed_mult", 1.0)))
+	_mob_hp_mult = maxf(0.05, float(DataRegistry.balance_at("combat.mob_hp_mult", 1.0)))
+	_hero_interval_mult = maxf(0.05, float(DataRegistry.balance_at("combat.hero_atk_interval_mult", 1.0)))
+	_stage_spawn_seconds = maxf(0.0, float(DataRegistry.balance_at("combat.stage_spawn_seconds", 0.0)))
+	_boss_spawn_seconds = maxf(0.0, float(DataRegistry.balance_at("combat.boss_spawn_seconds", _stage_spawn_seconds)))
 	_gold_acc = 0.0
 	stat_hits = 0
 	# 血量不再取城墙值：炮台建好后按「英雄生命 × 等级成长」汇总，见 _sync_wall_view。
@@ -251,7 +264,7 @@ func _build_turrets() -> void:
 		var energy: Dictionary = hero_data.get("energy", {})
 		var passive_params: Dictionary = hero_data.get("passive", {}).get("params", {})
 		var atk: float = GameState.hero_atk(hero_id)
-		var interval: float = float(hero_data.get("attack_interval", 0.8))
+		var interval: float = float(hero_data.get("attack_interval", 0.8)) * _hero_interval_mult
 		var pos := _turret_slot(i, count)
 		var turret := {
 			"id": hero_id,
@@ -566,10 +579,20 @@ func _build_spawn_queue() -> void:
 	# 注意：_process_spawn 只在队首倒计时，因此 delay 必须是「相对上一只的间隔」，
 	# 不能写 gap * i（那样会累加成等差数列，200 只小怪会被拖成十几个小时）。
 	# 这里统一成相对间隔：波内第一只立即出，其后每只隔 gap 秒。
+	# 节奏倍率：把整关出怪窗口归一到 combat.stage_spawn_seconds（BOSS 关用 boss_spawn_seconds），
+	# 保留各波原始 gap 的相对快慢；倍率只拉长窗口，不改变波次结构与怪量。
+	var target_seconds: float = _boss_spawn_seconds if String(level.get("boss_id", "")) != "" else _stage_spawn_seconds
+	var planned_seconds: float = 0.0
+	for wave in level.get("waves", []):
+		var planned_count: int = int(wave.get("count", 1)) * GameState.test_count_mult
+		planned_seconds += maxf(0.0, float(wave.get("gap", 1.0))) * float(maxi(0, planned_count - 1))
+	var gap_scale: float = 1.0
+	if target_seconds > 0.0 and planned_seconds > 0.0:
+		gap_scale = target_seconds / planned_seconds
 	for wave in level.get("waves", []):
 		var enemy_id: String = wave.get("enemy", "nian_shou")
 		var count: int = int(wave.get("count", 1)) * GameState.test_count_mult
-		var gap: float = float(wave.get("gap", 1.0))
+		var gap: float = float(wave.get("gap", 1.0)) * gap_scale
 		# 关内爬坡：同一关的后段波次可以更肉（levels.json 的 wave.hp_mult，缺省 1.0）。
 		var wave_hp: float = float(wave.get("hp_mult", 1.0))
 		for i in count:
@@ -652,13 +675,13 @@ func _spawn_enemy(enemy_id: String, wave_hp_mult: float = 1.0) -> void:
 	# BOSS 只有 1 只，不吃「按怪量摊薄」的 hp_scale，否则 BOSS 会变成一刀秒；
 	# 小怪（含波次里的精英）按 hp_scale 摊薄，保证关卡总血量守恒。
 	var mob_hp_mult: float = 1.0 if boss else _level_hp_mult
-	var hp := float(data.get("hp", 40)) * _stage_hp_mult * mob_hp_mult * wave_hp_mult * GameState.test_hp_mult
+	var hp := float(data.get("hp", 40)) * _stage_hp_mult * mob_hp_mult * wave_hp_mult * GameState.test_hp_mult * _mob_hp_mult
 	var atk := float(data.get("atk", 6)) * _stage_atk_mult
 	enemies.append({
 		"node": node, "data": data, "boss": boss, "elite": elite,
 		"hp": hp, "max_hp": hp,
 		"atk": atk,
-		"speed": float(data.get("speed", 50)),
+		"speed": float(data.get("speed", 50)) * _mob_speed_mult,
 		"slow_pct": 0.0, "slow_until": 0.0,
 		"stun_until": 0.0,
 		"burn_until": 0.0, "burn_dps": 0.0,

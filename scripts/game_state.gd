@@ -336,7 +336,8 @@ func hero_hp(id: String) -> int:
 func hero_hp_at(id: String, lvl: int) -> int:
 	var base: float = float(DataRegistry.hero(id).get("hp", 150))
 	var g: float = float(DataRegistry.hero(id).get("hp_growth", 0.06))
-	return int(round(base * (1.0 + g * maxi(0, lvl - 1))))
+	var global_mult: float = float(DataRegistry.balance_at("combat.hero_hp_mult", 1.0))
+	return int(round(base * (1.0 + g * maxi(0, lvl - 1)) * global_mult))
 
 ## 技能槽（第三个槽）在 5 级解锁；普攻 1 级可用、被动常驻。
 const HERO_SKILL_UNLOCK_LEVEL: int = 5

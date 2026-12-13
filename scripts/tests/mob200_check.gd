@@ -3,18 +3,18 @@ extends Node
 ## A. 阵容口径 —— 默认队伍 = 巴斯泰特/赫尔墨斯/祝融（不含悟空）；旧档 v1 单悟空队能迁移成 3 蓝。
 ## B. 静态口径 —— 每关 waves 数量之和 = 200；第 1/2 关按 3 蓝平均单发（约 11.3）核对「3 发左右一只」；
 ##    关内 hp_mult 必须逐波不降（后段更肉，抵消局内三选一成长）。
-## C. 实跑口径 —— 第 1 关与第 2 关各跑一次无头战斗：第 1 关时长 ≥120 秒且不破墙；
+## C. 实跑口径 —— 第 1 关与第 2 关各跑一次无头战斗：第 1 关时长 ≥300 秒且不破墙；
 ##    第 2 关能过、不破墙，且总血量/时长高于第 1 关（稍难但不卡死）。
 ## 运行：Godot --headless --path <proj> res://scenes/tests/mob200_check.tscn
 
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const DT: float = 1.0 / 60.0
-const MAX_FRAMES: int = 60 * 420
+const MAX_FRAMES: int = 60 * 900
 const TARGET_MOBS: int = 200
 ## 参考单发伤害：开局 3 蓝（巴斯泰特 11 / 赫尔墨斯 10 / 祝融 13）平均。
 const REF_HIT_DMG: float = 11.33
-## 第 1 关时长硬下限（用户口径：不能低于 2 分钟）。
-const MIN_SECONDS_STAGE1: float = 120.0
+## 第 1 关时长硬下限（用户口径：一局 5 分钟以上）。
+const MIN_SECONDS_STAGE1: float = 300.0
 
 var _fails: int = 0
 var _run: Dictionary = {}
@@ -79,6 +79,7 @@ func _check_static() -> void:
 		var coin_sum := 0.0
 		var hp_mult := float(lvl.get("hp_scale", 1.0))
 		var gold_mult := float(lvl.get("gold_scale", hp_mult))
+		var mob_hp_mult := float(DataRegistry.balance_at("combat.mob_hp_mult", 1.0))
 		var stage_hp := 1.0
 		var sc: Variant = DataRegistry.balance_at("stage_scale.%d" % stage, {})
 		if sc is Dictionary:
@@ -98,18 +99,18 @@ func _check_static() -> void:
 			last_wave_mult = wm
 			var edata := DataRegistry.enemy(String(wave.get("enemy", "")))
 			n += c
-			hp_sum += float(edata.get("hp", 40)) * hp_mult * stage_hp * wm * c
+			hp_sum += float(edata.get("hp", 40)) * hp_mult * stage_hp * wm * c * mob_hp_mult
 			coin_sum += float(edata.get("coin", 8)) * gold_mult * c
 		var boss_id := String(lvl.get("boss_id", ""))
 		var boss_hp := 0.0
 		if boss_id != "":
-			# BOSS 不吃 hp_scale，保持原血量。
-			boss_hp = float(DataRegistry.enemy(boss_id).get("hp", 40))
+			# BOSS 不吃 hp_scale，但吃全局怪物血量倍率。
+			boss_hp = float(DataRegistry.enemy(boss_id).get("hp", 40)) * mob_hp_mult
 		_ok(n == TARGET_MOBS, "lv%02d 小怪数=200" % stage, "count=%d" % n)
 		var avg_hp := hp_sum / float(n)
 		var shots := avg_hp / REF_HIT_DMG
 		if stage <= 2:
-			_ok(shots >= 2.6 and shots <= 4.2, "lv%02d 3 蓝约 3 发击杀" % stage,
+			_ok(shots >= 4.0 and shots <= 6.6, "lv%02d 3 蓝约 4~6 发击杀" % stage,
 				"平均单只 %.1f 血 / 单发 %.2f = %.2f 发" % [avg_hp, REF_HIT_DMG, shots])
 			_ok(ramp_ok and final_wave_mult > first_wave_mult, "lv%02d 关内血量爬坡" % stage,
 				"首波×%.2f → 末波×%.2f" % [first_wave_mult, final_wave_mult])
@@ -158,7 +159,8 @@ func _run_battle(stage: int) -> void:
 	for wave in battle.level.get("waves", []):
 		var edata := DataRegistry.enemy(String(wave.get("enemy", "")))
 		lvl_hp_sum += float(edata.get("hp", 40)) * float(battle.level.get("hp_scale", 1.0)) \
-			* float(battle._stage_hp_mult) * float(wave.get("hp_mult", 1.0)) * int(wave.get("count", 1))
+			* float(battle._stage_hp_mult) * float(wave.get("hp_mult", 1.0)) * int(wave.get("count", 1)) \
+			* float(battle._mob_hp_mult)
 	var battle_time := float(battle._battle_time)
 	var wall_left := int(battle.wall_hp)
 	var victory := bool(outcome["victory"])
@@ -167,9 +169,9 @@ func _run_battle(stage: int) -> void:
 	_ok(victory and wall_left > 0, "lv%02d 3 蓝能过关且不破墙" % stage,
 		"victory=%s wall=%d/%d" % [victory, wall_left, int(battle.wall_max)])
 	if stage == 1:
-		_ok(battle_time >= MIN_SECONDS_STAGE1, "lv%02d 时长≥2分钟" % stage,
+		_ok(battle_time >= MIN_SECONDS_STAGE1, "lv%02d 时长≥5分钟" % stage,
 			"time=%.1fs（下限 %.0fs）" % [battle_time, MIN_SECONDS_STAGE1])
-	_ok(shots_per_kill >= 2.4 and shots_per_kill <= 4.2, "lv%02d 实跑约 3 发/只" % stage,
+	_ok(shots_per_kill >= 3.5 and shots_per_kill <= 8.0, "lv%02d 实跑发数已抬升" % stage,
 		"总命中=%d 击杀=%d 平均 %.2f 发/只 首发怪 max_hp=%.1f" % [hits, kills_n, shots_per_kill, (seen_hp[0] if seen_hp.size() > 0 else -1.0)])
 	_ok(int(battle.energy_level) <= int(battle._energy_level_cap), "lv%02d 能量不越界" % stage,
 		"energy=%d/%d 每只=%.2f 三选一=%d 次" % [int(battle.energy_level), battle._energy_level_cap,
