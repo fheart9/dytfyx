@@ -722,16 +722,16 @@ func _show_attributes() -> void:
 	var energy: Dictionary = data.get("energy", {})
 	var skill: Dictionary = data.get("skill", {})
 	var rarity := clampi(int(data.get("rarity", 1)) - 1, 0, RARITY_NAMES.size() - 1)
-	var body := "生命　%d\n攻击　%d\n攻速　%.2f 秒 / 次\n职业　%s\n品级　%s（R%d）\n普攻能量　上限 %d · 单次 %d · 每秒恢复 %d\n技能冷却　%.1f 秒" % [
+	var body := "生命　%d\n攻击　%d\n攻速　%.2f 秒 / 次\n职业　%s\n品级　%s（R%d）\n普攻灵力　%d 格 · 每击 %d 格 · %.1f 秒回满\n技能冷却　%.1f 秒" % [
 		int(GameState.hero_hp(_hero_id)),
 		int(round(GameState.hero_atk(_hero_id))),
 		float(data.get("attack_interval", 1.0)),
 		cls_name,
 		RARITY_NAMES[rarity],
 		int(data.get("rarity", 1)),
-		int(energy.get("max", 0)),
-		int(energy.get("cost", 0)),
-		int(energy.get("regen", 0)),
+		int(energy.get("cells", 0)),
+		int(energy.get("cost", 1)),
+		float(energy.get("cooldown", 6.0)),
 		float(skill.get("cooldown", 0.0)),
 	]
 	_show_popup("属性详情 · %s" % String(data.get("name", "")), body)

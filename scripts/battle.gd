@@ -1,5 +1,5 @@
 extends Control
-## 战斗场景（第一批）：波次出怪、5 炮台自动普攻、普攻能量条、局内三选一英雄成长、技能独立冷却释放。
+## 战斗场景（第一批）：波次出怪、5 炮台自动普攻、普攻灵力格、局内三选一英雄成长、技能独立冷却释放。
 ## 数值均为虚构占位初值，后续统一调平衡；英雄不承伤。
 
 signal battle_finished(victory: bool, rewards: Dictionary)
@@ -20,8 +20,17 @@ const CLASS_PRIORITY := {
 	"warrior": 0, "control": 1, "support": 2, "ranger": 3, "mage": 4,
 }
 
+## 普攻灵力：每名英雄独立按“格”计数，一次普攻消耗 1 格；
+## 打空后停火，读各自 energy.cooldown（当前统一 6 秒）回满再继续。
+const ENERGY_CELLS_BY_CLASS := {
+	"warrior": 2, "support": 4, "control": 6, "mage": 10, "ranger": 20,
+}
+const ENERGY_COST_DEFAULT: int = 1
+const ENERGY_RELOAD_DEFAULT: float = 6.0
+
 const AvatarArt = preload("res://scripts/ui/avatar_art.gd")
 const HeroRig = preload("res://scripts/ui/hero_rig.gd")
+const EnergyCellBar = preload("res://scripts/ui/energy_cell_bar.gd")
 ## 序列帧战斗小人（悟空 7 帧普攻序列图，6fps）；优先于拆件小人使用。
 const WkFramesRig = preload("res://scripts/ui/wk_frames_rig.gd")
 ## 已接入序列帧小人的英雄。
@@ -282,6 +291,11 @@ func _build_turrets() -> void:
 			hero_id = "sunwukong"
 			hero_data = DataRegistry.hero(hero_id)
 		var energy: Dictionary = hero_data.get("energy", {})
+		var cls_id := String(hero_data.get("class", ""))
+		var energy_cells := int(energy.get("cells", int(ENERGY_CELLS_BY_CLASS.get(cls_id, 4))))
+		energy_cells = maxi(1, energy_cells)
+		var energy_cost := maxi(1, int(energy.get("cost", ENERGY_COST_DEFAULT)))
+		var energy_cooldown := maxf(0.5, float(energy.get("cooldown", ENERGY_RELOAD_DEFAULT)))
 		var passive_params: Dictionary = hero_data.get("passive", {}).get("params", {})
 		var atk: float = GameState.hero_atk(hero_id)
 		var interval: float = _base_attack_interval(hero_data)
@@ -298,11 +312,15 @@ func _build_turrets() -> void:
 			"row": row,
 			"fire_timer": randf_range(0.0, interval),
 			"emoji": String(hero_data.get("emoji", "⭐")),
-			# 普攻能量条：耗尽停火，回满恢复；普攻/流派牌不改动能量。
-			"energy": float(energy.get("max", 100)),
-			"energy_max": float(energy.get("max", 100)),
-			"energy_cost": float(energy.get("cost", 12)),
-			"energy_regen": float(energy.get("regen", 16)),
+			# 普攻灵力：按格计数，打空停火，回满冷却后再攻击；普攻/流派牌不改动灵力。
+			"energy": float(energy_cells),
+			"energy_max": float(energy_cells),
+			"energy_cost": float(energy_cost),
+			"energy_regen": float(energy_cells) / energy_cooldown,
+			"energy_cells": energy_cells,
+			"energy_max_cells": energy_cells,
+			"energy_cooldown": energy_cooldown,
+			"energy_reload_t": 0.0,
 			"exhausted": false,
 			# 局内成长层
 			"atk_stack": 0,
@@ -354,6 +372,9 @@ func _build_turrets() -> void:
 			print("[attack] hero=%s class=%s base=%.3f actual=%.3f" % [
 				hero_id, String(hero_data.get("class", "")), interval, _interval_of(turret)
 			])
+			print("[energy] hero=%s class=%s cells=%d cost=%d cooldown=%.1f" % [
+				hero_id, cls_id, energy_cells, energy_cost, energy_cooldown
+			])
 	_sync_wall_view()
 
 ## 炮台上方血量条 + 数值标签：5 人血量制下，玩家一眼看清谁快死了。
@@ -370,18 +391,25 @@ func _spawn_turret_hp_bar(t: Dictionary) -> void:
 	fill.color = Color(0.35, 0.88, 0.45)
 	world.add_child(fill)
 	var lbl := Label.new()
-	lbl.position = Vector2(pos.x - 44.0, pos.y - 96.0)
-	lbl.size = Vector2(88, 16)
+	lbl.position = Vector2(pos.x - 48.0, pos.y - 96.0)
+	lbl.size = Vector2(96, 16)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_size_override("font_size", 12)
 	lbl.modulate = Color(1, 1, 1, 0.94)
 	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lbl.add_theme_constant_override("outline_size", 3)
 	world.add_child(lbl)
+	var ebar := EnergyCellBar.new()
+	ebar.position = Vector2(pos.x - 40.0, pos.y + 56.0)
+	ebar.size = Vector2(80, 9)
+	ebar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world.add_child(ebar)
 	t["hp_bg"] = bg
 	t["hp_fill"] = fill
 	t["hp_label"] = lbl
+	t["energy_bar"] = ebar
 	_update_turret_hp_bars()
+	_update_turret_energy_bars()
 
 ## 刷新炮台血条与「当前/上限」文字；阵亡显示「阵亡」并染红。
 func _update_turret_hp_bars() -> void:
@@ -402,6 +430,18 @@ func _update_turret_hp_bars() -> void:
 			if sh > 0:
 				lbl.text += " 🛡%d" % sh
 			lbl.modulate = Color(1, 1, 1, 0.94)
+
+func _update_turret_energy_bars() -> void:
+	for t in turrets:
+		var bar = t.get("energy_bar")
+		if not is_instance_valid(bar):
+			continue
+		var dead := bool(t.get("dead", false))
+		bar.visible = not dead
+		if dead:
+			continue
+		bar.set_values(int(t.get("energy_cells", 0)), int(t.get("energy_max_cells", 1)),
+			bool(t.get("exhausted", false)))
 
 ## 全队聚合视图：把存活英雄血量汇总回 wall_hp / wall_max / wall_shield，保证旧探针读数不崩。
 func _sync_wall_view() -> void:
@@ -508,6 +548,9 @@ func _kill_turret(t: Dictionary) -> void:
 	t["dead"] = true
 	t["hp"] = 0
 	t["energy"] = 0.0
+	t["energy_cells"] = 0
+	t["energy_reload_t"] = 0.0
+	t["exhausted"] = true
 	t["shield"] = 0
 	t["skill_cd"] = 0.0
 	var node = t.get("node")
@@ -542,6 +585,7 @@ func _revive_one(hp_pct: float) -> bool:
 		t["hp"] = maxi(1, int(round(float(t.get("hp_max", 1)) * clampf(hp_pct, 0.05, 1.0))))
 		t["shield"] = 0
 		t["skill_cd"] = 0.0
+		_refill_turret_energy(t)
 		var node = t.get("node")
 		if node != null and is_instance_valid(node):
 			node.modulate = Color(1, 1, 1, 1)
@@ -704,6 +748,7 @@ func _process(delta: float) -> void:
 	_process_enemies(d)
 	_process_idle(_now_sec())
 	_process_fire(d)
+	_update_turret_energy_bars()
 	_process_card_passives(d)
 	_process_skills(d)
 	_process_projectiles(d)
@@ -977,24 +1022,18 @@ func _mods_of(t: Dictionary) -> Dictionary:
 	mods["dodge_counter"] = float(cs.get("dodge_counter", 0.0))
 	return mods
 
-# ---------- 普攻与能量 ----------
+# ---------- 普攻与灵力 ----------
 
 func _process_fire(delta: float) -> void:
 	for t in turrets:
 		if bool(t.get("dead", false)):
 			continue  # 阵亡即停火，等辅助复活
-		# 能量恢复：耗尽后须回满才恢复普攻；普攻/流派牌不碰能量。
-		var energy: float = float(t["energy"])
-		if energy < float(t["energy_max"]):
-			var regen_mult := 1.0 + float(t.get("card_stats", {}).get("energy_regen", 0.0))
-			energy = minf(float(t["energy_max"]), energy + float(t["energy_regen"]) * regen_mult * delta)
-			t["energy"] = energy
-			if energy >= float(t["energy_max"]):
-				t["exhausted"] = false
+		# 灵力按格计数：打空后停火，冷却回满才恢复；普攻/流派牌不改灵力。
+		_tick_turret_energy(t, delta)
 		t["fire_timer"] = float(t["fire_timer"]) - delta
 		if bool(t["exhausted"]) or float(t["fire_timer"]) > 0.0:
 			continue
-		if energy < float(t["energy_cost"]):
+		if int(t.get("energy_cells", 0)) < int(t.get("energy_cost", ENERGY_COST_DEFAULT)):
 			continue
 		var target = _nearest_enemy()
 		if target == null:
@@ -1013,15 +1052,59 @@ func _process_fire(delta: float) -> void:
 		if extra_chance > 0.0 and randf() < extra_chance:
 			_shoot(t, target, {}, 0.8, false)
 		_hero_card_on_fire(t, target, cs)
-		t["energy"] = energy - float(t["energy_cost"])
-		if float(t["energy"]) <= 0.0:
-			t["exhausted"] = true
+		_consume_attack_energy(t)
 
+## 灵力回复：只有打空（exhausted）后才开始读条；读满各自 cooldown 回满整条。
+func _tick_turret_energy(t: Dictionary, delta: float) -> void:
+	if not bool(t.get("exhausted", false)):
+		return
+	var regen_mult := 1.0 + float(t.get("card_stats", {}).get("energy_regen", 0.0))
+	t["energy_reload_t"] = float(t.get("energy_reload_t", 0.0)) + delta * maxf(0.0, regen_mult)
+	var cooldown := maxf(0.1, float(t.get("energy_cooldown", ENERGY_RELOAD_DEFAULT)))
+	var max_cells := maxi(1, int(t.get("energy_max_cells", 1)))
+	var progress := clampf(float(t["energy_reload_t"]) / cooldown, 0.0, 1.0)
+	var visual_cells := int(floor(float(max_cells) * progress))
+	t["energy_cells"] = maxi(int(t.get("energy_cells", 0)), mini(max_cells, visual_cells))
+	t["energy"] = float(t["energy_cells"])
+	if float(t["energy_reload_t"]) >= cooldown:
+		_refill_turret_energy(t)
+
+func _refill_turret_energy(t: Dictionary) -> void:
+	var max_cells := maxi(1, int(t.get("energy_max_cells", 1)))
+	t["energy_cells"] = max_cells
+	t["energy"] = float(max_cells)
+	t["energy_reload_t"] = 0.0
+	t["exhausted"] = false
+
+## 一次普攻消耗一格；打空后进入停火回满状态，返回是否成功扣格。
+func _consume_attack_energy(t: Dictionary) -> bool:
+	var cost := maxi(1, int(t.get("energy_cost", ENERGY_COST_DEFAULT)))
+	var cells := int(t.get("energy_cells", 0))
+	if cells < cost:
+		t["energy_cells"] = 0
+		t["energy"] = 0.0
+		t["energy_reload_t"] = 0.0
+		t["exhausted"] = true
+		return false
+	cells -= cost
+	t["energy_cells"] = cells
+	t["energy"] = float(cells)
+	if cells <= 0:
+		t["energy_reload_t"] = 0.0
+		t["exhausted"] = true
+	return true
+
+## 卡牌/被动的回灵：按最大格数的百分比折算成格，至少回 1 格。
 func _gain_energy(t: Dictionary, amount: float) -> void:
 	if amount <= 0.0 or bool(t.get("dead", false)):
 		return
-	t["energy"] = minf(float(t.get("energy_max", 100)), float(t.get("energy", 0)) + amount)
-	if float(t["energy"]) >= float(t.get("energy_max", 100)):
+	var max_cells := maxi(1, int(t.get("energy_max_cells", int(t.get("energy_max", 1)))))
+	var add := maxi(1, int(ceil(float(amount) / 100.0 * float(max_cells))))
+	var cells := mini(max_cells, int(t.get("energy_cells", 0)) + add)
+	t["energy_cells"] = cells
+	t["energy"] = float(cells)
+	if cells >= max_cells:
+		t["energy_reload_t"] = 0.0
 		t["exhausted"] = false
 
 ## 专属词条里需要「按次攒触发」的被动：赫尔墨斯多段、荷鲁斯穿透、阿波罗日轮、托尔连锁、
@@ -2376,6 +2459,7 @@ func _build_hud() -> void:
 	stats_btn.pressed.connect(_toggle_stats_panel)
 	hud.add_child(stats_btn)
 
+	# 顶部“悟道”= 击杀累积的三选一升级条；英雄脚下的“灵力”= 普攻格数，两套独立。
 	_energy_label = Label.new()
 	_energy_label.position = Vector2(260, 46)
 	_energy_label.add_theme_font_size_override("font_size", 16)
@@ -2402,7 +2486,7 @@ func _update_hud() -> void:
 		_wall_bar.color = Color(0.3, 0.85, 0.4) if ratio > 0.4 else Color(0.9, 0.3, 0.3)
 	_update_turret_hp_bars()
 	if is_instance_valid(_energy_label):
-		_energy_label.text = "能量 Lv.%d/%d" % [energy_level, _energy_level_cap]
+		_energy_label.text = "悟道 Lv.%d/%d" % [energy_level, _energy_level_cap]
 	if is_instance_valid(_energy_bar):
 		var full := energy_level >= _energy_level_cap
 		var need := float(energy_level + 1)

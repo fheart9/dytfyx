@@ -1,5 +1,5 @@
 {
-  "note": "萌仙镇妖塔 萌仙（护卫）配置表 · 虚构创作 · 数值为占位初值，后续在编辑器内调平衡。rarity: 1=蓝 2=紫 3=橙 4=红 5=金。战斗为 5 人物血量制：英雄有独立 hp，怪物停在炮台前持续攻击，血量归零即倒下停火，5 人全灭判负；英雄自身不带复活/免死，复活由辅助技能提供。三技能：normal 普攻（1 级可用）/ passive 被动（常驻）/ skill 技能（5 级解锁）。class 为职业枚举：warrior 战士 / ranger 射手 / mage 法师 / control 控场 / support 辅助。style_tag 为普攻流派方向；energy 为普攻能量（上限/单次消耗/每秒恢复）；skill.effect.type 为技能机制，cooldown 为固定冷却秒数；deferred 为第二批预留，本期战斗不接入。",
+  "note": "萌仙镇妖塔 萌仙（护卫）配置表 · 虚构创作 · 数值为占位初值，后续在编辑器内调平衡。rarity: 1=蓝 2=紫 3=橙 4=红 5=金。战斗为 5 人物血量制：英雄有独立 hp，怪物停在炮台前持续攻击，血量归零即倒下停火，5 人全灭判负；英雄自身不带复活/免死，复活由辅助技能提供。三技能：normal 普攻（1 级可用）/ passive 被动（常驻）/ skill 技能（5 级解锁）。class 为职业枚举：warrior 战士 / ranger 射手 / mage 法师 / control 控场 / support 辅助。style_tag 为普攻流派方向；energy 为普攻灵力（格数/单次消耗/回满秒数）；skill.effect.type 为技能机制，cooldown 为固定冷却秒数；deferred 为第二批预留，本期战斗不接入。",
   "rarity_names": [
     "蓝",
     "紫",
@@ -28,9 +28,9 @@
       "attack_interval": 0.75,
       "style_tag": "crit",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 16
+        "cells": 2,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "扑出两道弧形爪风，近身撕裂敌人。",
       "skill": {
@@ -126,9 +126,9 @@
       "attack_interval": 0.7,
       "style_tag": "atk_speed",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 18
+        "cells": 20,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "飞鞋踢出三枚小光镖，扇形快速连射。",
       "skill": {
@@ -223,9 +223,9 @@
       "attack_interval": 0.9,
       "style_tag": "burn",
       "energy": {
-        "max": 100,
-        "cost": 13,
-        "regen": 15
+        "cells": 10,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "掷出一团离明火球，砸向前排敌人爆开。",
       "skill": {
@@ -321,9 +321,9 @@
       "attack_interval": 0.8,
       "style_tag": "control",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 16
+        "cells": 6,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "掷出暗影幻象弹，落点散开迷惑虚影。",
       "skill": {
@@ -419,9 +419,9 @@
       "attack_interval": 0.95,
       "style_tag": "control",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 15
+        "cells": 4,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "甩出法索黄光弹，定点牵引重击单体敌人。",
       "skill": {
@@ -518,9 +518,9 @@
       "attack_interval": 0.85,
       "style_tag": "explode",
       "energy": {
-        "max": 110,
-        "cost": 14,
-        "regen": 15
+        "cells": 2,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "掷出巨锤，抛物线砸向地面。",
       "skill": {
@@ -624,9 +624,9 @@
       "attack_interval": 0.8,
       "style_tag": "pierce",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 16
+        "cells": 20,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "鹰眼锁定目标，长弓射出贯穿光箭。",
       "skill": {
@@ -730,9 +730,9 @@
       "attack_interval": 0.85,
       "style_tag": "slow",
       "energy": {
-        "max": 100,
-        "cost": 13,
-        "regen": 15
+        "cells": 10,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "投掷火种弹，落地留下一小片火点。",
       "skill": {
@@ -836,9 +836,9 @@
       "attack_interval": 0.85,
       "style_tag": "slow",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 16
+        "cells": 6,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "投射月华弹，命中后小范围泛光。",
       "skill": {
@@ -942,9 +942,9 @@
       "attack_interval": 0.9,
       "style_tag": "shield",
       "energy": {
-        "max": 100,
-        "cost": 11,
-        "regen": 16
+        "cells": 4,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "悬浮月轮投射月辉光球，附带轻微减速。",
       "skill": {
@@ -1047,9 +1047,9 @@
       "attack_interval": 0.9,
       "style_tag": "deferred",
       "energy": {
-        "max": 110,
-        "cost": 13,
-        "regen": 15
+        "cells": 2,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "抛起玲珑塔影，砸向敌方前排。",
       "skill": {
@@ -1154,9 +1154,9 @@
       "attack_interval": 0.75,
       "style_tag": "deferred",
       "energy": {
-        "max": 100,
-        "cost": 10,
-        "regen": 18
+        "cells": 20,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "衔石高频啄射单颗石子，出手快而密。",
       "skill": {
@@ -1258,9 +1258,9 @@
       "attack_interval": 0.8,
       "style_tag": "burn",
       "energy": {
-        "max": 100,
-        "cost": 13,
-        "regen": 15
+        "cells": 10,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "日轮射出直射炽光束。",
       "skill": {
@@ -1365,9 +1365,9 @@
       "attack_interval": 0.85,
       "style_tag": "control",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 16
+        "cells": 6,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "掷出冰棘，定点冻结小范围敌人。",
       "skill": {
@@ -1474,9 +1474,9 @@
       "attack_interval": 0.9,
       "style_tag": "aura_atk",
       "energy": {
-        "max": 100,
-        "cost": 11,
-        "regen": 16
+        "cells": 4,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "洒落金色辉光，化为光羽轻击敌人。",
       "skill": {
@@ -1581,9 +1581,9 @@
       "attack_interval": 0.55,
       "style_tag": "multishot",
       "energy": {
-        "max": 100,
-        "cost": 11,
-        "regen": 18
+        "cells": 2,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "金箍棒挥出棒影，分身各补一棒（多段）。",
       "skill": {
@@ -1690,9 +1690,9 @@
       "attack_interval": 0.7,
       "style_tag": "pierce",
       "energy": {
-        "max": 100,
-        "cost": 13,
-        "regen": 16
+        "cells": 20,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "挽神弓射出重型箭矢，贯穿前排目标。",
       "skill": {
@@ -1796,9 +1796,9 @@
       "attack_interval": 0.75,
       "style_tag": "explode",
       "energy": {
-        "max": 100,
-        "cost": 14,
-        "regen": 15
+        "cells": 10,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "舞步旋出环形毁灭波纹，向外扩散。",
       "skill": {
@@ -1904,9 +1904,9 @@
       "attack_interval": 0.7,
       "style_tag": "chain",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 16
+        "cells": 6,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "掷出雷神锤，链锤回旋返回。",
       "skill": {
@@ -2014,9 +2014,9 @@
       "attack_interval": 0.8,
       "style_tag": "aura_atk",
       "energy": {
-        "max": 100,
-        "cost": 11,
-        "regen": 16
+        "cells": 4,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "投出圣光盾光弹，阵型辉光扩散。",
       "skill": {
@@ -2120,9 +2120,9 @@
       "attack_interval": 0.65,
       "style_tag": "burst",
       "energy": {
-        "max": 110,
-        "cost": 13,
-        "regen": 16
+        "cells": 2,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "持战矛与利盾，正面劈砍逼近的敌人。",
       "skill": {
@@ -2227,9 +2227,9 @@
       "attack_interval": 0.6,
       "style_tag": "pierce",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 17
+        "cells": 20,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "金刚雷杵贯出直线雷杵。",
       "skill": {
@@ -2338,9 +2338,9 @@
       "attack_interval": 0.65,
       "style_tag": "chain",
       "energy": {
-        "max": 100,
-        "cost": 13,
-        "regen": 16
+        "cells": 10,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "天降雷柱，定点落雷轰击。",
       "skill": {
@@ -2450,9 +2450,9 @@
       "attack_interval": 0.75,
       "style_tag": "deferred",
       "energy": {
-        "max": 100,
-        "cost": 12,
-        "regen": 16
+        "cells": 6,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "挥洒玄冰寒气，凝成冰棱穿刺敌人。",
       "skill": {
@@ -2554,9 +2554,9 @@
       "attack_interval": 0.75,
       "style_tag": "aura_atk",
       "energy": {
-        "max": 100,
-        "cost": 11,
-        "regen": 16
+        "cells": 4,
+        "cost": 1,
+        "cooldown": 6.0
       },
       "attack": "渡鸦掠过，预言光羽散射。",
       "skill": {

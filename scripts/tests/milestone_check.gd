@@ -125,7 +125,9 @@ func _test_battle() -> void:
 
 	battle.projectiles.clear()
 	t["fire_timer"] = 0.0
-	t["energy"] = float(t["energy_max"])
+	t["energy_cells"] = int(t.get("energy_max_cells", 1))
+	t["energy"] = float(t["energy_cells"])
+	t["energy_reload_t"] = 0.0
 	t["exhausted"] = false
 	battle._process_fire(0.016)
 	_ok(battle.projectiles.size() >= 3, "30 级普攻一次打出 3 发（3 目标）",
