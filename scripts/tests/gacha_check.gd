@@ -258,6 +258,26 @@ func _test_save_migration() -> void:
 	_ok(GameState.hero_cards_of(gold_id) == 1, "金档 20 片兑 1 张整卡", "cards=%d" % GameState.hero_cards_of(gold_id))
 	_ok(GameState.hero_shards_of(gold_id) == 5, "金档余 5 片保留", "shards=%d" % GameState.hero_shards_of(gold_id))
 
+	# v5→v6：普罗米修斯旧档迁移到河伯，持有/等级/整卡/碎片/编队都不丢。
+	var d6: Dictionary = GameState.to_dict()
+	d6["save_version"] = 5
+	d6["owned_heroes"] = ["prometheus"]
+	d6["team"] = ["prometheus"]
+	d6["hero_levels"] = {"prometheus": 7}
+	d6["hero_cards"] = {"prometheus": 9}
+	d6["hero_shards"] = {"prometheus": 3}
+	d6["lineup_slots"] = [["prometheus"], [], [], []]
+	GameState.from_dict(d6)
+	_ok(GameState.owned_heroes.has("hebo") and not GameState.owned_heroes.has("prometheus"),
+		"v5 旧档普罗米修斯转河伯", str(GameState.owned_heroes))
+	_ok(GameState.team.has("hebo") and not GameState.team.has("prometheus"),
+		"旧队伍同步转河伯", str(GameState.team))
+	_ok(GameState.hero_level("hebo") == 7, "旧等级保留", "lv=%d" % GameState.hero_level("hebo"))
+	_ok(GameState.hero_cards_of("hebo") == 9, "旧整卡保留", "cards=%d" % GameState.hero_cards_of("hebo"))
+	_ok(GameState.hero_shards_of("hebo") == 3, "旧碎片保留", "shards=%d" % GameState.hero_shards_of("hebo"))
+	_ok(GameState.lineup_slots[0].has("hebo") and not GameState.lineup_slots[0].has("prometheus"),
+		"旧编队槽同步转河伯", str(GameState.lineup_slots[0]))
+
 # ---------- F. UI ----------
 
 func _test_ui() -> void:

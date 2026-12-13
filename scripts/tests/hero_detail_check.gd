@@ -29,14 +29,29 @@ func _ok(cond: bool, label: String, detail: String = "") -> void:
 func _test_data() -> void:
 	var missing_normal: Array = []
 	var missing_skill: Array = []
+	var bad_r1_passive: Array = []
+	var missing_r2_passive: Array = []
 	for h in DataRegistry.all_heroes():
 		var hid := String(h.get("id", ""))
 		if String(h.get("normal", {}).get("name", "")) == "":
 			missing_normal.append(hid)
 		if String(h.get("skill", {}).get("name", "")) == "":
 			missing_skill.append(hid)
+		var rarity := int(h.get("rarity", 1))
+		if rarity == 1 and not (h.get("passive", {}) as Dictionary).is_empty():
+			bad_r1_passive.append(hid)
+		if rarity > 1 and String(h.get("passive", {}).get("name", "")) == "":
+			missing_r2_passive.append(hid)
 	_ok(missing_normal.is_empty(), "25 人普攻槽都有名字", str(missing_normal))
 	_ok(missing_skill.is_empty(), "25 人技能槽都有名字", str(missing_skill))
+	_ok(bad_r1_passive.is_empty(), "R1 不设被动字段", str(bad_r1_passive))
+	_ok(missing_r2_passive.is_empty(), "R2+ 被动字段齐全", str(missing_r2_passive))
+	_ok(String(DataRegistry.hero("hebo").get("name", "")) == "河伯", "R2 法师位为河伯")
+	_ok(int(DataRegistry.hero("shiva").get("rarity", 0)) == 3, "湿婆回到 R3")
+	_ok(int(DataRegistry.hero("apollo").get("rarity", 0)) == 4, "阿波罗升到 R4")
+	_ok(String(DataRegistry.hero("sunwukong").get("skill", {}).get("name", "")) == "一棒定乾坤", "孙悟空技能名已对齐")
+	_ok(String(DataRegistry.hero("lijing").get("normal", {}).get("name", "")) == "玲珑宝塔", "李靖普攻名已对齐")
+	_ok(String(DataRegistry.hero("indra").get("normal", {}).get("name", "")) == "怒雷杵掷击", "因陀罗普攻名已对齐")
 
 func _test_page() -> void:
 	GameState.hero_levels["bastet"] = 4

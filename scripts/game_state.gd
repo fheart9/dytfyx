@@ -52,7 +52,8 @@ const STARTER_TEAM: Array[String] = ["bastet", "hermes", "zhurong"]
 ## 存档结构版本：v2 起开局队伍为 3 蓝；v3 起新增英雄碎片与卡池累计抽数；
 ## v4 起英雄材料拆成「整卡 + 金档碎片」（旧 v3 碎片按 10 片/张折算成整卡）；
 ## v5 起仙元拆成「5 种职业仙元 + 通用仙元」，旧档单一仙元原值折成通用仙元（1:1，不损失）。
-const SAVE_VERSION: int = 5
+## v6 起 R2 法师「普罗米修斯」替换为「河伯」，旧档持有/等级/整卡/碎片/编队一并迁移。
+const SAVE_VERSION: int = 6
 var save_version: int = SAVE_VERSION
 var team: Array[String] = ["bastet", "hermes", "zhurong"]
 var owned_heroes: Array[String] = ["bastet", "hermes", "zhurong"]
@@ -218,6 +219,9 @@ func from_dict(d: Dictionary) -> void:
 	# v3 只有碎片计数（非金 10 片/张、红 15、金 25），v4 起拆成整卡 + 金档碎片。
 	if save_version < 4:
 		_migrate_shards_to_cards()
+	# v5→v6：普罗米修斯下线，河伯接替 R2 法师位。
+	if save_version < 6:
+		_migrate_prometheus_to_hebo()
 	if save_version < SAVE_VERSION:
 		save_version = SAVE_VERSION
 	# 载入存档后按离线时长结算体力恢复（占位速率）；调试构建随后补满，不影响旁路。
@@ -263,6 +267,40 @@ func _migrate_shards_to_cards() -> void:
 			if cards > 0:
 				hero_cards[hid] = hero_cards_of(hid) + cards
 	hero_shards = rest
+
+## v5→v6 存档迁移：普罗米修斯 → 河伯。
+## 持有、队伍、等级、整卡、碎片、编队槽全部改键；两边都有时取较高等级、材料相加。
+func _migrate_prometheus_to_hebo() -> void:
+	var old := "prometheus"
+	var new := "hebo"
+	for i in owned_heroes.size():
+		if owned_heroes[i] == old:
+			owned_heroes[i] = new
+	var owned_seen: Array[String] = []
+	for hid in owned_heroes:
+		if not owned_seen.has(hid):
+			owned_seen.append(hid)
+	owned_heroes = owned_seen
+	for i in team.size():
+		if team[i] == old:
+			team[i] = new
+	var team_seen: Array[String] = []
+	for hid in team:
+		if not team_seen.has(hid):
+			team_seen.append(hid)
+	team = team_seen
+	if hero_levels.has(old):
+		hero_levels[new] = maxi(int(hero_levels.get(new, 1)), int(hero_levels[old]))
+		hero_levels.erase(old)
+	for bucket in [hero_cards, hero_shards]:
+		if bucket.has(old):
+			bucket[new] = int(bucket.get(new, 0)) + int(bucket[old])
+			bucket.erase(old)
+	for slot in lineup_slots:
+		if slot is Array:
+			for i in slot.size():
+				if slot[i] == old:
+					slot[i] = new
 
 func _lineup_from_dict(raw: Variant) -> void:
 	lineup_slots = [[], [], [], []]

@@ -54,22 +54,22 @@
           "id": "bastet_skill1",
           "line": "skill",
           "tier": 1,
-          "name": "猫影·猎心",
+          "name": "猫影·护心",
           "rarity": 2,
-          "desc": "技能暴击伤害 +40%",
+          "desc": "受到伤害 -10%",
           "effect": {
-            "skill_mult": 0.4
+            "dmg_taken_down": 0.1
           }
         },
         {
           "id": "bastet_skill2",
           "line": "skill",
           "tier": 2,
-          "name": "猫影·三连扑",
+          "name": "猫影·广域",
           "rarity": 3,
-          "desc": "技能改为连续 3 次突袭",
+          "desc": "猫影守护半径 +30%",
           "effect": {
-            "skill_extra": 2
+            "skill_radius": 0.3
           }
         }
       ]
@@ -503,73 +503,73 @@
         }
       ]
     },
-    "prometheus": {
-      "name": "普罗米修斯",
+    "hebo": {
+      "name": "河伯",
       "cards": [
         {
-          "id": "prometheus_normal1",
+          "id": "hebo_normal1",
           "line": "normal",
           "tier": 1,
-          "name": "火种·附骨",
+          "name": "水刃·双流",
           "rarity": 1,
-          "desc": "易伤效果 +6%（10%→16%）",
+          "desc": "普攻目标 +1",
           "effect": {
-            "vuln_on_hit": 0.06
+            "targets": 1
           }
         },
         {
-          "id": "prometheus_normal2",
+          "id": "hebo_normal2",
           "line": "normal",
           "tier": 2,
-          "name": "火种·爆燃",
+          "name": "水刃·碎浪",
           "rarity": 2,
-          "desc": "普攻附带 0.2%/秒 灼烧",
+          "desc": "普攻伤害 +25%",
           "effect": {
-            "burn_dps": 0.2
+            "atk_mult": 0.25
           }
         },
         {
-          "id": "prometheus_passive1",
+          "id": "hebo_passive1",
           "line": "passive",
           "tier": 1,
-          "name": "盗火·续命",
+          "name": "顺流·回涌",
           "rarity": 1,
-          "desc": "击杀灼烧目标回血 3%→6%",
+          "desc": "水刃溅射概率 +10%",
           "effect": {
-            "kill_heal": 0.03
+            "p_chance": 0.1
           }
         },
         {
-          "id": "prometheus_passive2",
+          "id": "hebo_passive2",
           "line": "passive",
           "tier": 2,
-          "name": "盗火·薪传",
+          "name": "顺流·穿涛",
           "rarity": 3,
-          "desc": "击杀灼烧目标时全队回血 1.5%",
+          "desc": "水刃穿透 +1",
           "effect": {
-            "team_heal_on_kill": 0.015
+            "pierce": 1
           }
         },
         {
-          "id": "prometheus_skill1",
+          "id": "hebo_skill1",
           "line": "skill",
           "tier": 1,
-          "name": "盗火·炽焰",
+          "name": "怒涛·狂澜",
           "rarity": 2,
-          "desc": "技能灼烧强度 +40%",
+          "desc": "技能范围 +25%",
           "effect": {
-            "skill_mult": 0.4
+            "skill_radius": 0.25
           }
         },
         {
-          "id": "prometheus_skill2",
+          "id": "hebo_skill2",
           "line": "skill",
           "tier": 2,
-          "name": "盗火燎原·永燃",
+          "name": "怒涛·覆海",
           "rarity": 3,
-          "desc": "技能灼烧持续 +3 秒",
+          "desc": "技能伤害 +30%",
           "effect": {
-            "skill_extra": 1
+            "skill_mult": 0.3
           }
         }
       ]
@@ -723,7 +723,7 @@
           "id": "lijing_normal1",
           "line": "normal",
           "tier": 1,
-          "name": "镇塔·固基",
+          "name": "玲珑·固基",
           "rarity": 1,
           "desc": "自身承伤 -10%（宝塔更稳）",
           "effect": {
@@ -734,7 +734,7 @@
           "id": "lijing_normal2",
           "line": "normal",
           "tier": 2,
-          "name": "镇塔·双塔",
+          "name": "玲珑·双塔",
           "rarity": 2,
           "desc": "普攻目标 +1，塔火覆盖更宽",
           "effect": {
@@ -745,7 +745,7 @@
           "id": "lijing_passive1",
           "line": "passive",
           "tier": 1,
-          "name": "宝塔坚壁·加厚",
+          "name": "天王·加厚",
           "rarity": 1,
           "desc": "生命上限 +25%",
           "effect": {
@@ -756,7 +756,7 @@
           "id": "lijing_passive2",
           "line": "passive",
           "tier": 2,
-          "name": "宝塔坚壁·自愈",
+          "name": "天王·自愈",
           "rarity": 3,
           "desc": "每秒回复 1.5% 生命",
           "effect": {
@@ -767,20 +767,20 @@
           "id": "lijing_skill1",
           "line": "skill",
           "tier": 1,
-          "name": "玲珑·镇压",
+          "name": "宝塔·镇魂",
           "rarity": 2,
-          "desc": "嘲讽期间减伤 +20%",
+          "desc": "受到伤害 -10%",
           "effect": {
-            "skill_mult": 0.2
+            "dmg_taken_down": 0.1
           }
         },
         {
           "id": "lijing_skill2",
           "line": "skill",
           "tier": 2,
-          "name": "玲珑·万钧",
+          "name": "宝塔·万钧",
           "rarity": 3,
-          "desc": "嘲讽半径 +60，持续 +2 秒",
+          "desc": "镇压半径 +50%，持续 +2 秒",
           "effect": {
             "skill_radius": 0.5,
             "skill_extra": 1
@@ -1125,20 +1125,20 @@
           "id": "sunwukong_skill1",
           "line": "skill",
           "tier": 1,
-          "name": "分身连击·疾",
+          "name": "定乾坤·疾",
           "rarity": 2,
-          "desc": "技能攻速加成 +30%",
+          "desc": "技能范围 +25%",
           "effect": {
-            "skill_mult": 0.3
+            "skill_mult": 0.25
           }
         },
         {
           "id": "sunwukong_skill2",
           "line": "skill",
           "tier": 2,
-          "name": "分身连击·齐天",
+          "name": "定乾坤·齐天",
           "rarity": 3,
-          "desc": "技能期间分身概率 +30%",
+          "desc": "技能额外 1 段",
           "effect": {
             "skill_extra": 1
           }
@@ -1507,7 +1507,7 @@
           "id": "indra_normal1",
           "line": "normal",
           "tier": 1,
-          "name": "雷杵·贯雷",
+          "name": "怒雷·贯雷",
           "rarity": 1,
           "desc": "普攻穿透 +1",
           "effect": {
@@ -1518,7 +1518,7 @@
           "id": "indra_normal2",
           "line": "normal",
           "tier": 2,
-          "name": "雷杵·雷牙",
+          "name": "怒雷·雷牙",
           "rarity": 2,
           "desc": "麻痹概率 +10%",
           "effect": {
@@ -1529,22 +1529,22 @@
           "id": "indra_passive1",
           "line": "passive",
           "tier": 1,
-          "name": "金刚·坚甲",
+          "name": "喜金刚·坚甲",
           "rarity": 1,
-          "desc": "护盾 15→25 点",
+          "desc": "生命上限 +15%",
           "effect": {
-            "shield_max": 10.0
+            "hp": 0.15
           }
         },
         {
           "id": "indra_passive2",
           "line": "passive",
           "tier": 2,
-          "name": "金刚·不坏",
+          "name": "喜金刚·回生",
           "rarity": 3,
-          "desc": "护盾回复间隔 10 秒→6 秒",
+          "desc": "血量低于 30% 时每秒回复 1% 生命",
           "effect": {
-            "shield_regen": -4.0
+            "hp_regen": 0.01
           }
         },
         {

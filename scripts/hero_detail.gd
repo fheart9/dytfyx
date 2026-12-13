@@ -630,7 +630,10 @@ func _build_milestones() -> void:
 		var lv_lbl := _label("Lv.%d" % need, 14, Color(1.0, 0.84, 0.35) if unlocked else Color(0.62, 0.64, 0.72))
 		lv_lbl.custom_minimum_size = Vector2(52, 0)
 		h.add_child(lv_lbl)
-		var ty := _label(String(MS_TYPE.get(need, "里程碑")), 14)
+		var ty_text := String(MS_TYPE.get(need, "里程碑"))
+		if need == 25 and int(DataRegistry.hero(_hero_id).get("rarity", 1)) == 1:
+			ty_text = "特性强化"
+		var ty := _label(ty_text, 14)
 		h.add_child(ty)
 		h.add_child(_spacer())
 		var st := _label("已解锁" if unlocked else "未解锁", 13, Color(0.42, 0.92, 0.45) if unlocked else Color(0.55, 0.57, 0.65))
