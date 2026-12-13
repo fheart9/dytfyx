@@ -5,6 +5,7 @@ extends Control
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const SHOP_SCENE := "res://scenes/shop/shop.tscn"
+const HERO_DETAIL_SCENE := "res://scenes/hero/hero_detail.tscn"
 
 const RARITY_COLORS: Array[Color] = [
 	Color(0.25, 0.55, 0.95), # 蓝
@@ -645,8 +646,18 @@ func _make_hero_card(hero_data: Dictionary) -> PanelContainer:
 	btn.pressed.connect(_on_toggle.bind(hero_id))
 	info.add_child(btn)
 
+	# 卡片里的立绘/文字/进度条只做展示，全部放行鼠标，让点击落到卡片本体进详情。
+	_set_decor_click_through(root)
 	card.gui_input.connect(_on_card_input.bind(hero_id, unlocked))
 	return card
+
+
+## 递归把装饰性 Control 设为鼠标穿透（按钮保持可点），否则卡片点击会被全屏 root 吞掉。
+func _set_decor_click_through(node: Node) -> void:
+	if node is Control and not (node is Button):
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_set_decor_click_through(child)
 
 func _on_card_input(event: InputEvent, hero_id: String, unlocked: bool) -> void:
 	var tapped: bool = (
@@ -654,7 +665,8 @@ func _on_card_input(event: InputEvent, hero_id: String, unlocked: bool) -> void:
 	) or (event is InputEventScreenTouch and event.pressed)
 	if tapped:
 		if unlocked:
-			_set_tip("「%s」详情页后续开放（占位）" % String(DataRegistry.hero(hero_id).get("name", "?")))
+			GameState.pending_hero_detail = hero_id
+			get_tree().call_deferred("change_scene_to_file", HERO_DETAIL_SCENE)
 		else:
 			_set_tip("尚未解锁该萌仙")
 

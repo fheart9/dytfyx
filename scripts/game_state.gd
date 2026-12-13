@@ -44,6 +44,9 @@ var test_hp_mult: float = 1.0
 var stage_progress: int = 1
 ## 跨场景临时指定本次要挑战的关卡（0=未指定，按 stage_progress 走）；仅会话内有效，不写入存档。
 var pending_stage: int = 0
+
+## 萌仙页 → 详情页的入参（change_scene 无法直接传参，跳转前写入，详情页读取后清空）。
+var pending_hero_detail: String = ""
 ## 开局固定首发三蓝（战/射/法各一）：前两关不抽卡也能打，悟空改为中期测试模板不进首发。
 const STARTER_TEAM: Array[String] = ["bastet", "hermes", "zhurong"]
 ## 存档结构版本：v2 起开局队伍为 3 蓝；v3 起新增英雄碎片与卡池累计抽数；

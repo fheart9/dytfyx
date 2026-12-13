@@ -39,6 +39,15 @@ func _collect_bars(node: Node, out: Array) -> void:
 	for child in node.get_children():
 		_collect_bars(child, out)
 
+## 收集仍会吃掉鼠标的装饰 Control（Button 本身要可点，跳过）。
+func _collect_blockers(node: Node, out: Array) -> void:
+	for child in node.get_children():
+		if child is Button:
+			continue
+		if child is Control and (child as Control).mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			out.append(child)
+		_collect_blockers(child, out)
+
 func _collect_labels(node: Node, out: Array) -> void:
 	if node is Label:
 		out.append(node)
@@ -110,6 +119,16 @@ func _test_cards() -> void:
 	_ok(bad_structure == 0, "每张卡都有等级徽章 + 1 条整卡进度条", "bad=%d" % bad_structure)
 	_ok(bad_text == 0, "进度条文本 = 持有/所需（满级 MAX）", "bad=%d" % bad_text)
 	_ok(seen.size() == 25, "25 名英雄都有卡片", "n=%d" % seen.size())
+
+	# 点卡片任意装饰区都应落到卡片本体（否则详情页入口点不开）。
+	var bad_filter := 0
+	for node in cards:
+		var blockers: Array = []
+		_collect_blockers(node, blockers)
+		if not blockers.is_empty():
+			bad_filter += 1
+			print("[hero_card] 卡片有拦截层 ", node.get_meta("hero_id", ""), " n=", blockers.size())
+	_ok(bad_filter == 0, "卡片装饰层鼠标穿透，仅按钮可点", "bad=%d" % bad_filter)
 
 	# 抽查三张卡的预期口径
 	_ok(_card_bar_text(grid, "bastet") == "7/10", "巴斯泰特 Lv.1 显示 7/10", _card_bar_text(grid, "bastet"))
