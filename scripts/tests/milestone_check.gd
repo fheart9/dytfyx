@@ -141,14 +141,14 @@ func _test_cards() -> void:
 	await get_tree().process_frame
 	var t: Dictionary = battle.turrets[0]
 	var defs: Array = DataRegistry.hero_cards("sunwukong")
-	_ok(defs.size() == 6, "孙悟空专属卡 6 张", "size=%d" % defs.size())
+	_ok(defs.size() == 10, "孙悟空专属卡 10 张", "size=%d" % defs.size())
 	var c1: Dictionary = battle._make_card(t, defs[0])
-	_ok(String(c1.get("card_name", "")) == "如意·横扫", "普攻卡取专属词条名", String(c1.get("card_name", "")))
-	_ok(String(c1.get("kind_label", "")).begins_with("普攻"), "普攻卡标签正确", String(c1.get("kind_label", "")))
+	_ok(String(c1.get("card_name", "")) == "棍法强化", "普攻卡取专属词条名", String(c1.get("card_name", "")))
+	_ok(String(c1.get("kind_label", "")).begins_with("普攻增伤"), "普攻卡标签正确", String(c1.get("kind_label", "")))
 	battle._apply_card(c1)
-	_ok(int(t["card_tiers"].get("normal", 0)) == 1, "普攻线 tier1 已记层", str(t["card_tiers"]))
+	_ok(bool(t["taken_cards"].has(String(c1.get("card_id", "")))), "普攻卡已记入已拿列表", str(t["taken_cards"].keys()))
 	battle._apply_card(battle._make_card(t, defs[1]))
-	_ok(int(t["card_tiers"].get("normal", 0)) == 2, "普攻线 tier2 已记层", str(t["card_tiers"]))
+	_ok(int(t["taken_cards"].size()) == 2, "第二张卡已记入已拿列表", str(t["taken_cards"].size()))
 
 	# 技能解锁牌：等级 5 起才进池，选一次即点亮，之后不再出现
 	t["skill_unlocked"] = false

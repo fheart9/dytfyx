@@ -69,7 +69,7 @@ func hero(id: String) -> Dictionary:
 func all_heroes() -> Array:
 	return _heroes.values()
 
-## 英雄专属三选一卡池（hero_cards.json）：每人普攻2/被动2/技能2，tier2 需先拿 tier1。
+## 英雄专属三选一卡池（hero_cards.json v2）：每人 10 张（普攻增伤3/普攻形态3/流派专精3/主技能解锁1），共 250 张；只按上阵英雄出，每张唯一。
 func hero_cards(hero_id: String) -> Array:
 	var entry: Dictionary = _hero_cards.get(hero_id, {})
 	return entry.get("cards", [])
