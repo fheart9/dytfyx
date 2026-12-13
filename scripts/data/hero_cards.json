@@ -656,33 +656,37 @@
           "id": "hermes_ps7",
           "line": "passive",
           "tier": 0,
-          "name": "神行强化",
+          "name": "追风连刃",
           "rarity": 3,
-          "desc": "全队攻速加成提升至 18%",
+          "desc": "每 3 次普攻，向最近的 2 名敌人各追加 1 枚飞刃（60% 伤害）",
           "effect": {
-            "team_speed_add": 0.06
+            "passive_multi": 1,
+            "passive_multi_delta": -1,
+            "passive_multi_extra": 1
           }
         },
         {
           "id": "hermes_ps8",
           "line": "passive",
           "tier": 0,
-          "name": "持续传令",
+          "name": "裂风标记",
           "rarity": 3,
-          "desc": "技能持续时间 + 3s",
+          "desc": "普攻命中使目标易伤 4%，最多叠 5 层，持续 3 秒",
           "effect": {
-            "skill_duration": 3.0
+            "vuln_on_hit": 0.04
           }
         },
         {
           "id": "hermes_ps9",
           "line": "passive",
           "tier": 0,
-          "name": "疾风步",
+          "name": "猎影收割",
           "rarity": 3,
-          "desc": "同时提升队友少量移速与普攻射程",
+          "desc": "对生命低于 50% 的敌人，普攻伤害 +30%",
           "effect": {
-            "team_speed_add": 0.03
+            "cond_bonus": {
+              "low_hp": 0.3
+            }
           }
         },
         {

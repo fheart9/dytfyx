@@ -231,6 +231,19 @@ func _test_apply_all() -> void:
 			if hid == "zeus":
 				if int(t["card_stats"].get("chain", 0)) < 3:
 					bad = "宙斯连锁上限未生效"
+			if hid == "hermes":
+				# 流派专精三条只强化普攻：连刃 / 易伤 / 残血增伤，不得再挂技能时长或全队攻速。
+				if int(t["card_stats"].get("passive_multi_delta", 0)) != -1:
+					bad = "赫尔墨斯追风连刃阈值未生效"
+				if int(t["card_stats"].get("passive_multi_extra", 0)) != 1:
+					bad = "赫尔墨斯追风连刃目标数未生效"
+				if absf(float(t["card_stats"].get("vuln_on_hit", 0.0)) - 0.04) > 0.001:
+					bad = "赫尔墨斯裂风标记易伤未生效"
+				var hermes_cb: Dictionary = t["card_stats"].get("cond_bonus", {})
+				if absf(float(hermes_cb.get("low_hp", 0.0)) - 0.30) > 0.001:
+					bad = "赫尔墨斯猎影收割残血增伤未生效"
+				if t["card_stats"].has("team_speed_add") or t["card_stats"].has("skill_duration"):
+					bad = "赫尔墨斯流派仍依赖技能"
 		battle.queue_free()
 		await get_tree().process_frame
 	_ok(applied == 250, "250 张卡全部施加成功", "applied=%d" % applied)

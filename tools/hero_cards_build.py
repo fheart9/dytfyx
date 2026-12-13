@@ -120,9 +120,9 @@ OVERRIDES = {
     ("ares", "杀心骤起"): {"kill_haste": 0.20},
     ("ares", "越战越勇"): {"cond_bonus": {"self_low_hp": 0.20}},
     ("hermes", "疾风增伤"): {"cond_bonus": {"moving": 0.25}},
-    ("hermes", "神行强化"): {"team_speed_add": 0.06},
-    ("hermes", "持续传令"): {"skill_duration": 3.0},
-    ("hermes", "疾风步"): {"team_speed_add": 0.03},
+    ("hermes", "追风连刃"): {"passive_multi": 1, "passive_multi_delta": -1, "passive_multi_extra": 1},
+    ("hermes", "裂风标记"): {"vuln_on_hit": 0.04},
+    ("hermes", "猎影收割"): {"cond_bonus": {"low_hp": 0.30}},
     ("horus", "穿透增伤"): {"atk_mult": 0.30},
     ("horus", "远距精准"): {"atk_mult": 0.20},
     ("horus", "穿甲弹"): {"passive_multi": 1, "passive_multi_delta": -1},
@@ -557,12 +557,6 @@ def effect_for(hid, category, name, desc):
     m = re.search(r"普攻扣血量降低至\s*([\d.]+)%", desc)
     if m:
         add(out, "self_damage_down", float(m.group(1)) / 100.0)
-    if "神行强化" in desc:
-        add(out, "team_speed_add", 0.06)
-    if "持续传令" in desc:
-        add(out, "skill_duration", 3.0)
-    if "疾风步" in desc:
-        add(out, "team_speed_add", 0.03)
     if "不息精进" in desc:
         add(out, "energy_regen", 0.30)
     if "衔石延长" in desc:
