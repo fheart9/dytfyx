@@ -1,0 +1,59 @@
+{
+  "version": "20261218-7e56eb65",
+  "wasm_total": 38047590,
+  "pck_total": 77486388,
+  "wasm_chunks": [
+    [
+      "https://aka.doubaocdn.com/s/pK0aLh9Nia",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/fWCB47Pot5",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/UhJ82vuTRf",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/TJUXR2QjQV",
+      6590310
+    ]
+  ],
+  "pck_chunks": [
+    [
+      "https://aka.doubaocdn.com/s/ZrV7U1FPKb",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/sJ2OXWgFWu",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/nUjNDU5b6p",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/hVwETqD6Mw",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/JeYzdenVHw",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/vwMjil7s2J",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/tCLwIATqeT",
+      10485760
+    ],
+    [
+      "https://aka.doubaocdn.com/s/VUNJO83LI1",
+      4086068
+    ]
+  ],
+  "audio_worklet": "https://aka.doubaocdn.com/s/hcNMEa6oFM",
+  "position_worklet": "https://aka.doubaocdn.com/s/OmZgVQVOOA"
+}
