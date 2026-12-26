@@ -1079,23 +1079,23 @@ if (typeof window !== 'undefined') {
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"./index","experimentalVK":false,"fileSizes":{},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const WASM_CHUNKS = [
-	["./chunks/wasm_00.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/wasm_01.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/wasm_02.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/wasm_03.bin?v=20261218-7e56eb65", 6590310],
+	["./chunks/wasm_00.bin?v=20261226-0b740050", 10485760],
+	["./chunks/wasm_01.bin?v=20261226-0b740050", 10485760],
+	["./chunks/wasm_02.bin?v=20261226-0b740050", 10485760],
+	["./chunks/wasm_03.bin?v=20261226-0b740050", 6590310],
 ];
 const PCK_CHUNKS = [
-	["./chunks/pck_00.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/pck_01.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/pck_02.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/pck_03.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/pck_04.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/pck_05.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/pck_06.bin?v=20261218-7e56eb65", 10485760],
-	["./chunks/pck_07.bin?v=20261218-7e56eb65", 4086068],
+	["./chunks/pck_00.bin?v=20261226-0b740050", 10485760],
+	["./chunks/pck_01.bin?v=20261226-0b740050", 10485760],
+	["./chunks/pck_02.bin?v=20261226-0b740050", 10485760],
+	["./chunks/pck_03.bin?v=20261226-0b740050", 10485760],
+	["./chunks/pck_04.bin?v=20261226-0b740050", 10485760],
+	["./chunks/pck_05.bin?v=20261226-0b740050", 10485760],
+	["./chunks/pck_06.bin?v=20261226-0b740050", 10485760],
+	["./chunks/pck_07.bin?v=20261226-0b740050", 6142256],
 ];
 const WASM_TOTAL = 38047590;
-const PCK_TOTAL = 77486388;
+const PCK_TOTAL = 79542576;
 const TOTAL_BYTES = WASM_TOTAL + PCK_TOTAL;
 
 (function () {
@@ -1251,8 +1251,8 @@ const TOTAL_BYTES = WASM_TOTAL + PCK_TOTAL;
 	}
 
 	Promise.all([
-		fetchWithRetry('./index.audio.worklet.js?v=20261218-7e56eb65', 0).then(function (b) { return new TextDecoder('utf-8').decode(b); }),
-		fetchWithRetry('./index.audio.position.worklet.js?v=20261218-7e56eb65', 0).then(function (b) { return new TextDecoder('utf-8').decode(b); }),
+		fetchWithRetry('./index.audio.worklet.js?v=20261226-0b740050', 0).then(function (b) { return new TextDecoder('utf-8').decode(b); }),
+		fetchWithRetry('./index.audio.position.worklet.js?v=20261226-0b740050', 0).then(function (b) { return new TextDecoder('utf-8').decode(b); }),
 		downloadAll(),
 	]).then(function (results) {
 		if (loadedBytes !== TOTAL_BYTES) {
