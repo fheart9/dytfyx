@@ -1,57 +1,69 @@
 {
-  "version": "20261226-0b740050",
+  "version": "20261226-0b740050-r2",
   "wasm_total": 38047590,
   "pck_total": 79542576,
   "wasm_chunks": [
     [
       "https://aka.doubaocdn.com/s/Vr9cwpYqwV",
-      10485760
+      10485760,
+      "chunks/wasm_00.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/MuhUy513ni",
-      10485760
+      10485760,
+      "chunks/wasm_01.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/LUj6QEdvM3",
-      10485760
+      10485760,
+      "chunks/wasm_02.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/vIH93KaWDu",
-      6590310
+      6590310,
+      "chunks/wasm_03.bin"
     ]
   ],
   "pck_chunks": [
     [
       "https://aka.doubaocdn.com/s/ge1BIExMSy",
-      10485760
+      10485760,
+      "chunks/pck_00.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/VD8bmZy5YU",
-      10485760
+      10485760,
+      "chunks/pck_01.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/x1pCJ9al1A",
-      10485760
+      10485760,
+      "chunks/pck_02.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/4ZFX3Ejeq9",
-      10485760
+      10485760,
+      "chunks/pck_03.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/bNE7zeEFTT",
-      10485760
+      10485760,
+      "chunks/pck_04.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/IgloikjywQ",
-      10485760
+      10485760,
+      "chunks/pck_05.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/5ETZzUSfe5",
-      10485760
+      10485760,
+      "chunks/pck_06.bin"
     ],
     [
       "https://aka.doubaocdn.com/s/KEXeVfgVkC",
-      6142256
+      6142256,
+      "chunks/pck_07.bin"
     ]
   ],
   "audio_worklet": "https://aka.doubaocdn.com/s/78cObVolQy",
